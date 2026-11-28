@@ -61,16 +61,14 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           </nav>
 
           <div className="flex items-center gap-3">
-            <a
-              href={site.contact.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full bg-[#F15A24] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#FF6A3A]"
+            <Link
+              href="/book"
+              className="rounded-full bg-[#F15A24] px-4 py-2 text-sm font-semibold text-black shadow-lg shadow-[#F15A24]/25 transition hover:bg-[#FF6A3A]"
             >
               Book Now
-            </a>
+            </Link>
 
-            <MobileNav navItems={navItems} whatsappHref={site.contact.whatsapp} />
+            <MobileNav navItems={navItems} />
           </div>
         </div>
       </header>

@@ -10,10 +10,9 @@ type NavItem = {
 
 type MobileNavProps = {
   navItems: NavItem[];
-  whatsappHref: string;
 };
 
-export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
+export function MobileNav({ navItems }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -69,15 +68,13 @@ export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
               </Link>
             ))}
 
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/book"
               onClick={() => setOpen(false)}
               className="mt-4 rounded-full bg-[#F15A24] px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-[#FF6A3A]"
             >
               Book Now
-            </a>
+            </Link>
           </nav>
         </div>
       ) : null}

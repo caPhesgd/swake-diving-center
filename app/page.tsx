@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { LocalBusinessJsonLd } from "@/components/local-business-jsonld";
 import { PageHero } from "@/components/page-hero";
 import { ServiceCard } from "@/components/service-card";
-import { whatsappLinkFor } from "@/lib/booking";
+import { bookingPageFor } from "@/lib/booking";
 import { services, site } from "@/lib/site-data";
 
 export default function HomePage() {
@@ -26,7 +26,7 @@ export default function HomePage() {
         }}
         actions={
           <>
-            <BookButton href={whatsappLinkFor("intro")} size="lg">
+            <BookButton href={bookingPageFor("intro")} size="lg">
               Book an intro · ₱2,500
             </BookButton>
             <BookButton href="/services" variant="secondary" size="lg">
@@ -70,14 +70,7 @@ export default function HomePage() {
               <p>Phone: {site.contact.phone}</p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a
-                href={site.contact.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full bg-cyan-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-300"
-              >
-                Book on WhatsApp
-              </a>
+              <BookButton href="/book">Book online</BookButton>
               <Link
                 href="/locations/siquijor"
                 className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white"

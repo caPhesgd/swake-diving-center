@@ -5,13 +5,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import {
-  bookingPageFor,
-  bookingPageForCourse,
-  courseMessage,
-  whatsappLink,
-  whatsappLinkFor,
-} from "@/lib/booking";
+import { bookingPageFor, bookingPageForCourse } from "@/lib/booking";
 import { courseCards, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -32,14 +26,9 @@ export default function CoursesPage() {
         description="Structured training for divers building a safer foundation, better technique, and more depth comfort."
         kicker="Wave 1 - 3"
         actions={
-          <>
-            <BookButton href={whatsappLinkFor("courses")} size="lg">
-              Ask about courses
-            </BookButton>
-            <BookButton href={bookingPageFor("courses")} variant="secondary" size="lg">
-              Book online
-            </BookButton>
-          </>
+          <BookButton href={bookingPageFor("courses")} size="lg">
+            Book a course
+          </BookButton>
         }
       />
 
@@ -68,12 +57,9 @@ export default function CoursesPage() {
                 {course.price}
               </p>
 
-              <div className="mt-4 flex flex-wrap gap-3">
-                <BookButton href={whatsappLink(courseMessage(course.title))}>
-                  Ask about {course.title.replace(/^Molchanovs\s+/, "")}
-                </BookButton>
-                <BookButton href={bookingPageForCourse(course.title)} variant="secondary">
-                  Book online
+              <div className="mt-4">
+                <BookButton href={bookingPageForCourse(course.title)}>
+                  Book {course.title.replace(/^Molchanovs\s+/, "")}
                 </BookButton>
               </div>
 
@@ -111,7 +97,7 @@ export default function CoursesPage() {
       <CtaStrip
         topic="courses"
         title="Ready to start your Molchanovs course?"
-        description="Message us on WhatsApp with the course you’re interested in and your preferred dates. Rates differ for local and foreign divers, so let us know which applies and we’ll send you the current rate and schedule."
+        description="Send us a booking request with the course you’re interested in and your preferred dates. Rates differ for local and foreign divers, so mention which applies in the notes and we’ll send you the current rate and schedule."
       />
     </>
   );

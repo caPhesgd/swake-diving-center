@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { bookingPageFor, whatsappLinkFor } from "@/lib/booking";
+import { bookingPageFor } from "@/lib/booking";
 import { lineTrainingDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,14 +23,9 @@ export default function LineTrainingPage() {
         description={lineTrainingDetails.summary}
         kicker={`${lineTrainingDetails.schedule} · ${lineTrainingDetails.minRequirement}`}
         actions={
-          <>
-            <BookButton href={whatsappLinkFor("lineTraining")} size="lg">
-              Book line training
-            </BookButton>
-            <BookButton href={bookingPageFor("lineTraining")} variant="secondary" size="lg">
-              Book online
-            </BookButton>
-          </>
+          <BookButton href={bookingPageFor("lineTraining")} size="lg">
+            Book line training
+          </BookButton>
         }
       />
 

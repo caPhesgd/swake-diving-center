@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormState } from "react-dom";
-import { whatsappLinkFor } from "@/lib/booking";
+import { whatsappLink } from "@/lib/booking";
 import {
   EXPERIENCE_OPTIONS,
   type FieldErrors,
@@ -68,7 +68,7 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
         <p className="mt-3 text-sm text-slate-400">
           Need an answer sooner?{" "}
           <a
-            href={whatsappLinkFor("general")}
+            href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-[#25D366] underline underline-offset-4"
@@ -106,12 +106,12 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
         >
           Sorry, we couldn&rsquo;t send your request just now. Please try again, or{" "}
           <a
-            href={whatsappLinkFor("general")}
+            href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-[#25D366] underline underline-offset-4"
           >
-            book on WhatsApp
+            message us on WhatsApp
           </a>
           .
         </div>
