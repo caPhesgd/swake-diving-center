@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { BookButton } from "@/components/book-button";
 import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
+import { whatsappLinkFor } from "@/lib/booking";
 import { introDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -20,6 +22,11 @@ export default function IntroToFreedivingPage() {
         title={introDetails.title}
         description={introDetails.summary}
         kicker={`${introDetails.schedule} · ${introDetails.price}`}
+        actions={
+          <BookButton href={whatsappLinkFor("intro")} size="lg">
+            Book this session
+          </BookButton>
+        }
       />
 
       {introDetails.gallery.length > 0 && (
@@ -52,7 +59,7 @@ export default function IntroToFreedivingPage() {
         )}
       </section>
 
-      <CtaStrip />
+      <CtaStrip topic="intro" />
     </>
   );
 }

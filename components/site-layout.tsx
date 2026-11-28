@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { MobileBookBar } from "@/components/mobile-book-bar";
 import { MobileNav } from "@/components/mobile-nav";
 import { site } from "@/lib/site-data";
 
@@ -18,7 +19,7 @@ const navItems = [
 
 export function SiteLayout({ children }: SiteLayoutProps) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-black text-white">
+    <div className="relative min-h-screen overflow-hidden bg-black pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-white md:pb-0">
       <div
         aria-hidden
         className="pointer-events-none absolute -right-10 -top-10 z-0 h-56 w-56 rounded-full bg-[#F15A24]/30 blur-[70px]"
@@ -116,8 +117,6 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </a>
             <a
               href={`mailto:${site.contact.email}`}
-              target="_blank"
-              rel="noopener noreferrer"
               className="transition hover:text-[#3AA0C8]"
             >
               {site.contact.email}
@@ -126,6 +125,8 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           </div>
         </div>
       </footer>
+
+      <MobileBookBar />
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { BookButton } from "@/components/book-button";
 import { CtaStrip } from "@/components/cta-strip";
 import { LocalBusinessJsonLd } from "@/components/local-business-jsonld";
 import { PageHero } from "@/components/page-hero";
 import { ServiceCard } from "@/components/service-card";
+import { whatsappLinkFor } from "@/lib/booking";
 import { services, site } from "@/lib/site-data";
 
 export default function HomePage() {
@@ -22,6 +24,16 @@ export default function HomePage() {
           src: "/images/hero.webp",
           alt: "Freediver gliding over a coral reef in Siquijor",
         }}
+        actions={
+          <>
+            <BookButton href={whatsappLinkFor("intro")} size="lg">
+              Book an intro · ₱2,500
+            </BookButton>
+            <BookButton href="/services" variant="secondary" size="lg">
+              See all sessions
+            </BookButton>
+          </>
+        }
       />
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">

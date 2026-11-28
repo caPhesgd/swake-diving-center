@@ -59,8 +59,6 @@ export default function ContactPage() {
 
               <a
                 href={`mailto:${site.contact.email}`}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="rounded-2xl border border-[#3AA0C8]/20 bg-black/60 p-4 transition hover:border-[#3AA0C8] hover:bg-[#1877F2]/20"
               >
                 {site.contact.email}
