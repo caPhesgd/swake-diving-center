@@ -61,6 +61,26 @@ export function whatsappLinkFor(topic: BookingTopic) {
   return whatsappLink(bookingMessages[topic]);
 }
 
+// Online booking form link, with the page's service pre-ticked.
+const bookingPageParam: Record<BookingTopic, string> = {
+  general: "",
+  intro: "intro",
+  fundive: "fundive",
+  lineTraining: "line-training",
+  courses: "courses",
+};
+
+export function bookingPageFor(topic: BookingTopic) {
+  const param = bookingPageParam[topic];
+  return param ? `/book?service=${param}` : "/book";
+}
+
+// e.g. "Molchanovs Wave 2" -> /book?service=wave-2
+export function bookingPageForCourse(courseTitle: string) {
+  const wave = courseTitle.match(/Wave\s*([123])/i)?.[1];
+  return wave ? `/book?service=wave-${wave}` : bookingPageFor("courses");
+}
+
 // Which booking message the mobile bar uses on each page.
 export function topicForPath(pathname: string): BookingTopic {
   if (pathname.startsWith("/services/intro-to-freediving")) return "intro";

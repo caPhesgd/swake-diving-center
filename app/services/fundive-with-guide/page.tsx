@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { whatsappLinkFor } from "@/lib/booking";
+import { bookingPageFor, whatsappLinkFor } from "@/lib/booking";
 import { fundiveDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,9 +23,14 @@ export default function FundiveWithGuidePage() {
         description={fundiveDetails.summary}
         kicker={`${fundiveDetails.schedule} · ${fundiveDetails.minRequirement}`}
         actions={
-          <BookButton href={whatsappLinkFor("fundive")} size="lg">
-            Book a fundive
-          </BookButton>
+          <>
+            <BookButton href={whatsappLinkFor("fundive")} size="lg">
+              Book a fundive
+            </BookButton>
+            <BookButton href={bookingPageFor("fundive")} variant="secondary" size="lg">
+              Book online
+            </BookButton>
+          </>
         }
       />
 
