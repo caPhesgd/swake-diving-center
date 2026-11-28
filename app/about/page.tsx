@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CtaStrip } from "@/components/cta-strip";
 import { PageHero } from "@/components/page-hero";
 import { type MosaicPhoto, PhotoMosaic } from "@/components/photo-mosaic";
 import { TeamSection } from "@/components/team-section";
+import { ZoomableImage } from "@/components/zoomable-image";
 import { team } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -105,7 +105,7 @@ export default function AboutPage() {
       {/* Main photo */}
       <section className="mx-auto max-w-6xl px-6 pt-12 lg:px-8">
         <figure className="overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900">
-          <Image
+          <ZoomableImage
             src="/images/about/01.webp"
             alt="The Swake Freedivers community gathered under the Swake banner in an open-air bamboo hall"
             width={2000}
