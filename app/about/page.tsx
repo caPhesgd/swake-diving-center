@@ -93,6 +93,15 @@ const chapters: Chapter[] = [
   },
 ];
 
+// A chapter without photos joins the block before it, so its text sits
+// alongside that block's photos instead of next to an empty column.
+const blocks = chapters.reduce<{ chapters: Chapter[]; photos: MosaicPhoto[] }[]>((acc, chapter) => {
+  const last = acc[acc.length - 1];
+  if (!chapter.photos.length && last) last.chapters.push(chapter);
+  else acc.push({ chapters: [chapter], photos: chapter.photos });
+  return acc;
+}, []);
+
 export default function AboutPage() {
   return (
     <>
@@ -126,33 +135,35 @@ export default function AboutPage() {
           Our story
         </h2>
         <div className="space-y-16 lg:space-y-24">
-          {chapters.map((chapter, i) => (
+          {blocks.map((block, i) => (
             <article
-              key={chapter.title}
+              key={block.chapters[0].title}
               className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
             >
-              <div className={`min-w-0 lg:sticky lg:top-28 ${chapter.photos.length && i % 2 === 1 ? "lg:order-2" : ""}`}>
-                {chapter.years ? (
-                  <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
-                    {chapter.years}
-                  </p>
-                ) : null}
-                <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">
-                  {chapter.title}
-                </h3>
-                {chapter.paragraphs.map((p) => (
-                  <p key={p.slice(0, 24)} className="mt-4 text-base leading-7 text-slate-300">
-                    {p}
-                  </p>
+              <div className={`min-w-0 space-y-12 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
+                {block.chapters.map((chapter) => (
+                  <div key={chapter.title}>
+                    {chapter.years ? (
+                      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+                        {chapter.years}
+                      </p>
+                    ) : null}
+                    <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">
+                      {chapter.title}
+                    </h3>
+                    {chapter.paragraphs.map((p) => (
+                      <p key={p.slice(0, 24)} className="mt-4 text-base leading-7 text-slate-300">
+                        {p}
+                      </p>
+                    ))}
+                  </div>
                 ))}
               </div>
-              {chapter.photos.length ? (
-                <PhotoMosaic
-                  photos={chapter.photos}
-                  label={`Photos: ${chapter.title}`}
-                  className={i % 2 === 1 ? "lg:order-1" : ""}
-                />
-              ) : null}
+              <PhotoMosaic
+                photos={block.photos}
+                label={`Photos: ${block.chapters[0].title}`}
+                className={i % 2 === 1 ? "lg:order-1" : ""}
+              />
             </article>
           ))}
         </div>
