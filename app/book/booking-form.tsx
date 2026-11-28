@@ -21,22 +21,22 @@ import { PaymentDetails } from "./payment-details";
 import { shrinkImage } from "./shrink-image";
 
 const input =
-  "mt-2 block w-full rounded-xl border border-ocean-800 bg-ocean-950/70 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:border-ocean-light focus:outline-none focus:ring-2 focus:ring-ocean-light/40 aria-[invalid=true]:border-rose-400";
-const label = "block text-sm font-semibold text-slate-200";
+  "mt-2 block w-full rounded-xl border border-ocean-800 bg-ocean-950/70 px-4 py-3 text-lg text-white placeholder:text-slate-500 focus:border-ocean-light focus:outline-none focus:ring-2 focus:ring-ocean-light/40 aria-[invalid=true]:border-rose-400";
+const label = "block text-base font-semibold text-slate-200";
 const optional = "font-normal text-slate-400";
 const box =
   "h-5 w-5 shrink-0 rounded border-ocean-800 bg-ocean-950 accent-ocean focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light";
 const card = "rounded-3xl border border-ocean-800 bg-ocean-900 p-6 sm:p-8";
-const legend = "text-sm font-semibold uppercase tracking-[0.2em] text-ocean";
+const legend = "text-base font-semibold uppercase tracking-[0.2em] text-ocean";
 const tile =
-  "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200";
+  "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-base text-slate-200";
 
 type Row = { id: number; experience: string; service: string };
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-rose-300">
+    <p id={id} className="mt-2 text-base text-rose-300">
       {message}
     </p>
   );
@@ -113,12 +113,12 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           <h2 className="text-2xl font-bold text-white">
             Thank you{state.name ? `, ${state.name}` : ""}!
           </h2>
-          <p className="mt-3 text-base leading-7 text-slate-300">
+          <p className="mt-3 text-lg leading-7 text-slate-300">
             We received your booking request. We&rsquo;ll check availability and sea conditions
             and get back to you by WhatsApp or email to confirm.
           </p>
           {state.receiptSent ? (
-            <p className="mt-3 text-base text-slate-300">
+            <p className="mt-3 text-lg text-slate-300">
               We also received your downpayment receipt ({formatPeso(state.downpayment)}).
             </p>
           ) : null}
@@ -130,7 +130,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
             <div className="mt-4">
               <PaymentDetails total={state.downpayment} />
             </div>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-base text-slate-400">
               Already paid or paying later? Send the receipt by replying to our confirmation
               email or on{" "}
               <a
@@ -201,7 +201,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           ref={resultRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-sm text-slate-200 focus:outline-none"
+          className="rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-base text-slate-200 focus:outline-none"
         >
           Sorry, we couldn&rsquo;t send your request just now. Please try again, or{" "}
           <a
@@ -217,7 +217,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
       ) : null}
 
       {state.status === "invalid" ? (
-        <p role="alert" className="text-sm font-semibold text-rose-300">
+        <p role="alert" className="text-base font-semibold text-rose-300">
           Please check the highlighted fields below.
         </p>
       ) : null}
@@ -271,7 +271,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           <h2 id="participants-heading" className={legend}>
             Participants ({rows.length})
           </h2>
-          <p className="text-xs text-slate-400">First-timers can book the Intro or Molchanovs Wave 1.</p>
+          <p className="text-sm text-slate-400">First-timers can book the Intro or Molchanovs Wave 1.</p>
         </div>
         <ErrorText id="participants-error" message={errors.participants} />
 
@@ -283,12 +283,12 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
             <fieldset key={row.id} className={card}>
               <legend className="sr-only">Participant {i + 1}</legend>
               <div className="flex items-center justify-between gap-3">
-                <p aria-hidden="true" className="text-base font-semibold text-white">
+                <p aria-hidden="true" className="text-lg font-semibold text-white">
                   Participant {i + 1}
                 </p>
                 <div className="flex items-center gap-3">
                   {dp !== undefined ? (
-                    <span className="rounded-full bg-ocean-950/60 px-3 py-1 text-xs font-semibold text-ocean-light">
+                    <span className="rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
                       {dp ? `DP ${formatPeso(dp)}` : "No DP"}
                     </span>
                   ) : null}
@@ -296,7 +296,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                     <button
                       type="button"
                       onClick={() => removeRow(row.id)}
-                      className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                      className="flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
                       aria-label={`Remove participant ${i + 1}`}
                     >
                       <Trash2 aria-hidden="true" className="h-4 w-4" /> Remove
@@ -386,7 +386,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           <button
             type="button"
             onClick={addRow}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-sm font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
           >
             <Plus aria-hidden="true" className="h-4 w-4" /> Add participant
           </button>
@@ -406,7 +406,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
 
         {total > 0 ? (
           <>
-            <ul className="mt-3 space-y-1 text-sm text-slate-400">
+            <ul className="mt-3 space-y-1 text-base text-slate-400">
               {rows
                 .filter((r) => r.service)
                 .map((r) => {
@@ -420,7 +420,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                   );
                 })}
             </ul>
-            <p className="mt-4 text-sm text-slate-300">
+            <p className="mt-4 text-base text-slate-300">
               You can pay now and attach your receipt, or pay after we confirm availability.
             </p>
             <div className="mt-6">
@@ -435,14 +435,14 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                 name="receipt"
                 type="file"
                 accept="image/*,application/pdf"
-                className="mt-2 block w-full text-sm text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-ocean-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ocean-800/70"
+                className="mt-2 block w-full text-base text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-ocean-800 file:px-4 file:py-2 file:text-base file:font-semibold file:text-white hover:file:bg-ocean-800/70"
                 {...field("receipt")}
               />
               <ErrorText id="receipt-error" message={errors.receipt} />
             </div>
           </>
         ) : (
-          <p className="mt-3 text-sm text-slate-300">
+          <p className="mt-3 text-base text-slate-300">
             {hasCourse
               ? "No downpayment needed for certification courses. We’ll send you the rate and schedule."
               : "Choose a service for each participant to see the downpayment."}
@@ -460,7 +460,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           <textarea id="notes" name="notes" rows={4} placeholder="e.g. health concerns, special requests, local or foreign diver (for course rates)" className={input} />
         </div>
 
-        <label className="mt-6 flex items-start gap-3 text-sm leading-6 text-slate-300">
+        <label className="mt-6 flex items-start gap-3 text-base leading-7 text-slate-300">
           <input type="checkbox" name="consent" value="yes" required className={`${box} mt-0.5`} {...field("consent")} />
           <span>
             By submitting this form, I agree to Swake Diving Center&rsquo;s terms, conditions and
@@ -483,11 +483,11 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-full bg-action px-6 py-4 text-base font-semibold text-black shadow-lg shadow-action/25 transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+        className="w-full rounded-full bg-action px-6 py-4 text-lg font-semibold text-black shadow-lg shadow-action/25 transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
         {preparing ? "Preparing receipt…" : submitting ? "Sending…" : "Send booking request"}
       </button>
-      <p className="text-sm text-slate-400">
+      <p className="text-base text-slate-400">
         This is a request, not a confirmed booking. We&rsquo;ll confirm availability with you first.
       </p>
     </form>

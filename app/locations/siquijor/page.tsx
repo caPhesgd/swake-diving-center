@@ -22,7 +22,7 @@ export default function SiquijorLocationPage() {
           <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <h2 className="text-2xl font-semibold text-white">Notes</h2>
 
-            <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-300">
+            <ul className="mt-5 space-y-3 text-base leading-7 text-slate-300">
               <li>
                 Our meeting point is in Sawang, Brgy. Tubod, San Juan during Amihan, and in Dumanhog, Siquijor during Habagat.
               </li>

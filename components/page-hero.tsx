@@ -38,7 +38,7 @@ export function PageHero({
 
         <div className="relative mx-auto max-w-6xl px-6 py-24 lg:px-8 lg:py-36">
           {eyebrow ? (
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
               {eyebrow}
             </p>
           ) : null}
@@ -47,12 +47,12 @@ export function PageHero({
             {title}
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-7 text-slate-200">
+          <p className="mt-5 max-w-2xl text-lg leading-7 text-slate-200">
             {description}
           </p>
 
           {kicker ? (
-            <p className="mt-5 text-sm font-medium text-ocean-light">{kicker}</p>
+            <p className="mt-5 text-base font-medium text-ocean-light">{kicker}</p>
           ) : null}
 
           {actions ? (
@@ -67,7 +67,7 @@ export function PageHero({
     <section className="border-b border-ocean-800 bg-ocean-950">
       <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
         {eyebrow ? (
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+          <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
             {eyebrow}
           </p>
         ) : null}
@@ -76,12 +76,12 @@ export function PageHero({
           {title}
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+        <p className="mt-5 max-w-2xl text-lg leading-7 text-slate-300">
           {description}
         </p>
 
         {kicker ? (
-          <p className="mt-5 text-sm font-medium text-ocean-light">{kicker}</p>
+          <p className="mt-5 text-base font-medium text-ocean-light">{kicker}</p>
         ) : null}
 
         {actions ? (

@@ -20,7 +20,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       </div>
 
       <div className="p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ocean">
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ocean">
           {service.priceLabel}
         </p>
 
@@ -28,14 +28,14 @@ export function ServiceCard({ service }: ServiceCardProps) {
           {service.title}
         </h2>
 
-        <p className="mt-3 text-sm leading-6 text-slate-300">
+        <p className="mt-3 text-base leading-7 text-slate-300">
           {service.summary}
         </p>
 
         <div className="mt-5">
           <Link
             href={service.href}
-            className="inline-flex rounded-full border border-ocean/50 px-4 py-2 text-sm font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950"
+            className="inline-flex rounded-full border border-ocean/50 px-5 py-2.5 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950"
           >
             {service.ctaLabel}
           </Link>

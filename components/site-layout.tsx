@@ -39,10 +39,10 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             />
 
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+              <p className="truncate text-base font-semibold uppercase tracking-[0.24em] text-ocean">
                 Swake
               </p>
-              <p className="truncate text-xs text-slate-400">
+              <p className="truncate text-sm text-slate-400">
                 Freedivers Siquijor
               </p>
             </div>
@@ -55,8 +55,8 @@ export function SiteLayout({ children }: SiteLayoutProps) {
                 href={item.href}
                 className={
                   item.href === "/book"
-                    ? "text-sm font-semibold text-action transition hover:text-action-hover"
-                    : "text-sm text-slate-300 transition hover:text-ocean"
+                    ? "text-base font-semibold text-action transition hover:text-action-hover"
+                    : "text-base text-slate-300 transition hover:text-ocean"
                 }
               >
                 {item.label}
@@ -67,7 +67,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           <div className="flex items-center gap-3">
             <Link
               href="/book"
-              className="rounded-full bg-action px-4 py-2 text-sm font-semibold text-black shadow-lg shadow-action/25 transition hover:bg-action-hover"
+              className="hidden whitespace-nowrap rounded-full bg-action px-5 py-2.5 text-base font-semibold md:inline-flex text-black shadow-lg shadow-action/25 transition hover:bg-action-hover"
             >
               Book Now
             </Link>
@@ -82,18 +82,18 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       <footer className="border-t border-ocean-800 bg-ocean-950">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
               {site.name}
             </p>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">
+            <p className="mt-3 max-w-2xl text-base leading-7 text-slate-400">
               {site.description}
             </p>
-            <p className="mt-4 text-sm text-slate-400">
+            <p className="mt-4 text-base text-slate-400">
               Legal business name: {site.legalName}
             </p>
           </div>
 
-          <div className="grid gap-3 text-sm text-slate-300">
+          <div className="grid gap-3 text-base text-slate-300">
             <Link
               href="/book"
               className="font-semibold text-action transition hover:text-action-hover"

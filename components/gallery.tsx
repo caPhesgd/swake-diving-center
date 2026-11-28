@@ -139,7 +139,7 @@ export function Gallery({ images }: GalleryProps) {
             type="button"
             onClick={() => openAt(0)}
             aria-haspopup="dialog"
-            className={`rounded text-sm font-medium text-ocean transition hover:text-ocean-light ${focusRing}`}
+            className={`rounded text-base font-medium text-ocean transition hover:text-ocean-light ${focusRing}`}
           >
             View all {images.length} photos
           </button>
@@ -164,7 +164,7 @@ export function Gallery({ images }: GalleryProps) {
               e.stopPropagation();
               close();
             }}
-            className={`absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/50 px-3 py-2 text-sm font-semibold text-white ${focusRing}`}
+            className={`absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/50 px-3 py-2 text-base font-semibold text-white ${focusRing}`}
           >
             Close
           </button>
@@ -213,7 +213,7 @@ export function Gallery({ images }: GalleryProps) {
           <p
             aria-live="polite"
             aria-atomic="true"
-            className="absolute bottom-4 rounded-full bg-black/50 px-4 py-2 text-sm text-white"
+            className="absolute bottom-4 rounded-full bg-black/50 px-4 py-2 text-base text-white"
           >
             <span className="sr-only">Photo </span>
             {activeIndex + 1}

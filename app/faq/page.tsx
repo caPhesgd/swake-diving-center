@@ -22,7 +22,7 @@ export default function FaqPage() {
           {faqs.map((item) => (
             <article key={item.question} className="rounded-3xl border border-ocean-800 bg-ocean-900 p-6">
               <h2 className="text-xl font-semibold text-white">{item.question}</h2>
-              <p className="mt-3 text-sm leading-7 text-slate-300">{item.answer}</p>
+              <p className="mt-3 text-base leading-7 text-slate-300">{item.answer}</p>
             </article>
           ))}
         </div>

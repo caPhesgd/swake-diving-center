@@ -30,7 +30,7 @@ export default function ContactPage() {
           <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <h2 className="text-2xl font-semibold text-white">Direct channels</h2>
 
-            <div className="mt-5 grid gap-4 text-sm text-slate-300">
+            <div className="mt-5 grid gap-4 text-base text-slate-300">
               <Link
                 href="/book"
                 className="rounded-2xl border border-action/40 bg-action/10 p-4 transition hover:border-action hover:bg-action/20"
