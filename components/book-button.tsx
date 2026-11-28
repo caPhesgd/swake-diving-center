@@ -11,13 +11,13 @@ type BookButtonProps = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950";
 
 const variants = {
   // The one action we want people to take: Book online.
   primary:
-    "bg-[#F15A24] text-black shadow-lg shadow-[#F15A24]/25 hover:bg-[#FF6A3A] hover:shadow-[#F15A24]/40",
-  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/5",
+    "bg-action text-black shadow-lg shadow-action/25 hover:bg-action-hover hover:shadow-action/40",
+  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-ocean-800/60",
 };
 
 const sizes = {

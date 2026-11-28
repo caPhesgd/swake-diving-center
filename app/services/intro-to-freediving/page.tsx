@@ -35,8 +35,8 @@ export default function IntroToFreedivingPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
               Ideal for
             </p>
             <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300">

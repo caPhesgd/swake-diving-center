@@ -37,7 +37,7 @@ export default function BookPage({
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#25D366] underline underline-offset-4"
+            className="font-semibold text-ocean-light underline underline-offset-4"
           >
             Message us on WhatsApp
           </a>

@@ -12,7 +12,7 @@ const PREVIEW_COUNT = 3;
 const SWIPE_THRESHOLD = 50;
 
 const focusRing =
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950";
 
 export function Gallery({ images }: GalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -121,7 +121,7 @@ export function Gallery({ images }: GalleryProps) {
               onClick={() => openAt(index)}
               aria-haspopup="dialog"
               aria-label={`View larger: ${image.alt}`}
-              className={`relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-white/5 ${focusRing}`}
+              className={`relative aspect-[4/5] overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 ${focusRing}`}
             >
               <Image
                 src={image.src}
@@ -139,7 +139,7 @@ export function Gallery({ images }: GalleryProps) {
             type="button"
             onClick={() => openAt(0)}
             aria-haspopup="dialog"
-            className={`rounded text-sm font-medium text-cyan-300 transition hover:text-cyan-200 ${focusRing}`}
+            className={`rounded text-sm font-medium text-ocean transition hover:text-ocean-light ${focusRing}`}
           >
             View all {images.length} photos
           </button>

@@ -39,9 +39,9 @@ export default function CoursesPage() {
           {courseCards.map((course) => (
             <div
               key={course.title}
-              className="rounded-3xl border border-white/10 bg-white/5 p-8"
+              className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8"
             >
-              <h2 className="text-3xl font-bold uppercase tracking-[0.24em] text-[#c84f3a]">
+              <h2 className="text-3xl font-bold uppercase tracking-[0.24em] text-white">
                 {course.title}
               </h2>
 
@@ -53,7 +53,7 @@ export default function CoursesPage() {
                 {course.summary}
               </p>
 
-              <p className="mt-4 text-sm font-semibold text-cyan-300">
+              <p className="mt-4 text-sm font-semibold text-ocean">
                 {course.price}
               </p>
 

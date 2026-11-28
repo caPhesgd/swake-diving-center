@@ -17,8 +17,8 @@ export function CtaStrip({
 }: CtaStripProps) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
-      <div className="rounded-[2rem] border border-[#3AA0C8]/20 bg-[#050505] p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#3AA0C8]">
+      <div className="rounded-[2rem] border border-ocean-800 bg-ocean-900 p-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
           Book with Swake
         </p>
         <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
@@ -43,7 +43,7 @@ export function CtaStrip({
                 {...(link.href.startsWith("http")
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
-                className="font-medium text-slate-200 underline decoration-white/30 underline-offset-4 transition hover:text-[#3AA0C8]"
+                className="font-medium text-slate-200 underline decoration-white/30 underline-offset-4 transition hover:text-ocean"
               >
                 {link.label}
               </a>

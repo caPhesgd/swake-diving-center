@@ -8,7 +8,7 @@ type ServiceCardProps = {
 
 export function ServiceCard({ service }: ServiceCardProps) {
   return (
-    <article className="overflow-hidden rounded-3xl border border-[#3AA0C8]/20 bg-[#050505] transition hover:border-[#3AA0C8]/40">
+    <article className="overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 transition hover:border-ocean/40">
       <div className="relative aspect-[16/10]">
         <Image
           src={service.image}
@@ -20,7 +20,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       </div>
 
       <div className="p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3AA0C8]">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ocean">
           {service.priceLabel}
         </p>
 
@@ -35,7 +35,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
         <div className="mt-5">
           <Link
             href={service.href}
-            className="inline-flex rounded-full bg-[#F15A24] px-4 py-2 text-sm font-semibold text-black transition hover:bg-[#FF6A3A]"
+            className="inline-flex rounded-full border border-ocean/50 px-4 py-2 text-sm font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950"
           >
             {service.ctaLabel}
           </Link>

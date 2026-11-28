@@ -26,9 +26,9 @@ export function TeamSection({ members }: TeamSectionProps) {
         {members.map((member) => (
           <div
             key={member.name}
-            className="rounded-3xl border border-white/10 bg-white/5 p-6 text-center"
+            className="rounded-3xl border border-ocean-800 bg-ocean-900 p-6 text-center"
           >
-            <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border border-[#3AA0C8]/30 bg-black/60">
+            <div className="relative mx-auto h-24 w-24 overflow-hidden rounded-full border border-ocean/40 bg-ocean-950/70">
               {member.image ? (
                 <Image
                   src={member.image}
@@ -38,7 +38,7 @@ export function TeamSection({ members }: TeamSectionProps) {
                   className="object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-[#3AA0C8]">
+                <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-ocean">
                   {initials(member.name)}
                 </div>
               )}
@@ -47,7 +47,7 @@ export function TeamSection({ members }: TeamSectionProps) {
             <p className="mt-4 text-base font-semibold text-white">
               {member.name}
             </p>
-            <p className="text-sm text-[#F15A24]">{member.role}</p>
+            <p className="text-sm text-ocean-light">{member.role}</p>
             {member.certification ? (
               <p className="mt-1 text-xs uppercase tracking-[0.15em] text-slate-400">
                 {member.certification}

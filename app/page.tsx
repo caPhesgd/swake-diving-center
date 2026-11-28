@@ -15,8 +15,8 @@ export default function HomePage() {
       <PageHero
         title={
           <>
-            <span className="font-bold text-cyan-300">Freediving in{" "}</span>
-            <span className="font-bold text-[#F15A24]">Siquijor</span>
+            <span className="font-bold text-white">Freediving in{" "}</span>
+            <span className="font-bold text-ocean-light">Siquijor</span>
           </>
         }
         description="for first-timers and experienced divers, with focus on safety, comfort, technique, and steady progress."
@@ -38,15 +38,15 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="rounded-[2rem] border border-white/10 bg-white/5 p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+          <div className="rounded-[2rem] border border-ocean-800 bg-ocean-900 p-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
               What we offer
             </p>
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               {site.trustPoints?.map((point) => (
                 <div
                   key={point}
-                  className="rounded-2xl border border-white/10 bg-slate-900/70 p-4 text-sm text-slate-300"
+                  className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-4 text-sm text-slate-300"
                 >
                   {point}
                 </div>
@@ -54,14 +54,14 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-white/10 bg-gradient-to-br from-cyan-400/15 to-slate-900 p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+          <div className="rounded-[2rem] border border-ocean-800 bg-gradient-to-br from-ocean/15 to-ocean-900 p-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
               Location
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
               {site.location.area}
             </h2>
-            <p className="mt-4 text-sm leading-6 font-medium text-[#F15A24] tracking-wide">
+            <p className="mt-4 text-sm leading-6 font-medium text-ocean-light tracking-wide">
               {site.location.note}
             </p>
             <div className="mt-2 space-y-3 text-sm text-slate-200">
@@ -73,7 +73,7 @@ export default function HomePage() {
               <BookButton href="/book">Book online</BookButton>
               <Link
                 href="/locations/siquijor"
-                className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-white"
+                className="rounded-full border border-ocean-800 px-4 py-2 text-sm font-semibold text-white"
               >
                 View Location Page
               </Link>
@@ -85,13 +85,13 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-6 py-6 lg:px-8 lg:py-10">
         <div className="flex items-end justify-between gap-6">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
               Services
             </p>
           </div>
           <Link
             href="/services"
-            className="hidden text-sm font-semibold text-cyan-300 md:block"
+            className="hidden text-sm font-semibold text-ocean md:block"
           >
             View all services
           </Link>
@@ -107,19 +107,19 @@ export default function HomePage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Link
             href="/about"
-            className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition hover:bg-white/10"
+            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
           >
             <h3 className="text-base font-semibold text-white">About Us</h3>
           </Link>
           <Link
             href="/faq"
-            className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition hover:bg-white/10"
+            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
           >
             <h3 className="text-base font-semibold text-white">FAQ</h3>
           </Link>
           <Link
             href="/contact"
-            className="rounded-2xl border border-white/10 bg-white/5 p-4 text-center transition hover:bg-white/10"
+            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
           >
             <h3 className="text-base font-semibold text-white">Contact Us</h3>
           </Link>

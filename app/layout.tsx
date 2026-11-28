@@ -64,7 +64,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="bg-slate-950">
+      <body className="bg-ocean-950">
         <SiteLayout>{children}</SiteLayout>
       </body>
     </html>

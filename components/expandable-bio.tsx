@@ -22,7 +22,7 @@ export function ExpandableBio({ bio }: ExpandableBioProps) {
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}
-        className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#3AA0C8] transition hover:text-[#F15A24]"
+        className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] text-ocean transition hover:text-ocean-light"
       >
         {expanded ? "Show less" : "Read more"}
       </button>
