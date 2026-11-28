@@ -1,8 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
-import { useEffect, useRef, useState, useTransition } from "react";
-import { useFormState } from "react-dom";
+import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "@/lib/booking";
 import {
   DOWNPAYMENT,
@@ -11,6 +10,7 @@ import {
   type FieldErrors,
   MAX_PARTICIPANTS,
   MAX_RECEIPT_BYTES,
+  parseBooking,
   type Service,
   servicesFor,
   todayInManila,
@@ -43,23 +43,28 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
 }
 
 export function BookingForm({ defaultService }: { defaultService: string }) {
-  const [state, formAction] = useFormState<BookingState, FormData>(submitBooking, {
-    status: "idle",
-  });
-  const [pending, startTransition] = useTransition();
+  const [state, setState] = useState<BookingState>({ status: "idle" });
+  const [submitting, setSubmitting] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
-  const [receiptError, setReceiptError] = useState("");
   const nextId = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setStartedAt(Date.now()), []);
 
-  const serverErrors: FieldErrors = state.status === "invalid" ? state.errors : {};
-  const errors: FieldErrors = receiptError ? { ...serverErrors, receipt: receiptError } : serverErrors;
-  const busy = pending || preparing;
+  const errors: FieldErrors = state.status === "invalid" ? state.errors : {};
+  const busy = submitting || preparing;
+
+  // Clear a field's error as soon as it's changed, so fixing the last one
+  // also removes the "check the highlighted fields" message.
+  const clearError = (name: string) =>
+    setState((s) => {
+      if (s.status !== "invalid" || !s.errors[name]) return s;
+      const { [name]: _removed, ...rest } = s.errors;
+      return Object.keys(rest).length ? { status: "invalid", errors: rest } : { status: "idle" };
+    });
 
   const total = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
   const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
@@ -153,25 +158,41 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
     <form
       ref={formRef}
       noValidate
+      onChange={(e) => {
+        const name = (e.target as HTMLInputElement).name;
+        if (name) clearError(name);
+      }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         const data = new FormData(e.currentTarget);
+
         const file = data.get("receipt");
         if (file instanceof File && file.size > 0) {
           setPreparing(true);
           const small = await shrinkImage(file);
           setPreparing(false);
-          if (small.size > MAX_RECEIPT_BYTES) {
-            setReceiptError("That file is too large. Please attach a file under 4 MB.");
-            formRef.current?.querySelector<HTMLElement>("#receipt")?.focus();
-            return;
-          }
           data.set("receipt", small, small.name);
         } else {
           data.delete("receipt");
         }
-        setReceiptError("");
-        startTransition(() => formAction(data));
+
+        // Check everything in the browser first (same rules as the server),
+        // so missing fields or consent show instantly without sending.
+        const { errors: found } = await parseBooking(data);
+        if (Object.keys(found).length > 0) {
+          setState({ status: "invalid", errors: found });
+          return;
+        }
+
+        setSubmitting(true);
+        try {
+          setState(await submitBooking({ status: "idle" }, data));
+        } catch {
+          setState({ status: "error" });
+        } finally {
+          setSubmitting(false);
+        }
       }}
       className="space-y-6"
     >
@@ -414,7 +435,6 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                 name="receipt"
                 type="file"
                 accept="image/*,application/pdf"
-                onChange={() => setReceiptError("")}
                 className="mt-2 block w-full text-sm text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-ocean-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ocean-800/70"
                 {...field("receipt")}
               />
@@ -465,7 +485,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
         disabled={busy}
         className="w-full rounded-full bg-action px-6 py-4 text-base font-semibold text-black shadow-lg shadow-action/25 transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
-        {preparing ? "Preparing receipt…" : pending ? "Sending…" : "Send booking request"}
+        {preparing ? "Preparing receipt…" : submitting ? "Sending…" : "Send booking request"}
       </button>
       <p className="text-sm text-slate-400">
         This is a request, not a confirmed booking. We&rsquo;ll confirm availability with you first.
