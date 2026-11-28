@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     locale: "en_PH",
     images: [
       {
-        url: "/gallery/fundive-1.JPG",
+        url: "/og.jpg",
         width: 1200,
         height: 630,
         alt: "Swake Freedivers Siquijor",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Swake Freedivers Siquijor",
     description: site.description,
-    images: ["/gallery/fundive-1.JPG"],
+    images: ["/og.jpg"],
   },
 };
 
