@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { site } from "@/lib/site-data";
 
@@ -30,6 +31,13 @@ export default function ContactPage() {
             <h2 className="text-2xl font-semibold text-white">Direct channels</h2>
 
             <div className="mt-5 grid gap-4 text-sm text-slate-300">
+              <Link
+                href="/book"
+                className="rounded-2xl border border-[#F15A24]/40 bg-[#F15A24]/10 p-4 transition hover:border-[#F15A24] hover:bg-[#F15A24]/20"
+              >
+                <span className="font-semibold text-[#F15A24]">Book online:</span>{" "}
+                send a booking request form
+              </Link>
               <a
                 href={site.contact.whatsapp}
                 target="_blank"

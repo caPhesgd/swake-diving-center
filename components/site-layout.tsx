@@ -11,6 +11,7 @@ type SiteLayoutProps = {
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/services", label: "Services" },
+  { href: "/book", label: "Book" },
   { href: "/locations/siquijor", label: "Location" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
@@ -47,7 +48,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-5 md:flex">
+          <nav className="hidden items-center gap-5 lg:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -91,6 +92,12 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           </div>
 
           <div className="grid gap-3 text-sm text-slate-300">
+            <Link
+              href="/book"
+              className="font-semibold text-[#F15A24] transition hover:text-[#FF6A3A]"
+            >
+              Book online
+            </Link>
             <a
               href={site.contact.whatsapp}
               target="_blank"
