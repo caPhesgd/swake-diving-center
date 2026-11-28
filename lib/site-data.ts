@@ -509,3 +509,80 @@ export const team: TeamMember[] = [
     image: "/images/team/sul.webp",
   },
 ];
+
+export type GalleryImage = {
+  src: string;
+  alt: string;
+};
+
+// One description per image path; shared by every gallery that shows it.
+export const imageAlts: Record<string, string> = {
+  "/images/intro/01.webp":
+    "Smiling student holding a Swake Freedivers 13 m personal best sign next to his instructor",
+  "/images/intro/02.webp":
+    "Instructor resting on an orange freediving buoy at the surface under a blue sky",
+  "/images/intro/03.webp":
+    "Freediver in a red swimsuit equalizing while descending beside the dive line",
+  "/images/intro/04.webp":
+    "Two students laughing at the surface beside a yellow buoy",
+  "/images/intro/05.webp":
+    "Student on a sandy beach holding a 13 m personal best sign",
+  "/images/intro/06.webp":
+    "Student holding a Swake Freedivers sign showing a 15 m free immersion personal best",
+
+  "/images/fundive/01.webp": "Freediver gliding over a large table coral",
+  "/images/fundive/02.webp":
+    "Freediver swimming over a coral reef just below the surface",
+  "/images/fundive/03.webp":
+    "Freediver gliding over a shallow reef with a table coral in turquoise water",
+  "/images/fundive/04.webp": "Freediver swimming past hard corals on a shallow reef",
+  "/images/fundive/05.webp": "Freediver in a playful backward pose above the reef",
+  "/images/fundive/06.webp":
+    "Freediver in a dark rash guard looking up toward the light",
+  "/images/fundive/07.webp":
+    "Freediver exploring a rocky reef beside an underwater rock wall",
+  "/images/fundive/08.webp":
+    "Freediver lying on white sand between artificial reef frames, seen from above",
+  "/images/fundive/09.webp":
+    "Freediver in a white swimsuit rising through blue water beside the dive line",
+  "/images/fundive/10.webp":
+    "Freediver in a white mask swimming toward the camera over the reef",
+  "/images/fundive/11.webp": "Freediver gliding low over a white sand bottom",
+  "/images/fundive/12.webp": "Sea turtle resting among corals and seaweed",
+  "/images/fundive/13.webp":
+    "Freediver looking up toward the surface while ascending beside the dive line",
+  "/images/fundive/14.webp": "Freediver holding the dive line in deep blue water",
+  "/images/fundive/15.webp":
+    "Smiling freediver sitting on an underwater swing above the reef",
+  "/images/fundive/16.webp":
+    "Freediver standing on the sea floor in rays of sunlight",
+
+  "/images/line-training/01.webp":
+    "Freediver ascending the training line while a buddy watches nearby",
+  "/images/line-training/02.webp":
+    "Freediver in a wetsuit swimming horizontally along a line just below the surface",
+  "/images/line-training/03.webp":
+    "Freediver in a wetsuit pulling down the orange training line",
+  "/images/line-training/04.webp":
+    "Freediver in a wetsuit pulling along the training line in deep blue water",
+  "/images/line-training/05.webp":
+    "Close-up of a freediver in a hooded wetsuit reaching up the line toward the surface",
+  "/images/line-training/06.webp":
+    "Freediver pulling up the training line toward the surface",
+
+  "/images/courses/01.webp":
+    "Molchanovs Wave 1–3 Instructor poster showing an instructor and students on the dive line",
+  "/images/courses/02.webp":
+    "Molchanovs Wave 1 Course poster: 2–3 day course",
+  "/images/courses/03.webp":
+    "Molchanovs Wave 2 Course poster: 3–4 day course",
+  "/images/courses/04.webp":
+    "Molchanovs Wave 3 Course poster: 4–5 day course, training to freedive comfortably to 34–40 m in open water",
+};
+
+export function withAlts(images: string[]): GalleryImage[] {
+  return images.map((src, index) => ({
+    src,
+    alt: imageAlts[src] ?? `Photo ${index + 1}`,
+  }));
+}

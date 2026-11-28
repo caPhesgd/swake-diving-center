@@ -2,20 +2,26 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { GalleryImage } from "@/lib/site-data";
 
 type GalleryProps = {
-  images: string[];
+  images: GalleryImage[];
 };
 
 const PREVIEW_COUNT = 3;
 const SWIPE_THRESHOLD = 50;
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+
 export function Gallery({ images }: GalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const touchStartX = useRef<number | null>(null);
-  const touchEndX = useRef<number | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const showPrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + images.length) % images.length);
@@ -25,13 +31,51 @@ export function Gallery({ images }: GalleryProps) {
     setActiveIndex((prev) => (prev + 1) % images.length);
   }, [images.length]);
 
+  const openAt = (index: number) => {
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    setActiveIndex(index);
+    setLightboxOpen(true);
+  };
+
+  const close = () => setLightboxOpen(false);
+
+  // Move focus into the dialog on open; restore it to the trigger on close.
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const returnTo = returnFocusRef.current;
+    closeButtonRef.current?.focus();
+    return () => {
+      returnTo?.focus();
+    };
+  }, [lightboxOpen]);
+
+  // Keyboard controls, focus trap, and scroll lock while open.
   useEffect(() => {
     if (!lightboxOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setLightboxOpen(false);
-      if (e.key === "ArrowRight") showNext();
-      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight") {
+        showNext();
+      } else if (e.key === "ArrowLeft") {
+        showPrev();
+      } else if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>("button")
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     document.body.style.overflow = "hidden";
@@ -43,51 +87,47 @@ export function Gallery({ images }: GalleryProps) {
     };
   }, [lightboxOpen, showNext, showPrev]);
 
-  const onTouchStart = (clientX: number) => {
-    touchStartX.current = clientX;
-    touchEndX.current = null;
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY };
   };
 
-  const onTouchMove = (clientX: number) => {
-    touchEndX.current = clientX;
-  };
-
-  const onTouchEnd = () => {
-    if (touchStartX.current === null || touchEndX.current === null) return;
-
-    const distance = touchStartX.current - touchEndX.current;
-
-    if (distance > SWIPE_THRESHOLD) showNext();
-    if (distance < -SWIPE_THRESHOLD) showPrev();
-
-    touchStartX.current = null;
-    touchEndX.current = null;
+  // Only a clearly horizontal swipe changes the image; vertical drags are ignored.
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = start.x - t.clientX;
+    const dy = start.y - t.clientY;
+    if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) <= Math.abs(dy)) return;
+    if (dx > 0) showNext();
+    else showPrev();
   };
 
   if (!images?.length) return null;
 
   const previewImages = images.slice(0, PREVIEW_COUNT);
+  const active = images[activeIndex];
 
   return (
     <>
       <div className="space-y-4">
         <div className="grid gap-4 md:grid-cols-3">
-          {previewImages.map((src, index) => (
+          {previewImages.map((image, index) => (
             <button
-              key={`${src}-${index}`}
+              key={`${image.src}-${index}`}
               type="button"
-              onClick={() => {
-                setActiveIndex(index);
-                setLightboxOpen(true);
-              }}
-              className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-white/5"
-              aria-label={`Open image ${index + 1} in full view`}
+              onClick={() => openAt(index)}
+              aria-haspopup="dialog"
+              aria-label={`View larger: ${image.alt}`}
+              className={`relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10 bg-white/5 ${focusRing}`}
             >
               <Image
-                src={src}
-                alt={`Gallery image ${index + 1}`}
+                src={image.src}
+                alt={image.alt}
                 fill
-                className="object-cover transition duration-300 hover:scale-[1.02]"
+                className="object-cover transition duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
                 sizes="(max-width: 768px) 100vw, 33vw"
               />
             </button>
@@ -97,33 +137,34 @@ export function Gallery({ images }: GalleryProps) {
         {images.length > PREVIEW_COUNT && (
           <button
             type="button"
-            onClick={() => {
-              setActiveIndex(0);
-              setLightboxOpen(true);
-            }}
-            className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200"
+            onClick={() => openAt(0)}
+            aria-haspopup="dialog"
+            className={`rounded text-sm font-medium text-cyan-300 transition hover:text-cyan-200 ${focusRing}`}
           >
-            View all {images.length} images
+            View all {images.length} photos
           </button>
         )}
       </div>
 
       {lightboxOpen && (
         <div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-          onClick={() => setLightboxOpen(false)}
-          onTouchStart={(e) => onTouchStart(e.touches[0].clientX)}
-          onTouchMove={(e) => onTouchMove(e.touches[0].clientX)}
+          onClick={close}
+          onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
         >
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              setLightboxOpen(false);
+              close();
             }}
-            className="absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/50 px-3 py-2 text-sm font-semibold text-white"
-            aria-label="Close gallery"
+            className={`absolute right-4 top-4 z-10 rounded-full border border-white/20 bg-black/50 px-3 py-2 text-sm font-semibold text-white ${focusRing}`}
           >
             Close
           </button>
@@ -136,10 +177,10 @@ export function Gallery({ images }: GalleryProps) {
                   e.stopPropagation();
                   showPrev();
                 }}
-                className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 px-4 py-3 text-white"
-                aria-label="Previous image"
+                className={`absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 px-4 py-3 text-white ${focusRing}`}
+                aria-label="Previous photo"
               >
-                ‹
+                <span aria-hidden="true">‹</span>
               </button>
 
               <button
@@ -148,10 +189,10 @@ export function Gallery({ images }: GalleryProps) {
                   e.stopPropagation();
                   showNext();
                 }}
-                className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 px-4 py-3 text-white"
-                aria-label="Next image"
+                className={`absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full border border-white/20 bg-black/50 px-4 py-3 text-white ${focusRing}`}
+                aria-label="Next photo"
               >
-                ›
+                <span aria-hidden="true">›</span>
               </button>
             </>
           )}
@@ -161,18 +202,26 @@ export function Gallery({ images }: GalleryProps) {
             onClick={(e) => e.stopPropagation()}
           >
             <Image
-              src={images[activeIndex]}
-              alt={`Gallery image ${activeIndex + 1}`}
+              src={active.src}
+              alt={active.alt}
               fill
               className="object-contain"
               sizes="100vw"
-              priority
             />
           </div>
 
-          <div className="absolute bottom-4 rounded-full bg-black/50 px-4 py-2 text-sm text-white">
-            {activeIndex + 1} / {images.length}
-          </div>
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="absolute bottom-4 rounded-full bg-black/50 px-4 py-2 text-sm text-white"
+          >
+            <span className="sr-only">Photo </span>
+            {activeIndex + 1}
+            <span aria-hidden="true"> / </span>
+            <span className="sr-only"> of </span>
+            {images.length}
+            <span className="sr-only">: {active.alt}</span>
+          </p>
         </div>
       )}
     </>

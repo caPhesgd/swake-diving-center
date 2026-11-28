@@ -3,7 +3,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { introDetails } from "@/lib/site-data";
+import { introDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Intro to Freediving",
@@ -23,7 +23,7 @@ export default function IntroToFreedivingPage() {
       />
 
       {introDetails.gallery.length > 0 && (
-        <Gallery images={introDetails.gallery} />
+        <Gallery images={withAlts(introDetails.gallery)} />
       )}
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
