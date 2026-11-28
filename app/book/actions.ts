@@ -1,13 +1,13 @@
 "use server";
 
-import { type FieldErrors, parseBooking } from "@/lib/booking-request";
+import { downpaymentFor, type FieldErrors, parseBooking } from "@/lib/booking-request";
 import { notifyBooking } from "@/lib/notify";
 
 export type BookingState =
   | { status: "idle" }
   | { status: "invalid"; errors: FieldErrors }
   | { status: "error" }
-  | { status: "sent"; name: string };
+  | { status: "sent"; name: string; downpayment: number; receiptSent: boolean };
 
 const MIN_FILL_MS = 3000;
 
@@ -19,12 +19,19 @@ export async function submitBooking(
   // Pretend success so they don't retry.
   const startedAt = Number(form.get("startedAt"));
   if (form.get("website") || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
-    return { status: "sent", name: "" };
+    return { status: "sent", name: "", downpayment: 0, receiptSent: false };
   }
 
-  const { data, errors } = parseBooking(form);
+  const { data, errors } = await parseBooking(form);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
   const { ok } = await notifyBooking(data);
-  return ok ? { status: "sent", name: data.name } : { status: "error" };
+  if (!ok) return { status: "error" };
+
+  return {
+    status: "sent",
+    name: data.contactName,
+    downpayment: downpaymentFor(data.participants),
+    receiptSent: Boolean(data.receipt),
+  };
 }

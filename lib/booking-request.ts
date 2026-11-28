@@ -1,6 +1,7 @@
 // Shared by the /book form (client) and the submit action (server).
 
 import type { BookingTopic } from "@/lib/booking";
+import { DOWNPAYMENT_PERCENT, formatPeso } from "@/lib/payment";
 
 export const SERVICE_OPTIONS = [
   "Intro to Freediving",
@@ -10,55 +11,80 @@ export const SERVICE_OPTIONS = [
   "Molchanovs Wave 2",
   "Molchanovs Wave 3",
 ] as const;
+export type Service = (typeof SERVICE_OPTIONS)[number];
 
 export const EXPERIENCE_OPTIONS = ["1st time", "Beginner", "Certified"] as const;
+export type Experience = (typeof EXPERIENCE_OPTIONS)[number];
 
-export const MAX_PARTICIPANTS = 20;
+// First-timers can only start with an intro session or a Wave 1 course.
+export const FIRST_TIMER_SERVICES: readonly Service[] = [
+  "Intro to Freediving",
+  "Molchanovs Wave 1",
+];
 
-// Services pre-ticked when arriving from a page, e.g. /book?service=intro
-export const servicesForTopic: Record<BookingTopic, string[]> = {
-  general: [],
-  intro: ["Intro to Freediving"],
-  fundive: ["Fundive with Guide"],
-  lineTraining: ["Line Training"],
-  courses: [],
+export function servicesFor(experience: string): readonly Service[] {
+  return experience === "1st time" ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
+}
+
+// 20% downpayment per participant, in pesos. Certification courses: none.
+export const DOWNPAYMENT: Record<Service, number> = {
+  "Intro to Freediving": 500,
+  "Fundive with Guide": 300,
+  "Line Training": 300,
+  "Molchanovs Wave 1": 0,
+  "Molchanovs Wave 2": 0,
+  "Molchanovs Wave 3": 0,
 };
 
-export const SERVICE_PARAM: Record<string, BookingTopic> = {
+export const MAX_PARTICIPANTS = 20;
+export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024; // must fit Vercel's 4.5 MB request limit
+
+// Service pre-selected for the first participant, e.g. /book?service=intro
+const topicService: Partial<Record<BookingTopic, Service>> = {
+  intro: "Intro to Freediving",
+  fundive: "Fundive with Guide",
+  lineTraining: "Line Training",
+};
+const PARAM_TOPIC: Record<string, BookingTopic> = {
   intro: "intro",
   fundive: "fundive",
   "line-training": "lineTraining",
   courses: "courses",
-  "wave-1": "courses",
-  "wave-2": "courses",
-  "wave-3": "courses",
 };
 
-export function servicesForParam(param: string | undefined): string[] {
-  if (!param) return [];
+export function serviceForParam(param: string | undefined): Service | "" {
+  if (!param) return "";
   const wave = param.match(/^wave-([123])$/);
-  if (wave) return [`Molchanovs Wave ${wave[1]}`];
-  const topic = SERVICE_PARAM[param];
-  return topic ? servicesForTopic[topic] : [];
+  if (wave) return `Molchanovs Wave ${wave[1]}` as Service;
+  return topicService[PARAM_TOPIC[param]] ?? "";
 }
 
-export type BookingRequest = {
+export type Participant = {
   name: string;
-  participants: number;
-  date: string; // YYYY-MM-DD
-  time: string;
-  services: string[];
-  phone: string;
-  email: string;
-  experience: string;
+  experience: Experience;
+  service: Service;
   plasticFins: boolean;
   bladeFins: boolean;
-  finSizes: string;
+  finSize: string;
   maskSnorkel: boolean;
-  notes: string;
 };
 
-export type FieldErrors = Partial<Record<keyof BookingRequest | "consent", string>>;
+export type Receipt = { filename: string; type: string; data: Uint8Array };
+
+export type BookingRequest = {
+  contactName: string;
+  phone: string;
+  email: string;
+  date: string; // YYYY-MM-DD
+  time: string;
+  participants: Participant[];
+  notes: string;
+  receipt?: Receipt;
+};
+
+// Error keys: contact fields, "participants", "consent", "receipt",
+// and per-participant fields as "p0_name", "p1_service", ...
+export type FieldErrors = Record<string, string>;
 
 const str = (v: FormDataEntryValue | null, max = 200) =>
   typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -68,71 +94,137 @@ export function todayInManila(now = new Date()) {
   return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
 }
 
-export function parseBooking(form: FormData): {
+export function downpaymentFor(participants: Pick<Participant, "service">[]) {
+  return participants.reduce((sum, p) => sum + (DOWNPAYMENT[p.service as Service] ?? 0), 0);
+}
+
+// Identify the receipt by its contents, not its name or claimed type.
+export function sniffReceiptType(bytes: Uint8Array): string | null {
+  const b = bytes;
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  const ascii = (from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
+  if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return "image/webp";
+  if (ascii(0, 5) === "%PDF-") return "application/pdf";
+  if (ascii(4, 8) === "ftyp" && /^(heic|heix|mif1|msf1|hevc)$/.test(ascii(8, 12))) return "image/heic";
+  return null;
+}
+
+const EXTENSION: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "application/pdf": "pdf",
+  "image/heic": "heic",
+};
+
+export async function parseBooking(form: FormData): Promise<{
   data: BookingRequest;
   errors: FieldErrors;
-} {
+}> {
+  const errors: FieldErrors = {};
+
+  const count = Math.min(Number(str(form.get("participantCount"), 3)) || 0, MAX_PARTICIPANTS);
+  const participants: Participant[] = [];
+  for (let i = 0; i < count; i++) {
+    const f = (k: string, max?: number) => str(form.get(`p${i}_${k}`), max);
+    const p: Participant = {
+      name: f("name", 100),
+      experience: f("experience", 20) as Experience,
+      service: f("service", 60) as Service,
+      plasticFins: f("plasticFins") === "yes",
+      bladeFins: f("bladeFins") === "yes",
+      finSize: f("finSize", 40),
+      maskSnorkel: f("maskSnorkel") === "yes",
+    };
+    if (!p.name) errors[`p${i}_name`] = "Please enter this participant’s name.";
+    if (!(EXPERIENCE_OPTIONS as readonly string[]).includes(p.experience))
+      errors[`p${i}_experience`] = "Please choose an experience level.";
+    if (!(SERVICE_OPTIONS as readonly string[]).includes(p.service))
+      errors[`p${i}_service`] = "Please choose a service.";
+    else if (p.experience === "1st time" && !FIRST_TIMER_SERVICES.includes(p.service))
+      errors[`p${i}_service`] = "First-timers can book Intro to Freediving or Molchanovs Wave 1.";
+    participants.push(p);
+  }
+  if (count < 1) errors.participants = "Please add at least one participant.";
+
   const data: BookingRequest = {
-    name: str(form.get("name"), 100),
-    participants: Number(str(form.get("participants"), 3)),
-    date: str(form.get("date"), 10),
-    time: str(form.get("time"), 60),
-    services: form
-      .getAll("services")
-      .map((s) => str(s, 60))
-      .filter((s) => (SERVICE_OPTIONS as readonly string[]).includes(s)),
+    contactName: str(form.get("contactName"), 100),
     phone: str(form.get("phone"), 40),
     email: str(form.get("email"), 120),
-    experience: str(form.get("experience"), 20),
-    plasticFins: form.get("plasticFins") === "yes",
-    bladeFins: form.get("bladeFins") === "yes",
-    finSizes: str(form.get("finSizes"), 100),
-    maskSnorkel: form.get("maskSnorkel") === "yes",
+    date: str(form.get("date"), 10),
+    time: str(form.get("time"), 60),
+    participants,
     notes: str(form.get("notes"), 2000),
   };
 
-  const errors: FieldErrors = {};
-  if (!data.name) errors.name = "Please enter your name.";
-  if (
-    !Number.isInteger(data.participants) ||
-    data.participants < 1 ||
-    data.participants > MAX_PARTICIPANTS
-  )
-    errors.participants = `Enter a number from 1 to ${MAX_PARTICIPANTS}.`;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
-  else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
-  if (data.services.length === 0) errors.services = "Choose at least one service.";
+  if (!data.contactName) errors.contactName = "Please enter your name.";
   if (data.phone.replace(/\D/g, "").length < 7)
     errors.phone = "Please enter a contact number (WhatsApp if you have it).";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
     errors.email = "Please enter a valid email address.";
-  if (!(EXPERIENCE_OPTIONS as readonly string[]).includes(data.experience))
-    errors.experience = "Please choose your experience level.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
+  else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
   if (form.get("consent") !== "yes")
-    errors.consent = "Please agree so we can use these details for your booking.";
+    errors.consent = "Please agree to the terms, conditions and policy to continue.";
+
+  const file = form.get("receipt");
+  if (file && typeof file !== "string" && file.size > 0) {
+    if (file.size > MAX_RECEIPT_BYTES) {
+      errors.receipt = "That file is too large. Please attach a file under 4 MB.";
+    } else {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const type = sniffReceiptType(bytes);
+      if (!type) {
+        errors.receipt = "Please attach a photo, screenshot, or PDF of your receipt.";
+      } else {
+        const base = (file.name || "receipt").replace(/\.[^.]*$/, "").replace(/[^\w.-]+/g, "_").slice(0, 60) || "receipt";
+        data.receipt = { filename: `${base}.${EXTENSION[type]}`, type, data: bytes };
+      }
+    }
+  }
 
   return { data, errors };
 }
 
-const yn = (b: boolean) => (b ? "Y" : "N");
+function rentalText(p: Participant) {
+  const items = [
+    p.plasticFins && "Plastic fins",
+    p.bladeFins && "Fiberglass/carbon fins",
+    p.maskSnorkel && "Mask & snorkel",
+  ].filter(Boolean);
+  if (items.length === 0) return "no rental";
+  return `Rent: ${items.join(", ")}${p.finSize ? ` (size ${p.finSize})` : ""}`;
+}
 
-// Same layout as the WhatsApp booking template.
 export function formatBooking(b: BookingRequest): string {
+  const total = downpaymentFor(b.participants);
   return [
-    `Name: ${b.name}`,
-    `No. of Participants: ${b.participants}`,
-    `Preferred Date & Time: ${b.date}${b.time ? `, ${b.time}` : ""}`,
-    `Selected Service(s): ${b.services.join(", ")}`,
+    `Contact: ${b.contactName}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
-    `Level of Freediving Experience: ${b.experience}`,
+    `Preferred Date & Time: ${b.date}${b.time ? `, ${b.time}` : ""}`,
     "",
-    "Gear Rental",
-    `Plastic Fins: ${yn(b.plasticFins)}`,
-    `Fiberglass/Carbonfiber Fins: ${yn(b.bladeFins)}`,
-    `Size/s: ${b.finSizes || "-"}`,
-    `Mask & Snorkel: ${yn(b.maskSnorkel)}`,
+    `Participants (${b.participants.length}):`,
+    ...b.participants.map((p, i) => {
+      const dp = DOWNPAYMENT[p.service];
+      return `${i + 1}. ${p.name} – ${p.experience} – ${p.service} – ${rentalText(p)} – ${dp ? `DP ${formatPeso(dp)}` : "no DP"}`;
+    }),
+    "",
+    `Downpayment (${DOWNPAYMENT_PERCENT}%): ${total ? formatPeso(total) : "none required"}`,
+    total ? `Receipt: ${b.receipt ? `attached (${b.receipt.filename})` : "not sent yet"}` : "",
     "",
     `Additional Notes: ${b.notes || "-"}`,
-  ].join("\n");
+  ]
+    .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
+    .join("\n");
+}
+
+export function bookingSubject(b: BookingRequest) {
+  const total = downpaymentFor(b.participants);
+  const pax = b.participants.length;
+  const dp = total
+    ? ` · DP ${formatPeso(total)}${b.receipt ? " · receipt attached" : " · no receipt yet"}`
+    : "";
+  return `New booking: ${pax} pax on ${b.date}${dp}`;
 }

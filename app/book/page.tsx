@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { whatsappLink } from "@/lib/booking";
-import { servicesForParam } from "@/lib/booking-request";
+import { serviceForParam } from "@/lib/booking-request";
 import { BookingForm } from "./booking-form";
 
 export const metadata: Metadata = {
@@ -29,7 +29,7 @@ export default function BookPage({
       />
 
       <section className="mx-auto max-w-3xl px-6 py-12 lg:px-8">
-        <BookingForm defaultServices={servicesForParam(param)} />
+        <BookingForm defaultService={serviceForParam(param)} />
 
         <p className="mt-10 text-sm text-slate-400">
           Questions before booking?{" "}
