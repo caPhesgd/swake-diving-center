@@ -1,24 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { useFormState } from "react-dom";
+import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "@/lib/booking";
 import {
+  DOWNPAYMENT,
+  downpaymentFor,
   EXPERIENCE_OPTIONS,
   type FieldErrors,
   MAX_PARTICIPANTS,
-  SERVICE_OPTIONS,
+  MAX_RECEIPT_BYTES,
+  parseBooking,
+  type Service,
+  servicesFor,
   todayInManila,
 } from "@/lib/booking-request";
+import { DOWNPAYMENT_PERCENT, formatPeso, POLICY_URL } from "@/lib/payment";
 import { type BookingState, submitBooking } from "./actions";
+import { PaymentDetails } from "./payment-details";
+import { shrinkImage } from "./shrink-image";
 
 const input =
   "mt-2 block w-full rounded-xl border border-ocean-800 bg-ocean-950/70 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:border-ocean-light focus:outline-none focus:ring-2 focus:ring-ocean-light/40 aria-[invalid=true]:border-rose-400";
 const label = "block text-sm font-semibold text-slate-200";
+const optional = "font-normal text-slate-400";
 const box =
   "h-5 w-5 shrink-0 rounded border-ocean-800 bg-ocean-950 accent-ocean focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light";
 const card = "rounded-3xl border border-ocean-800 bg-ocean-900 p-6 sm:p-8";
 const legend = "text-sm font-semibold uppercase tracking-[0.2em] text-ocean";
+const tile =
+  "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200";
+
+type Row = { id: number; experience: string; service: string };
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -29,26 +42,39 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function BookingForm({ defaultServices }: { defaultServices: string[] }) {
-  const [state, formAction] = useFormState<BookingState, FormData>(submitBooking, {
-    status: "idle",
-  });
-  const [pending, startTransition] = useTransition();
+export function BookingForm({ defaultService }: { defaultService: string }) {
+  const [state, setState] = useState<BookingState>({ status: "idle" });
+  const [submitting, setSubmitting] = useState(false);
+  const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
+  const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
+  const nextId = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setStartedAt(Date.now()), []);
 
   const errors: FieldErrors = state.status === "invalid" ? state.errors : {};
+  const busy = submitting || preparing;
+
+  // Clear a field's error as soon as it's changed, so fixing the last one
+  // also removes the "check the highlighted fields" message.
+  const clearError = (name: string) =>
+    setState((s) => {
+      if (s.status !== "invalid" || !s.errors[name]) return s;
+      const { [name]: _removed, ...rest } = s.errors;
+      return Object.keys(rest).length ? { status: "invalid", errors: rest } : { status: "idle" };
+    });
+
+  const total = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
+  const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
 
   // After a failed submit, move focus to the first field with an error.
   useEffect(() => {
     if (state.status === "invalid") {
       const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-      // Groups (fieldsets) can't take focus; focus their first option instead.
       const target = first?.matches("fieldset")
-        ? first.querySelector<HTMLElement>("input")
+        ? first.querySelector<HTMLElement>("input, select")
         : first;
       target?.focus();
     } else if (state.status === "sent" || state.status === "error") {
@@ -57,31 +83,73 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
     }
   }, [state]);
 
+  const updateRow = (id: number, patch: Partial<Row>) =>
+    setRows((rs) =>
+      rs.map((r) => {
+        if (r.id !== id) return r;
+        const next = { ...r, ...patch };
+        // Switching to "1st time" clears a service first-timers can't book.
+        if (next.service && !servicesFor(next.experience).includes(next.service as Service)) {
+          next.service = "";
+        }
+        return next;
+      })
+    );
+
+  const addRow = () =>
+    setRows((rs) =>
+      rs.length >= MAX_PARTICIPANTS
+        ? rs
+        : [...rs, { id: nextId.current++, experience: "", service: rs[rs.length - 1]?.service ?? "" }]
+    );
+
+  const removeRow = (id: number) => setRows((rs) => rs.filter((r) => r.id !== id));
+
   if (state.status === "sent") {
+    const owesPayment = state.downpayment > 0 && !state.receiptSent;
     return (
-      <div ref={resultRef} tabIndex={-1} className={`${card} focus:outline-none`} role="status">
-        <h2 className="text-2xl font-bold text-white">Thank you{state.name ? `, ${state.name}` : ""}!</h2>
-        <p className="mt-3 text-base leading-7 text-slate-300">
-          We received your booking request. We&rsquo;ll check availability and sea
-          conditions and get back to you by WhatsApp or email to confirm.
-        </p>
-        <p className="mt-3 text-sm text-slate-400">
-          Need an answer sooner?{" "}
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-ocean-light underline underline-offset-4"
-          >
-            Message us on WhatsApp
-          </a>
-          .
-        </p>
+      <div ref={resultRef} tabIndex={-1} className="space-y-6 focus:outline-none" role="status">
+        <div className={card}>
+          <h2 className="text-2xl font-bold text-white">
+            Thank you{state.name ? `, ${state.name}` : ""}!
+          </h2>
+          <p className="mt-3 text-base leading-7 text-slate-300">
+            We received your booking request. We&rsquo;ll check availability and sea conditions
+            and get back to you by WhatsApp or email to confirm.
+          </p>
+          {state.receiptSent ? (
+            <p className="mt-3 text-base text-slate-300">
+              We also received your downpayment receipt ({formatPeso(state.downpayment)}).
+            </p>
+          ) : null}
+        </div>
+
+        {owesPayment ? (
+          <div className={card}>
+            <h3 className={legend}>Downpayment: {formatPeso(state.downpayment)}</h3>
+            <div className="mt-4">
+              <PaymentDetails total={state.downpayment} />
+            </div>
+            <p className="mt-4 text-sm text-slate-400">
+              Already paid or paying later? Send the receipt by replying to our confirmation
+              email or on{" "}
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-ocean-light underline underline-offset-4"
+              >
+                WhatsApp
+              </a>
+              .
+            </p>
+          </div>
+        ) : null}
       </div>
     );
   }
 
-  const field = (name: keyof FieldErrors) => ({
+  const field = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
   });
@@ -90,10 +158,41 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
     <form
       ref={formRef}
       noValidate
-      onSubmit={(e) => {
+      onChange={(e) => {
+        const name = (e.target as HTMLInputElement).name;
+        if (name) clearError(name);
+      }}
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (busy) return;
         const data = new FormData(e.currentTarget);
-        startTransition(() => formAction(data));
+
+        const file = data.get("receipt");
+        if (file instanceof File && file.size > 0) {
+          setPreparing(true);
+          const small = await shrinkImage(file);
+          setPreparing(false);
+          data.set("receipt", small, small.name);
+        } else {
+          data.delete("receipt");
+        }
+
+        // Check everything in the browser first (same rules as the server),
+        // so missing fields or consent show instantly without sending.
+        const { errors: found } = await parseBooking(data);
+        if (Object.keys(found).length > 0) {
+          setState({ status: "invalid", errors: found });
+          return;
+        }
+
+        setSubmitting(true);
+        try {
+          setState(await submitBooking({ status: "idle" }, data));
+        } catch {
+          setState({ status: "error" });
+        } finally {
+          setSubmitting(false);
+        }
       }}
       className="space-y-6"
     >
@@ -131,14 +230,16 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
         </label>
       </div>
       <input type="hidden" name="startedAt" value={startedAt} />
+      <input type="hidden" name="participantCount" value={rows.length} />
 
+      {/* Contact person */}
       <fieldset className={card}>
-        <legend className={`${legend} float-left w-full`}>Your details</legend>
+        <legend className={`${legend} float-left w-full`}>Contact person</legend>
         <div className="clear-both grid gap-5 pt-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="name" className={label}>Name</label>
-            <input id="name" name="name" autoComplete="name" required className={input} {...field("name")} />
-            <ErrorText id="name-error" message={errors.name} />
+            <label htmlFor="contactName" className={label}>Name</label>
+            <input id="contactName" name="contactName" autoComplete="name" required className={input} {...field("contactName")} />
+            <ErrorText id="contactName-error" message={errors.contactName} />
           </div>
           <div>
             <label htmlFor="phone" className={label}>Contact number</label>
@@ -150,17 +251,6 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
             <input id="email" name="email" type="email" autoComplete="email" required className={input} {...field("email")} />
             <ErrorText id="email-error" message={errors.email} />
           </div>
-        </div>
-      </fieldset>
-
-      <fieldset className={card}>
-        <legend className={`${legend} float-left w-full`}>Your session</legend>
-        <div className="clear-both grid gap-5 pt-4 sm:grid-cols-3">
-          <div>
-            <label htmlFor="participants" className={label}>No. of participants</label>
-            <input id="participants" name="participants" type="number" inputMode="numeric" min={1} max={MAX_PARTICIPANTS} defaultValue={1} required className={input} {...field("participants")} />
-            <ErrorText id="participants-error" message={errors.participants} />
-          </div>
           <div>
             <label htmlFor="date" className={label}>Preferred date</label>
             <input id="date" name="date" type="date" min={todayInManila()} required className={`${input} [color-scheme:dark]`} {...field("date")} />
@@ -168,77 +258,223 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
           </div>
           <div>
             <label htmlFor="time" className={label}>
-              Preferred time <span className="font-normal text-slate-400">(optional)</span>
+              Preferred time <span className={optional}>(optional)</span>
             </label>
             <input id="time" name="time" placeholder="e.g. 8AM, or flexible" className={input} />
           </div>
         </div>
-
-        <fieldset className="mt-6" {...field("services")}>
-          <legend className={label}>Selected service(s)</legend>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {SERVICE_OPTIONS.map((service) => (
-              <label key={service} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
-                <input type="checkbox" name="services" value={service} defaultChecked={defaultServices.includes(service)} className={box} />
-                {service}
-              </label>
-            ))}
-          </div>
-          <ErrorText id="services-error" message={errors.services} />
-        </fieldset>
-
-        <fieldset className="mt-6" {...field("experience")}>
-          <legend className={label}>Level of freediving experience</legend>
-          <div className="mt-3 flex flex-wrap gap-3">
-            {EXPERIENCE_OPTIONS.map((level) => (
-              <label key={level} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
-                <input type="radio" name="experience" value={level} required className={box} />
-                {level}
-              </label>
-            ))}
-          </div>
-          <ErrorText id="experience-error" message={errors.experience} />
-        </fieldset>
       </fieldset>
 
-      <fieldset className={card}>
-        <legend className={`${legend} float-left w-full`}>
-          Gear rental <span className="normal-case tracking-normal text-slate-400">(optional)</span>
-        </legend>
-        <div className="clear-both grid gap-3 pt-4 sm:grid-cols-3">
-          {[
-            ["plasticFins", "Plastic fins"],
-            ["bladeFins", "Fiberglass / carbon fiber fins"],
-            ["maskSnorkel", "Mask & snorkel"],
-          ].map(([name, text]) => (
-            <label key={name} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
-              <input type="checkbox" name={name} value="yes" className={box} />
-              {text}
-            </label>
-          ))}
+      {/* Participants */}
+      <section aria-labelledby="participants-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <h2 id="participants-heading" className={legend}>
+            Participants ({rows.length})
+          </h2>
+          <p className="text-xs text-slate-400">First-timers can book the Intro or Molchanovs Wave 1.</p>
         </div>
-        <div className="mt-5">
-          <label htmlFor="finSizes" className={label}>
-            Size/s <span className="font-normal text-slate-400">(shoe size for each person renting fins)</span>
-          </label>
-          <input id="finSizes" name="finSizes" placeholder="e.g. EU 42, EU 38" className={input} />
-        </div>
-      </fieldset>
+        <ErrorText id="participants-error" message={errors.participants} />
 
+        {rows.map((row, i) => {
+          const p = `p${i}_`;
+          const options = servicesFor(row.experience);
+          const dp = row.service ? DOWNPAYMENT[row.service as Service] : undefined;
+          return (
+            <fieldset key={row.id} className={card}>
+              <legend className="sr-only">Participant {i + 1}</legend>
+              <div className="flex items-center justify-between gap-3">
+                <p aria-hidden="true" className="text-base font-semibold text-white">
+                  Participant {i + 1}
+                </p>
+                <div className="flex items-center gap-3">
+                  {dp !== undefined ? (
+                    <span className="rounded-full bg-ocean-950/60 px-3 py-1 text-xs font-semibold text-ocean-light">
+                      {dp ? `DP ${formatPeso(dp)}` : "No DP"}
+                    </span>
+                  ) : null}
+                  {rows.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeRow(row.id)}
+                      className="flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                      aria-label={`Remove participant ${i + 1}`}
+                    >
+                      <Trash2 aria-hidden="true" className="h-4 w-4" /> Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={`${p}name`} className={label}>Name</label>
+                  <input id={`${p}name`} name={`${p}name`} required className={input} {...field(`${p}name`)} />
+                  <ErrorText id={`${p}name-error`} message={errors[`${p}name`]} />
+                </div>
+
+                <div>
+                  <label htmlFor={`${p}service`} className={label}>Service</label>
+                  <select
+                    id={`${p}service`}
+                    name={`${p}service`}
+                    value={row.service}
+                    onChange={(e) => updateRow(row.id, { service: e.target.value })}
+                    required
+                    className={input}
+                    {...field(`${p}service`)}
+                  >
+                    <option value="" disabled>
+                      Choose a service
+                    </option>
+                    {options.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <ErrorText id={`${p}service-error`} message={errors[`${p}service`]} />
+                </div>
+              </div>
+
+              <fieldset className="mt-5" {...field(`${p}experience`)}>
+                <legend className={label}>Level of freediving experience</legend>
+                <div className="mt-3 flex flex-wrap gap-3">
+                  {EXPERIENCE_OPTIONS.map((level) => (
+                    <label key={level} className={tile}>
+                      <input
+                        type="radio"
+                        name={`${p}experience`}
+                        value={level}
+                        checked={row.experience === level}
+                        onChange={() => updateRow(row.id, { experience: level })}
+                        required
+                        className={box}
+                      />
+                      {level}
+                    </label>
+                  ))}
+                </div>
+                <ErrorText id={`${p}experience-error`} message={errors[`${p}experience`]} />
+              </fieldset>
+
+              <fieldset className="mt-5">
+                <legend className={label}>
+                  Gear rental <span className={optional}>(optional)</span>
+                </legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {[
+                    ["plasticFins", "Plastic fins"],
+                    ["bladeFins", "Fiberglass / carbon fins"],
+                    ["maskSnorkel", "Mask & snorkel"],
+                  ].map(([name, text]) => (
+                    <label key={name} className={tile}>
+                      <input type="checkbox" name={`${p}${name}`} value="yes" className={box} />
+                      {text}
+                    </label>
+                  ))}
+                </div>
+                <label htmlFor={`${p}finSize`} className={`${label} mt-4`}>
+                  Fin size <span className={optional}>(if renting fins)</span>
+                </label>
+                <input id={`${p}finSize`} name={`${p}finSize`} placeholder="e.g. EU 42" className={`${input} sm:max-w-xs`} />
+              </fieldset>
+            </fieldset>
+          );
+        })}
+
+        {rows.length < MAX_PARTICIPANTS ? (
+          <button
+            type="button"
+            onClick={addRow}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-sm font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" /> Add participant
+          </button>
+        ) : null}
+      </section>
+
+      {/* Downpayment */}
+      <section aria-labelledby="dp-heading" className={card}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="dp-heading" className={legend}>
+            Downpayment ({DOWNPAYMENT_PERCENT}%)
+          </h2>
+          <p aria-live="polite" className="text-2xl font-bold text-white">
+            {formatPeso(total)}
+          </p>
+        </div>
+
+        {total > 0 ? (
+          <>
+            <ul className="mt-3 space-y-1 text-sm text-slate-400">
+              {rows
+                .filter((r) => r.service)
+                .map((r) => {
+                  const idx = rows.indexOf(r);
+                  const dp = DOWNPAYMENT[r.service as Service];
+                  return (
+                    <li key={r.id} className="flex justify-between gap-4">
+                      <span>Participant {idx + 1}: {r.service}</span>
+                      <span>{dp ? formatPeso(dp) : "No DP"}</span>
+                    </li>
+                  );
+                })}
+            </ul>
+            <p className="mt-4 text-sm text-slate-300">
+              You can pay now and attach your receipt, or pay after we confirm availability.
+            </p>
+            <div className="mt-6">
+              <PaymentDetails total={total} />
+            </div>
+            <div className="mt-6">
+              <label htmlFor="receipt" className={label}>
+                Attach receipt or screenshot <span className={optional}>(optional · photo or PDF, under 4 MB)</span>
+              </label>
+              <input
+                id="receipt"
+                name="receipt"
+                type="file"
+                accept="image/*,application/pdf"
+                className="mt-2 block w-full text-sm text-slate-300 file:mr-4 file:rounded-full file:border-0 file:bg-ocean-800 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-ocean-800/70"
+                {...field("receipt")}
+              />
+              <ErrorText id="receipt-error" message={errors.receipt} />
+            </div>
+          </>
+        ) : (
+          <p className="mt-3 text-sm text-slate-300">
+            {hasCourse
+              ? "No downpayment needed for certification courses. We’ll send you the rate and schedule."
+              : "Choose a service for each participant to see the downpayment."}
+          </p>
+        )}
+      </section>
+
+      {/* Notes & consent */}
       <fieldset className={card}>
         <legend className={`${legend} float-left w-full`}>Anything else?</legend>
         <div className="clear-both pt-4">
           <label htmlFor="notes" className={label}>
-            Additional notes for us <span className="font-normal text-slate-400">(optional)</span>
+            Additional notes for us <span className={optional}>(optional)</span>
           </label>
-          <textarea id="notes" name="notes" rows={4} placeholder="e.g. health concerns, special requests" className={input} />
+          <textarea id="notes" name="notes" rows={4} placeholder="e.g. health concerns, special requests, local or foreign diver (for course rates)" className={input} />
         </div>
 
         <label className="mt-6 flex items-start gap-3 text-sm leading-6 text-slate-300">
           <input type="checkbox" name="consent" value="yes" required className={`${box} mt-0.5`} {...field("consent")} />
           <span>
-            I agree to Swake Freedivers Siquijor using these details, including any
-            health information I share, only to arrange and run my booking.
+            By submitting this form, I agree to Swake Diving Center&rsquo;s terms, conditions and
+            policy (
+            <a
+              href={POLICY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-ocean-light underline underline-offset-4"
+            >
+              view full policy
+            </a>
+            ), and to Swake using these details, including any health information I share, only
+            to arrange and run my booking.
           </span>
         </label>
         <ErrorText id="consent-error" message={errors.consent} />
@@ -246,10 +482,10 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
 
       <button
         type="submit"
-        disabled={pending}
-        className="w-full rounded-full bg-action px-6 py-4 text-base font-semibold text-black transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+        disabled={busy}
+        className="w-full rounded-full bg-action px-6 py-4 text-base font-semibold text-black shadow-lg shadow-action/25 transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
-        {pending ? "Sending…" : "Send booking request"}
+        {preparing ? "Preparing receipt…" : submitting ? "Sending…" : "Send booking request"}
       </button>
       <p className="text-sm text-slate-400">
         This is a request, not a confirmed booking. We&rsquo;ll confirm availability with you first.

@@ -12,7 +12,14 @@
 //   TELEGRAM_BOT_TOKEN        Telegram bot token (required for Telegram)
 //   TELEGRAM_CHAT_ID          chat that receives the alerts
 
-import { type BookingRequest, formatBooking } from "@/lib/booking-request";
+import {
+  type BookingRequest,
+  bookingSubject,
+  downpaymentFor,
+  formatBooking,
+  type Receipt,
+} from "@/lib/booking-request";
+import { formatPeso, paymentInstructionsText } from "@/lib/payment";
 
 const DEFAULT_TO = "swakefreediver@gmail.com";
 const DEFAULT_FROM = "Swake Bookings <onboarding@resend.dev>";
@@ -22,11 +29,14 @@ const escapeHtml = (s: string) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
   );
 
+const toBase64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
+
 async function sendEmail(params: {
   to: string;
   subject: string;
   text: string;
   replyTo?: string;
+  attachment?: Receipt;
 }): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY is not set");
@@ -44,16 +54,28 @@ async function sendEmail(params: {
       text: params.text,
       html: `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap">${escapeHtml(params.text)}</pre>`,
       ...(params.replyTo ? { reply_to: params.replyTo } : {}),
+      ...(params.attachment
+        ? {
+            attachments: [
+              { filename: params.attachment.filename, content: toBase64(params.attachment.data) },
+            ],
+          }
+        : {}),
     }),
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
-async function sendTelegram(text: string): Promise<void> {
+function telegramConfig() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chatId) throw new Error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set");
+  return { token, chatId };
+}
+
+async function sendTelegram(text: string, receipt?: Receipt): Promise<void> {
+  const { token, chatId } = telegramConfig();
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
@@ -62,6 +84,45 @@ async function sendTelegram(text: string): Promise<void> {
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);
+
+  // The receipt follows as a document (keeps full quality for any file type).
+  // A failure here doesn't fail the alert above; the email also carries it.
+  if (receipt) {
+    const body = new FormData();
+    body.append("chat_id", chatId);
+    body.append("caption", "Downpayment receipt for the booking above");
+    body.append("document", new Blob([receipt.data], { type: receipt.type }), receipt.filename);
+    const doc = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!doc.ok) console.error(`Telegram receipt upload failed ${doc.status}: ${await doc.text()}`);
+  }
+}
+
+function guestConfirmationText(b: BookingRequest, summary: string) {
+  const total = downpaymentFor(b.participants);
+  const payment = !total
+    ? "No downpayment is needed for certification courses. We'll send you the rate and schedule."
+    : b.receipt
+    ? `We received your downpayment receipt (${formatPeso(total)}). Thank you!`
+    : paymentInstructionsText(total);
+
+  return [
+    `Hi ${b.contactName},`,
+    "",
+    "Thanks for your booking request! We'll check availability and sea conditions and get back to you by WhatsApp or email to confirm.",
+    "",
+    payment,
+    "",
+    "Here's what you sent us:",
+    "",
+    summary,
+    "",
+    "Swake Freedivers Siquijor",
+    "WhatsApp: +63 906 629 3634",
+  ].join("\n");
 }
 
 /**
@@ -70,16 +131,16 @@ async function sendTelegram(text: string): Promise<void> {
  */
 export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }> {
   const summary = formatBooking(b);
-  const subject = `New booking request: ${b.services.join(", ")} on ${b.date} (${b.participants} pax)`;
 
   const results = await Promise.allSettled([
     sendEmail({
       to: process.env.BOOKING_TO_EMAIL || DEFAULT_TO,
-      subject,
-      text: `${summary}\n\nReply to this email to answer ${b.name} directly.`,
+      subject: bookingSubject(b),
+      text: `${summary}\n\nReply to this email to answer ${b.contactName} directly.`,
       replyTo: b.email,
+      attachment: b.receipt,
     }),
-    sendTelegram(`📩 New booking request\n\n${summary}`),
+    sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt),
   ]);
 
   results.forEach((r, i) => {
@@ -94,7 +155,7 @@ export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }>
     await sendEmail({
       to: b.email,
       subject: "We received your booking request – Swake Freedivers Siquijor",
-      text: `Hi ${b.name},\n\nThanks for your booking request! We'll check availability and conditions and get back to you by WhatsApp or email to confirm.\n\nHere's what you sent us:\n\n${summary}\n\nSwake Freedivers Siquijor\nWhatsApp: +63 906 629 3634`,
+      text: guestConfirmationText(b, summary),
       replyTo: process.env.BOOKING_TO_EMAIL || DEFAULT_TO,
     }).catch((err) => console.error("Guest confirmation failed:", err));
   }
