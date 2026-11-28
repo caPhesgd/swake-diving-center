@@ -47,10 +47,17 @@ const chapters: Chapter[] = [
     ],
     photos: [
       photo(2, 1197, 1600, "Four freedivers in wetsuits holding long fins on the rocks by the sea"),
-      photo(5, 1600, 900, "Freedivers standing waist-deep in the sea with fins and a yellow buoy, one making a shaka sign"),
-      photo(3, 1280, 962, "Smiling freedivers taking a selfie on the rocks before a dive"),
-      photo(4, 1600, 1200, "Group of freedivers relaxing on a beach below limestone cliffs after a session"),
       photo(6, 1600, 1200, "Divers riding a small outrigger boat out to a dive site"),
+      photo(3, 1280, 962, "Smiling freedivers taking a selfie on the rocks before a dive"),
+      photo(10, 1200, 1600, "Freedivers walking down a village path carrying their gear at dusk"),
+      photo(4, 1600, 1200, "Group of freedivers relaxing on a beach below limestone cliffs after a session"),
+      photo(17, 1600, 900, "Swake members sharing a boodle fight meal on banana leaves under a tin-roof shelter"),
+      photo(7, 1200, 1600, "Young freediver on a rocky cliff by the sea, holding up two white fins in celebration"),
+      photo(9, 1200, 1600, "Freediving fins, masks, and gear bags laid out on the rocks at the water’s edge"),
+      photo(16, 960, 720, "Freedivers gathered indoors after a session"),
+      photo(8, 1305, 1600, "Young freediver in a rash guard standing on the rocks above the sea"),
+      photo(14, 1000, 750, "Freedivers in wetsuits posing with the Swake banner on the beach"),
+      photo(15, 843, 1124, "Community member speaking into a microphone by the sea"),
     ],
   },
   {
@@ -59,12 +66,7 @@ const chapters: Chapter[] = [
       "At some point, one member got a freediving certification just to guide the sessions properly: safe, comfortable, and done right. Others followed.",
       "Certifications kept upgrading, and what had been an informal meetup took real shape, with members formally sharing the experience with newcomers and visitors.",
     ],
-    photos: [
-      photo(7, 1200, 1600, "Young freediver on a rocky cliff by the sea, holding up two white fins in celebration"),
-      photo(9, 1200, 1600, "Freediving fins, masks, and gear bags laid out on the rocks at the water’s edge"),
-      photo(8, 1305, 1600, "Young freediver in a rash guard standing on the rocks above the sea"),
-      photo(10, 1200, 1600, "Freedivers walking down a village path carrying their gear at dusk"),
-    ],
+    photos: [],
   },
   {
     title: "Training our own",
@@ -72,12 +74,7 @@ const chapters: Chapter[] = [
       "As the group grew, the goal became clearer: standardized freediving education for locals, including the marine sanctuary guides, so they can offer safe snorkeling and fundive sessions to visitors on the island.",
       "The group pooled resources to help one of their own through full instructor training and certification. That decision is a big part of why Swake can offer genuinely affordable certification courses to local and international freedivers alike.",
     ],
-    photos: [
-      photo(12, 1600, 1066, "Large group of volunteers and divers with a “Mind Our Ocean” banner on the beach"),
-      photo(13, 1000, 750, "Divers in wetsuits holding a “Protect and Restore Ecosystems and Biodiversity” banner on a white-sand beach"),
-      photo(11, 1600, 1066, "Volunteers holding a “Mind Our Ocean” banner on the beach"),
-      photo(14, 1000, 750, "Freedivers in wetsuits posing with the Swake banner on the beach"),
-    ],
+    photos: [],
   },
   {
     title: "Swake today",
@@ -87,9 +84,11 @@ const chapters: Chapter[] = [
       "We’re in these waters most days. We know how the sites change with the season, tide, current, light, and waves, and we plan every session around those conditions: personal and paced.",
     ],
     photos: [
-      photo(17, 1600, 900, "Swake members sharing a boodle fight meal on banana leaves under a tin-roof shelter"),
-      photo(15, 843, 1124, "Community member speaking into a microphone by the sea"),
-      photo(16, 960, 720, "Freedivers gathered indoors after a session"),
+      photo(18, 1200, 1600, "The Swake community gathered around the lechon table in the bamboo hall, December 2025"),
+      photo(12, 1600, 1066, "Large group of volunteers and divers with a “Mind Our Ocean” banner on the beach"),
+      photo(11, 1600, 1066, "Volunteers holding a “Mind Our Ocean” banner on the beach"),
+      photo(13, 1000, 750, "Divers in wetsuits holding a “Protect and Restore Ecosystems and Biodiversity” banner on a white-sand beach"),
+      photo(5, 1600, 900, "Freedivers standing waist-deep in the sea with fins and a yellow buoy, one making a shaka sign"),
     ],
   },
 ];
@@ -130,7 +129,11 @@ export default function AboutPage() {
           {chapters.map((chapter, i) => (
             <article
               key={chapter.title}
-              className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
+              className={
+                chapter.photos.length
+                  ? "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
+                  : "max-w-3xl"
+              }
             >
               <div className={`min-w-0 lg:sticky lg:top-28 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
                 {chapter.years ? (
@@ -147,11 +150,13 @@ export default function AboutPage() {
                   </p>
                 ))}
               </div>
-              <PhotoMosaic
-                photos={chapter.photos}
-                label={`Photos: ${chapter.title}`}
-                className={i % 2 === 1 ? "lg:order-1" : ""}
-              />
+              {chapter.photos.length ? (
+                <PhotoMosaic
+                  photos={chapter.photos}
+                  label={`Photos: ${chapter.title}`}
+                  className={i % 2 === 1 ? "lg:order-1" : ""}
+                />
+              ) : null}
             </article>
           ))}
         </div>
