@@ -39,10 +39,10 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             />
 
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold uppercase tracking-[0.24em] text-ocean sm:text-base">
+              <p className="truncate text-base font-semibold uppercase tracking-[0.24em] text-ocean">
                 Swake
               </p>
-              <p className="truncate text-xs text-slate-400 sm:text-sm">
+              <p className="truncate text-sm text-slate-400">
                 Freedivers Siquijor
               </p>
             </div>
@@ -67,7 +67,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           <div className="flex items-center gap-3">
             <Link
               href="/book"
-              className="whitespace-nowrap rounded-full bg-action px-4 py-2 text-sm font-semibold sm:px-5 sm:py-2.5 sm:text-base text-black shadow-lg shadow-action/25 transition hover:bg-action-hover"
+              className="hidden whitespace-nowrap rounded-full bg-action px-5 py-2.5 text-base font-semibold md:inline-flex text-black shadow-lg shadow-action/25 transition hover:bg-action-hover"
             >
               Book Now
             </Link>
