@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { whatsappLinkFor } from "@/lib/booking";
+import { bookingPageFor, whatsappLinkFor } from "@/lib/booking";
 import { introDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,9 +23,14 @@ export default function IntroToFreedivingPage() {
         description={introDetails.summary}
         kicker={`${introDetails.schedule} · ${introDetails.price}`}
         actions={
-          <BookButton href={whatsappLinkFor("intro")} size="lg">
-            Book this session
-          </BookButton>
+          <>
+            <BookButton href={whatsappLinkFor("intro")} size="lg">
+              Book this session
+            </BookButton>
+            <BookButton href={bookingPageFor("intro")} variant="secondary" size="lg">
+              Book online
+            </BookButton>
+          </>
         }
       />
 

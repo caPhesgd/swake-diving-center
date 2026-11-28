@@ -1,5 +1,5 @@
 import { BookButton } from "@/components/book-button";
-import { type BookingTopic, whatsappLinkFor } from "@/lib/booking";
+import { type BookingTopic, bookingPageFor, whatsappLinkFor } from "@/lib/booking";
 import { site } from "@/lib/site-data";
 
 type CtaStripProps = {
@@ -13,7 +13,7 @@ const secondaryLinks = site.contactLinks.filter((link) => link.label !== "WhatsA
 export function CtaStrip({
   topic = "general",
   title = "Ready to get in the water?",
-  description = "Message us on WhatsApp with your preferred date and group size. We’ll confirm availability and help you choose the right session for your level, goals, and the day’s conditions in Siquijor.",
+  description = "Message us on WhatsApp or send a booking request online with your preferred date and group size. We’ll confirm availability and help you choose the right session for your level, goals, and the day’s conditions in Siquijor.",
 }: CtaStripProps) {
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
@@ -28,9 +28,12 @@ export function CtaStrip({
           {description}
         </p>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-wrap gap-3">
           <BookButton href={whatsappLinkFor(topic)} size="lg">
             Book on WhatsApp
+          </BookButton>
+          <BookButton href={bookingPageFor(topic)} variant="secondary" size="lg">
+            Book online
           </BookButton>
         </div>
 

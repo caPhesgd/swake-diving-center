@@ -7,6 +7,7 @@ import { site } from "@/lib/site-data";
 const routes: Record<string, string> = {
   "": "2026-11-28",
   "/about": "2026-11-28",
+  "/book": "2026-11-28",
   "/contact": "2026-11-18",
   "/faq": "2026-11-18",
   "/services": "2026-11-28",
