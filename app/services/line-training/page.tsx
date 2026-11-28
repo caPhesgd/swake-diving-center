@@ -36,10 +36,10 @@ export default function LineTrainingPage() {
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[0.88fr_1.12fr]">
           <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
               Rates
             </p>
-            <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300">
+            <ul className="mt-4 space-y-3 text-base leading-7 text-slate-300">
               {lineTrainingDetails.rates.map((item) => (
                 <li key={item}>{item}</li>
               ))}

@@ -31,7 +31,7 @@ export default function BookPage({
       <section className="mx-auto max-w-3xl px-6 py-12 lg:px-8">
         <BookingForm defaultService={serviceForParam(param)} />
 
-        <p className="mt-10 text-sm text-slate-400">
+        <p className="mt-10 text-base text-slate-400">
           Questions before booking?{" "}
           <a
             href={whatsappLink}

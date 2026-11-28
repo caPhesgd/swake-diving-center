@@ -44,12 +44,12 @@ export function TeamSection({ members }: TeamSectionProps) {
               )}
             </div>
 
-            <p className="mt-4 text-base font-semibold text-white">
+            <p className="mt-4 text-lg font-semibold text-white">
               {member.name}
             </p>
-            <p className="text-sm text-ocean-light">{member.role}</p>
+            <p className="text-base text-ocean-light">{member.role}</p>
             {member.certification ? (
-              <p className="mt-1 text-xs uppercase tracking-[0.15em] text-slate-400">
+              <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
                 {member.certification}
               </p>
             ) : null}

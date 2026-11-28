@@ -18,7 +18,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
           /* clipboard unavailable: the number is visible to copy by hand */
         }
       }}
-      className="rounded-full border border-ocean/50 px-3 py-1 text-xs font-semibold text-ocean-light transition hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+      className="rounded-full border border-ocean/50 px-3 py-1 text-sm font-semibold text-ocean-light transition hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
       aria-label={`Copy ${label}`}
     >
       {copied ? "Copied" : "Copy"}
@@ -38,12 +38,12 @@ export function PaymentDetails({ total }: { total: number }) {
           className="h-auto w-full"
           sizes="208px"
         />
-        <figcaption className="px-1 pb-1 pt-2 text-center text-xs font-medium text-slate-700">
+        <figcaption className="px-1 pb-1 pt-2 text-center text-sm font-medium text-slate-700">
           Scan with GCash, Maya, or any bank app (InstaPay)
         </figcaption>
       </figure>
 
-      <div className="space-y-4 text-sm leading-6 text-slate-300">
+      <div className="space-y-4 text-base leading-7 text-slate-300">
         <p>
           🌊 To secure your reservation, kindly send a{" "}
           <strong className="text-white">{DOWNPAYMENT_PERCENT}% non-refundable downpayment</strong>
@@ -57,7 +57,7 @@ export function PaymentDetails({ total }: { total: number }) {
 
         <dl className="space-y-3">
           <div className="rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3">
-            <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-ocean">
+            <dt className="text-sm font-semibold uppercase tracking-[0.15em] text-ocean">
               {payment.seabank.bank}
             </dt>
             <dd className="mt-1 flex flex-wrap items-center justify-between gap-2 text-white">
@@ -69,7 +69,7 @@ export function PaymentDetails({ total }: { total: number }) {
             </dd>
           </div>
           <div className="rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3">
-            <dt className="text-xs font-semibold uppercase tracking-[0.15em] text-ocean">GCash</dt>
+            <dt className="text-sm font-semibold uppercase tracking-[0.15em] text-ocean">GCash</dt>
             <dd className="mt-1 flex flex-wrap items-center justify-between gap-2 text-white">
               <span>
                 {payment.gcash.accountName} ·{" "}

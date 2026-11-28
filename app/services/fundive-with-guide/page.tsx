@@ -42,18 +42,18 @@ export default function FundiveWithGuidePage() {
 
           <div className="space-y-6 rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+              <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
                 Transport add-ons (Optional)
               </p>
-              <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300">
+              <ul className="mt-4 space-y-3 text-base leading-7 text-slate-300">
                 {fundiveDetails.transportAddOns.map((item) => (
                   <li key={item}>{item}</li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-5 text-sm leading-6 text-slate-300">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+            <div className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-5 text-base leading-7 text-slate-300">
+              <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
                 Good to know
               </p>
               <ul className="mt-3 space-y-2">

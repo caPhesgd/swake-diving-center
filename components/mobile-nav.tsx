@@ -62,7 +62,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`border-b border-ocean-800/60 py-3 text-base font-medium transition ${
+                className={`border-b border-ocean-800/60 py-3 text-lg font-medium transition ${
                   item.href === "/book"
                     ? "font-semibold text-action hover:text-action-hover"
                     : "text-slate-200 hover:text-ocean"
@@ -75,7 +75,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
             <Link
               href="/book"
               onClick={() => setOpen(false)}
-              className="mt-4 rounded-full bg-action px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-action-hover"
+              className="mt-4 rounded-full bg-action px-4 py-3 text-center text-base font-semibold text-black transition hover:bg-action-hover"
             >
               Book Now
             </Link>

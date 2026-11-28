@@ -18,13 +18,13 @@ export function CtaStrip({
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
       <div className="rounded-[2rem] border border-ocean-800 bg-ocean-900 p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+        <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
           Book with Swake
         </p>
         <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
           {title}
         </h2>
-        <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-300">
+        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
           {description}
         </p>
 
@@ -34,7 +34,7 @@ export function CtaStrip({
           </BookButton>
         </div>
 
-        <p className="mt-5 text-sm text-slate-400">
+        <p className="mt-5 text-base text-slate-400">
           Questions first? Message us on{" "}
           {secondaryLinks.map((link, index) => (
             <span key={link.label}>

@@ -45,15 +45,15 @@ export default function CoursesPage() {
                 {course.title}
               </h2>
 
-              <p className="mt-sm text-sm font-semibold text-white">
+              <p className="mt-sm text-base font-semibold text-white">
                 {course.duration}
               </p>
 
-              <p className="mt-3 text-sm leading-6 text-slate-300">
+              <p className="mt-3 text-base leading-7 text-slate-300">
                 {course.summary}
               </p>
 
-              <p className="mt-4 text-sm font-semibold text-ocean">
+              <p className="mt-4 text-base font-semibold text-ocean">
                 {course.price}
               </p>
 
@@ -85,7 +85,7 @@ export default function CoursesPage() {
               </div>
 
               {course.note && (
-                <p className="mt-6 text-sm leading-6 text-slate-300">
+                <p className="mt-6 text-base leading-7 text-slate-300">
                   {course.note}
                 </p>
               )}
