@@ -129,13 +129,9 @@ export default function AboutPage() {
           {chapters.map((chapter, i) => (
             <article
               key={chapter.title}
-              className={
-                chapter.photos.length
-                  ? "grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
-                  : "max-w-3xl"
-              }
+              className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2 lg:items-start lg:gap-12"
             >
-              <div className={`min-w-0 lg:sticky lg:top-28 ${i % 2 === 1 ? "lg:order-2" : ""}`}>
+              <div className={`min-w-0 lg:sticky lg:top-28 ${chapter.photos.length && i % 2 === 1 ? "lg:order-2" : ""}`}>
                 {chapter.years ? (
                   <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
                     {chapter.years}
