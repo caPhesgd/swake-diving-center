@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { courseCards } from "@/lib/site-data";
+import { courseCards, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Molchanovs Courses",
@@ -25,7 +25,7 @@ export default function CoursesPage() {
         kicker="Wave 1 - 3"
       />
 
-      {courseGallery.length > 0 && <Gallery images={courseGallery} />}
+      {courseGallery.length > 0 && <Gallery images={withAlts(courseGallery)} />}
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2">

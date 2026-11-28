@@ -3,7 +3,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { lineTrainingDetails } from "@/lib/site-data";
+import { lineTrainingDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Line Training",
@@ -23,7 +23,7 @@ export default function LineTrainingPage() {
       />
 
       {lineTrainingDetails.gallery.length > 0 && (
-        <Gallery images={lineTrainingDetails.gallery} />
+        <Gallery images={withAlts(lineTrainingDetails.gallery)} />
       )}
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">

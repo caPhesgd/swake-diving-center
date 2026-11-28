@@ -3,7 +3,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { fundiveDetails } from "@/lib/site-data";
+import { fundiveDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Siquijor Fundive with Guide",
@@ -23,7 +23,7 @@ export default function FundiveWithGuidePage() {
       />
 
       {fundiveDetails.gallery.length > 0 && (
-        <Gallery images={fundiveDetails.gallery} />
+        <Gallery images={withAlts(fundiveDetails.gallery)} />
       )}
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
