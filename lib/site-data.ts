@@ -1,3 +1,5 @@
+import { whatsappLinkFor } from "@/lib/booking";
+
 export type ServiceSummary = {
   slug: string;
   title: string;
@@ -73,8 +75,8 @@ export type LineTrainingDetails = {
 const contact = {
   phone: "+63 906 629 3634",
   email: "swakefreediver@gmail.com",
-  whatsapp: "https://api.whatsapp.com/send?phone=639066293634",
-  instagram: "https://www.instagram.com/direct/t/17842367781054987/",
+  whatsapp: whatsappLinkFor("general"),
+  instagram: "https://ig.me/m/swakefreedivers_siquijor",
   facebook: "https://www.messenger.com/t/115348667850263",
 };
 
@@ -135,7 +137,7 @@ export const services: ServiceSummary[] = [
     title: "Introduction to Freediving",
     shortTitle: "Intro to Freediving",
     summary:
-      "A one-day first-timer experience covering essential theory, breathing practice, and a supervised open-water session.",
+      "A half-day (8AM–12NN) first-timer experience covering essential theory, breathing practice, and a supervised open-water session.",
     priceLabel: "₱2,500",
     ctaLabel: "View Intro",
     href: "/services/intro-to-freediving",
@@ -217,7 +219,7 @@ export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 1",
     duration: "2–3 days",
-    price: "Contact for current rate",
+    price: "Rates on request. Local and foreign diver rates differ.",
     summary:
       "Entry-level certification focused on safety, equalization, open-water technique, and a stable foundation.",
     prerequisites: [
@@ -247,7 +249,7 @@ export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 2",
     duration: "3-4 days",
-    price: "Contact for current rate",
+    price: "Rates on request. Local and foreign diver rates differ.",
     summary:
       "Intermediate freediving course for divers ready to refine technique, improve efficiency, and build deeper confidence.",
     prerequisites: [
@@ -280,7 +282,7 @@ export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 3",
     duration: "4-5 days",
-    price: "Contact for current rate",
+    price: "Rates on request. Local and foreign diver rates differ.",
     summary:
       "Advanced/Master freediving certification course covering advanced equalization, open-water techniques, and a resilient mental foundation.",
     prerequisites: [

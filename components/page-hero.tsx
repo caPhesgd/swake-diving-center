@@ -9,6 +9,7 @@ type PageHeroProps = {
     src: string;
     alt: string;
   };
+  actions?: React.ReactNode;
 };
 
 export function PageHero({
@@ -17,6 +18,7 @@ export function PageHero({
   description,
   kicker,
   image,
+  actions,
 }: PageHeroProps) {
   if (image) {
     return (
@@ -52,6 +54,10 @@ export function PageHero({
           {kicker ? (
             <p className="mt-5 text-sm font-medium text-[#F15A24]">{kicker}</p>
           ) : null}
+
+          {actions ? (
+            <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
+          ) : null}
         </div>
       </section>
     );
@@ -76,6 +82,10 @@ export function PageHero({
 
         {kicker ? (
           <p className="mt-5 text-sm font-medium text-[#F15A24]">{kicker}</p>
+        ) : null}
+
+        {actions ? (
+          <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
         ) : null}
       </div>
     </section>

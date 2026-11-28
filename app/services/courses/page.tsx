@@ -1,9 +1,11 @@
 
 import type { Metadata } from "next";
+import { BookButton } from "@/components/book-button";
 import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
+import { courseMessage, whatsappLink, whatsappLinkFor } from "@/lib/booking";
 import { courseCards, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,6 +25,11 @@ export default function CoursesPage() {
         title="Molchanovs Certification Courses"
         description="Structured training for divers building a safer foundation, better technique, and more depth comfort."
         kicker="Wave 1 - 3"
+        actions={
+          <BookButton href={whatsappLinkFor("courses")} size="lg">
+            Ask about courses
+          </BookButton>
+        }
       />
 
       {courseGallery.length > 0 && <Gallery images={withAlts(courseGallery)} />}
@@ -49,6 +56,12 @@ export default function CoursesPage() {
               <p className="mt-4 text-sm font-semibold text-cyan-300">
                 {course.price}
               </p>
+
+              <div className="mt-4">
+                <BookButton href={whatsappLink(courseMessage(course.title))}>
+                  Ask about {course.title.replace(/^Molchanovs\s+/, "")}
+                </BookButton>
+              </div>
 
               <div className="mt-6">
                 <DetailList
@@ -81,7 +94,11 @@ export default function CoursesPage() {
         </div>
       </section>
 
-      <CtaStrip />
+      <CtaStrip
+        topic="courses"
+        title="Ready to start your Molchanovs course?"
+        description="Message us on WhatsApp with the course you’re interested in and your preferred dates. Rates differ for local and foreign divers, so let us know which applies and we’ll send you the current rate and schedule."
+      />
     </>
   );
 }
