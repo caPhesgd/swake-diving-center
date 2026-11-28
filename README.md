@@ -3,6 +3,7 @@
 ```bash
 npm install
 npm run dev
+```
 
 ## Online booking form (`/book`)
 
