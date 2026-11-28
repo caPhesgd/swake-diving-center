@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaStrip } from "@/components/cta-strip";
 import { PageHero } from "@/components/page-hero";
 import { TeamSection } from "@/components/team-section";
 import { site, team } from "@/lib/site-data";
@@ -65,6 +66,8 @@ export default function AboutPage() {
       </section>
 
       <TeamSection members={team} />
+
+      <CtaStrip />
     </>
   );
 }

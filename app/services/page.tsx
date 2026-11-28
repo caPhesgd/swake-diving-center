@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaStrip } from "@/components/cta-strip";
 import { PageHero } from "@/components/page-hero";
 import { ServiceCard } from "@/components/service-card";
 import { services } from "@/lib/site-data";
@@ -26,6 +27,8 @@ export default function ServicesPage() {
           ))}
         </div>
       </section>
+
+      <CtaStrip />
     </>
   );
 }

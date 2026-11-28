@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { CtaStrip } from "@/components/cta-strip";
 import { PageHero } from "@/components/page-hero";
 import { site } from "@/lib/site-data";
 
@@ -44,6 +45,8 @@ export default function SiquijorLocationPage() {
           </div>
         </div>
       </section>
+
+      <CtaStrip />
     </>
   );
 }
