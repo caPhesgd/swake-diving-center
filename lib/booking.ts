@@ -10,23 +10,46 @@ export type BookingTopic =
   | "lineTraining"
   | "courses";
 
-// Pre-filled WhatsApp messages. Visitors only fill in the blanks, and you can
-// tell from the message which page they booked from.
+// Booking form pre-filled into WhatsApp. Visitors fill in the blanks;
+// "Selected Service(s)" is pre-filled from the page they booked from.
+export function bookingForm(service = "") {
+  return [
+    "Name:",
+    "No. of Participants:",
+    "Preferred Date & Time:",
+    `Selected Service(s):${service ? ` ${service}` : ""}`,
+    "Contact Number:",
+    "Email Address:",
+    "Level of Freediving Experience:",
+    "(1st time/ Beginner / Certified)",
+    "Gear Rental (Optional)",
+    "Plastic Fins (Y/N):",
+    "Fiberglass/Carbonfiber Fins (Y/N):",
+    "Size/s:",
+    "Mask & Snorkel (Y/N):",
+    "Additional Notes for Us:",
+    "(e.g., health concerns, special requests, etc)",
+  ].join("\n");
+}
+
+const topicServices: Record<BookingTopic, string> = {
+  general: "",
+  intro: "Intro to Freediving",
+  fundive: "Fundive with Guide",
+  lineTraining: "Line Training",
+  courses: "Molchanovs Course (Wave 1 / 2 / 3)",
+};
+
 export const bookingMessages: Record<BookingTopic, string> = {
-  general:
-    "Hi Swake! I'd like to book a freediving session.\nPreferred date: \nNumber of people: ",
-  intro:
-    "Hi Swake! I'd like to book the Intro to Freediving (half day, 8AM–12NN).\nPreferred date: \nNumber of people: ",
-  fundive:
-    "Hi Swake! I'd like to book a Fundive with Guide.\nPreferred date: \nNumber of people: ",
-  lineTraining:
-    "Hi Swake! I'd like to book Line Training.\nPreferred date: \nNumber of sessions: ",
-  courses:
-    "Hi Swake! I'm interested in a Molchanovs course.\nWhich course (Wave 1 / 2 / 3): \nPreferred dates: \nI'm a local / foreign diver: ",
+  general: bookingForm(topicServices.general),
+  intro: bookingForm(topicServices.intro),
+  fundive: bookingForm(topicServices.fundive),
+  lineTraining: bookingForm(topicServices.lineTraining),
+  courses: bookingForm(topicServices.courses),
 };
 
 export function courseMessage(courseTitle: string) {
-  return `Hi Swake! I'm interested in the ${courseTitle} course. Could you send me the rates and available dates?\nPreferred dates: \nI'm a local / foreign diver: `;
+  return bookingForm(courseTitle);
 }
 
 export function whatsappLink(message?: string) {
