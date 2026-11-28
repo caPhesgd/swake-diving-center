@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
-import { whatsappLinkFor } from "@/lib/booking";
+import { whatsappLink } from "@/lib/booking";
 import { servicesForParam } from "@/lib/booking-request";
 import { BookingForm } from "./booking-form";
 
@@ -32,16 +32,16 @@ export default function BookPage({
         <BookingForm defaultServices={servicesForParam(param)} />
 
         <p className="mt-10 text-sm text-slate-400">
-          Prefer to chat?{" "}
+          Questions before booking?{" "}
           <a
-            href={whatsappLinkFor("general")}
+            href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#25D366] underline underline-offset-4"
+            className="font-semibold text-ocean-light underline underline-offset-4"
           >
-            Book on WhatsApp
-          </a>{" "}
-          instead.
+            Message us on WhatsApp
+          </a>
+          .
         </p>
       </section>
     </>

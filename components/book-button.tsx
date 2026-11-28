@@ -1,4 +1,5 @@
-import { MessageCircle } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 type BookButtonProps = {
@@ -10,11 +11,13 @@ type BookButtonProps = {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black";
+  "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950";
 
 const variants = {
-  primary: "bg-[#F15A24] text-black hover:bg-[#FF6A3A]",
-  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-white/5",
+  // The one action we want people to take: Book online.
+  primary:
+    "bg-action text-black shadow-lg shadow-action/25 hover:bg-action-hover hover:shadow-action/40",
+  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-ocean-800/60",
 };
 
 const sizes = {
@@ -22,8 +25,6 @@ const sizes = {
   lg: "px-6 py-3 text-base",
 };
 
-// External links (WhatsApp etc.) get the chat icon and open in a new tab;
-// internal links render as a plain anchor styled the same way.
 export function BookButton({
   href,
   children,
@@ -31,15 +32,25 @@ export function BookButton({
   size = "md",
   className = "",
 }: BookButtonProps) {
-  const external = href.startsWith("http");
+  const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+  const icon =
+    variant === "primary" ? (
+      <CalendarCheck aria-hidden="true" className={size === "lg" ? "h-5 w-5" : "h-4 w-4"} />
+    ) : null;
+
+  if (href.startsWith("http")) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {icon}
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <a
-      href={href}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`${base} ${variants[variant]} ${sizes[size]} ${className}`}
-    >
-      {external ? <MessageCircle aria-hidden="true" className="h-4 w-4" /> : null}
+    <Link href={href} className={classes}>
+      {icon}
       {children}
-    </a>
+    </Link>
   );
 }

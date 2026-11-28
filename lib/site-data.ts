@@ -1,4 +1,4 @@
-import { whatsappLinkFor } from "@/lib/booking";
+import { whatsappLink } from "@/lib/booking";
 
 export type ServiceSummary = {
   slug: string;
@@ -75,7 +75,7 @@ export type LineTrainingDetails = {
 const contact = {
   phone: "+63 906 629 3634",
   email: "swakefreediver@gmail.com",
-  whatsapp: whatsappLinkFor("general"),
+  whatsapp: whatsappLink,
   instagram: "https://ig.me/m/swakefreedivers_siquijor",
   facebook: "https://www.messenger.com/t/115348667850263",
 };

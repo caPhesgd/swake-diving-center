@@ -19,7 +19,7 @@ export default function SiquijorLocationPage() {
 
       <section className="mx-auto max-w-5xl px-6 py-14 lg:px-8">
         <div className="grid gap-6">
-          <div className="rounded-3xl border border-[#3AA0C8]/20 bg-[#050505] p-8">
+          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <h2 className="text-2xl font-semibold text-white">Notes</h2>
 
             <ul className="mt-5 space-y-3 text-sm leading-6 text-slate-300">

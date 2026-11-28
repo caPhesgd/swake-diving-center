@@ -4,7 +4,7 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
-import { bookingPageFor, whatsappLinkFor } from "@/lib/booking";
+import { bookingPageFor } from "@/lib/booking";
 import { fundiveDetails, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
@@ -23,14 +23,9 @@ export default function FundiveWithGuidePage() {
         description={fundiveDetails.summary}
         kicker={`${fundiveDetails.schedule} · ${fundiveDetails.minRequirement}`}
         actions={
-          <>
-            <BookButton href={whatsappLinkFor("fundive")} size="lg">
-              Book a fundive
-            </BookButton>
-            <BookButton href={bookingPageFor("fundive")} variant="secondary" size="lg">
-              Book online
-            </BookButton>
-          </>
+          <BookButton href={bookingPageFor("fundive")} size="lg">
+            Book a fundive
+          </BookButton>
         }
       />
 
@@ -45,9 +40,9 @@ export default function FundiveWithGuidePage() {
             <DetailList title="Not included" items={fundiveDetails.exclusions} />
           </div>
 
-          <div className="space-y-6 rounded-3xl border border-white/10 bg-white/5 p-8">
+          <div className="space-y-6 rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
                 Transport add-ons (Optional)
               </p>
               <ul className="mt-4 space-y-3 text-sm leading-6 text-slate-300">
@@ -57,8 +52,8 @@ export default function FundiveWithGuidePage() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-slate-900/70 p-5 text-sm leading-6 text-slate-300">
-              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-300">
+            <div className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-5 text-sm leading-6 text-slate-300">
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
                 Good to know
               </p>
               <ul className="mt-3 space-y-2">

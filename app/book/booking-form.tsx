@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useFormState } from "react-dom";
-import { whatsappLinkFor } from "@/lib/booking";
+import { whatsappLink } from "@/lib/booking";
 import {
   EXPERIENCE_OPTIONS,
   type FieldErrors,
@@ -13,17 +13,17 @@ import {
 import { type BookingState, submitBooking } from "./actions";
 
 const input =
-  "mt-2 block w-full rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/40 aria-[invalid=true]:border-[#F15A24]";
+  "mt-2 block w-full rounded-xl border border-ocean-800 bg-ocean-950/70 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:border-ocean-light focus:outline-none focus:ring-2 focus:ring-ocean-light/40 aria-[invalid=true]:border-rose-400";
 const label = "block text-sm font-semibold text-slate-200";
 const box =
-  "h-5 w-5 shrink-0 rounded border-white/30 bg-black accent-[#F15A24] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300";
-const card = "rounded-3xl border border-[#3AA0C8]/20 bg-[#050505] p-6 sm:p-8";
-const legend = "text-sm font-semibold uppercase tracking-[0.2em] text-[#3AA0C8]";
+  "h-5 w-5 shrink-0 rounded border-ocean-800 bg-ocean-950 accent-ocean focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light";
+const card = "rounded-3xl border border-ocean-800 bg-ocean-900 p-6 sm:p-8";
+const legend = "text-sm font-semibold uppercase tracking-[0.2em] text-ocean";
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-[#FF8A5C]">
+    <p id={id} className="mt-2 text-sm text-rose-300">
       {message}
     </p>
   );
@@ -68,10 +68,10 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
         <p className="mt-3 text-sm text-slate-400">
           Need an answer sooner?{" "}
           <a
-            href={whatsappLinkFor("general")}
+            href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#25D366] underline underline-offset-4"
+            className="font-semibold text-ocean-light underline underline-offset-4"
           >
             Message us on WhatsApp
           </a>
@@ -102,23 +102,23 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
           ref={resultRef}
           tabIndex={-1}
           role="alert"
-          className="rounded-2xl border border-[#F15A24]/50 bg-[#F15A24]/10 p-4 text-sm text-slate-200 focus:outline-none"
+          className="rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-sm text-slate-200 focus:outline-none"
         >
           Sorry, we couldn&rsquo;t send your request just now. Please try again, or{" "}
           <a
-            href={whatsappLinkFor("general")}
+            href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-[#25D366] underline underline-offset-4"
+            className="font-semibold text-ocean-light underline underline-offset-4"
           >
-            book on WhatsApp
+            message us on WhatsApp
           </a>
           .
         </div>
       ) : null}
 
       {state.status === "invalid" ? (
-        <p role="alert" className="text-sm font-semibold text-[#FF8A5C]">
+        <p role="alert" className="text-sm font-semibold text-rose-300">
           Please check the highlighted fields below.
         </p>
       ) : null}
@@ -178,7 +178,7 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
           <legend className={label}>Selected service(s)</legend>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {SERVICE_OPTIONS.map((service) => (
-              <label key={service} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-200">
+              <label key={service} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
                 <input type="checkbox" name="services" value={service} defaultChecked={defaultServices.includes(service)} className={box} />
                 {service}
               </label>
@@ -191,7 +191,7 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
           <legend className={label}>Level of freediving experience</legend>
           <div className="mt-3 flex flex-wrap gap-3">
             {EXPERIENCE_OPTIONS.map((level) => (
-              <label key={level} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-200">
+              <label key={level} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
                 <input type="radio" name="experience" value={level} required className={box} />
                 {level}
               </label>
@@ -211,7 +211,7 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
             ["bladeFins", "Fiberglass / carbon fiber fins"],
             ["maskSnorkel", "Mask & snorkel"],
           ].map(([name, text]) => (
-            <label key={name} className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-slate-200">
+            <label key={name} className="flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-sm text-slate-200">
               <input type="checkbox" name={name} value="yes" className={box} />
               {text}
             </label>
@@ -247,7 +247,7 @@ export function BookingForm({ defaultServices }: { defaultServices: string[] }) 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-full bg-[#F15A24] px-6 py-4 text-base font-semibold text-black transition hover:bg-[#FF6A3A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black disabled:cursor-wait disabled:opacity-70 sm:w-auto"
+        className="w-full rounded-full bg-action px-6 py-4 text-base font-semibold text-black transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950 disabled:cursor-wait disabled:opacity-70 sm:w-auto"
       >
         {pending ? "Sending…" : "Send booking request"}
       </button>

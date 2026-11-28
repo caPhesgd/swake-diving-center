@@ -24,7 +24,7 @@ export default function AboutPage() {
         <div className="max-w-3xl">
 
           {/* Description */}
-          <div className="rounded-3xl border border-white/10 bg-white/5 p-6">
+          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-6">
             <p className="text-sm leading-7 text-slate-300">
               Swake (swa-kēh) is a community built around freediving, the ocean, and the people who share it.
             </p>

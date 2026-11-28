@@ -10,10 +10,9 @@ type NavItem = {
 
 type MobileNavProps = {
   navItems: NavItem[];
-  whatsappHref: string;
 };
 
-export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
+export function MobileNav({ navItems }: MobileNavProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -28,7 +27,7 @@ export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-ocean-800"
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
@@ -55,7 +54,7 @@ export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
       {open ? (
         <div
           id="mobile-nav-panel"
-          className="fixed inset-x-0 top-[65px] z-40 border-b border-[#3AA0C8]/20 bg-black"
+          className="fixed inset-x-0 top-[65px] z-40 border-b border-ocean-800 bg-ocean-950"
         >
           <nav className="flex flex-col px-6 py-4">
             {navItems.map((item) => (
@@ -63,21 +62,23 @@ export function MobileNav({ navItems, whatsappHref }: MobileNavProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="border-b border-white/5 py-3 text-base font-medium text-slate-200 transition hover:text-[#3AA0C8]"
+                className={`border-b border-ocean-800/60 py-3 text-base font-medium transition ${
+                  item.href === "/book"
+                    ? "font-semibold text-action hover:text-action-hover"
+                    : "text-slate-200 hover:text-ocean"
+                }`}
               >
                 {item.label}
               </Link>
             ))}
 
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/book"
               onClick={() => setOpen(false)}
-              className="mt-4 rounded-full bg-[#F15A24] px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-[#FF6A3A]"
+              className="mt-4 rounded-full bg-action px-4 py-3 text-center text-sm font-semibold text-black transition hover:bg-action-hover"
             >
               Book Now
-            </a>
+            </Link>
           </nav>
         </div>
       ) : null}

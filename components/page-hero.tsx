@@ -22,7 +22,7 @@ export function PageHero({
 }: PageHeroProps) {
   if (image) {
     return (
-      <section className="relative overflow-hidden border-b border-[#3AA0C8]/20 bg-black">
+      <section className="relative overflow-hidden border-b border-ocean-800 bg-ocean-950">
         <div className="absolute inset-0">
           <Image
             src={image.src}
@@ -32,13 +32,13 @@ export function PageHero({
             className="object-cover object-[50%_62%]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ocean-950/60 via-ocean-950/10 to-transparent" />
         </div>
 
         <div className="relative mx-auto max-w-6xl px-6 py-24 lg:px-8 lg:py-36">
           {eyebrow ? (
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#3AA0C8]">
+            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
               {eyebrow}
             </p>
           ) : null}
@@ -52,7 +52,7 @@ export function PageHero({
           </p>
 
           {kicker ? (
-            <p className="mt-5 text-sm font-medium text-[#F15A24]">{kicker}</p>
+            <p className="mt-5 text-sm font-medium text-ocean-light">{kicker}</p>
           ) : null}
 
           {actions ? (
@@ -64,10 +64,10 @@ export function PageHero({
   }
 
   return (
-    <section className="border-b border-[#3AA0C8]/20 bg-black">
+    <section className="border-b border-ocean-800 bg-ocean-950">
       <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
         {eyebrow ? (
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#3AA0C8]">
+          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
             {eyebrow}
           </p>
         ) : null}
@@ -81,7 +81,7 @@ export function PageHero({
         </p>
 
         {kicker ? (
-          <p className="mt-5 text-sm font-medium text-[#F15A24]">{kicker}</p>
+          <p className="mt-5 text-sm font-medium text-ocean-light">{kicker}</p>
         ) : null}
 
         {actions ? (
