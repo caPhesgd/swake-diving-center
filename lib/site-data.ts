@@ -356,7 +356,7 @@ export const fundiveDetails: FundiveDetails = {
   schedule: "8:00 AM–12:00 NN or 1:00 PM–5:00 PM",
   minRequirement: "Intro to Freediving or equivalent experience required",
   inclusions: [
-    "Guided session with certified instructor",
+    "Underwater adventure with certified guide",
     "Up to two dive sites",
     "Around one hour per site",
     "Photos and videos",
