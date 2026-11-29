@@ -23,7 +23,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
   }, [open]);
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}

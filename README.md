@@ -23,3 +23,19 @@ succeeds if at least one of the two is delivered. Code: `app/book/`,
 | `BOOKING_FROM_EMAIL` | after domain verification: `Swake Bookings <bookings@swakefreedivers.com>` |
 | `BOOKING_GUEST_CONFIRMATION` | after domain verification: `true` (emails the guest a copy) |
 | `BOOKING_CALENDAR_GUESTS` | staff emails, comma-separated, pre-invited on every "Add to Google Calendar" event (kept out of the code because this repo is public) |
+
+## Dive sites (`/dive-sites`)
+
+The page is built from **`lib/dive-sites.ts`**: one entry per site (name,
+season `amihan`/`habagat`, Google Maps link, optional description, photo
+file names). Instructions are at the top of that file.
+
+Add photos with the script (converts HEIC/JPG/PNG to WebP, max 2000px,
+removes GPS/metadata, numbers the files, prints what to paste):
+
+```bash
+python3 scripts/add_dive_site_photos.py <slug> land       ~/Downloads/photo.HEIC
+python3 scripts/add_dive_site_photos.py <slug> underwater ~/Downloads/a.jpg ~/Downloads/b.jpg
+```
+
+iPhone HEIC photos need `pip install --user pillow-heif` once.

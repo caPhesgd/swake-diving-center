@@ -16,6 +16,7 @@ const routes: Record<string, string> = {
   "/services/line-training": "2026-11-28",
   "/services/courses": "2026-11-28",
   "/locations/siquijor": "2026-11-18",
+  "/dive-sites": "2026-11-29",
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {
