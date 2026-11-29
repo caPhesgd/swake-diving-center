@@ -4,9 +4,11 @@
 //
 // Title: colour dot per service, service first, then the contact name, e.g.
 //   🔵 1pax FUNDIVE – Celia Santos (time TBC)
+//   🟠🔵🟢 1pax INTRO + 2pax FUNDIVE + 1pax LINE TRAINING – Ana Cruz
 // Description follows the shop's own format:
 //   DP: 300 (paid) / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
-// The guest's email is pre-added so the shop can send a calendar invite on save.
+// The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
+// so invites go out when the event is saved.
 
 import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
@@ -101,14 +103,17 @@ function perPerson(b: BookingRequest, value: (p: Participant) => string, separat
 }
 
 export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
-  // Title: "🔵 1pax FUNDIVE – Celia Santos", groups "🟠🔵 3pax INTRO + FUNDIVE – Ana Cruz".
+  // Title: "🔵 1pax FUNDIVE – Celia Santos", groups "🟠🔵 1pax INTRO + 2pax FUNDIVE – Ana Cruz".
   // Service first so it survives Google's truncation in month view and on phones.
   const kinds = [...new Set(b.participants.map((p) => p.service))];
   const dots = [...new Set(kinds.map((s) => SERVICE_DOT[s]))].join("");
-  const names = [...new Set(kinds.map((s) => TITLE_NAME[s]))].join(" + ");
+  // "1pax INTRO + 2pax FUNDIVE + 1pax LINE TRAINING": head count per session
+  const names = kinds
+    .map((s) => `${b.participants.filter((p) => p.service === s).length}pax ${TITLE_NAME[s]}`)
+    .join(" + ");
   const fundiveTimeUnclear =
     kinds.includes("Fundive with Guide") && !wantsAfternoon(b.time) && !wantsMorning(b.time);
-  const title = `${dots} ${b.participants.length}pax ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
+  const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
   const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
@@ -143,6 +148,15 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   return { title, dates, details, timed: slots.length > 0 };
 }
 
+const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;
+
+// Staff invited to every booking event, from the BOOKING_CALENDAR_GUESTS
+// environment variable (comma-separated). Kept out of the code because the
+// repository is public.
+export function staffGuests(env = process.env.BOOKING_CALENDAR_GUESTS ?? "") {
+  return env.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => EMAIL.test(e));
+}
+
 export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date()) {
   const e = calendarEvent(b, bookedAt);
   const params = new URLSearchParams({
@@ -152,7 +166,8 @@ export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date(
     ctz: "Asia/Manila",
     location: site.location.area,
     details: e.details,
-    add: b.email, // guest pre-added; Google asks whether to send the invite on save
+    // Guest + staff pre-added; Google asks whether to send the invites on save.
+    add: [...new Set([b.email.toLowerCase(), ...staffGuests()])].filter((e) => EMAIL.test(e)).join(","),
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
