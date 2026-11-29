@@ -19,6 +19,7 @@ import {
   formatBooking,
   type Receipt,
 } from "@/lib/booking-request";
+import { googleCalendarLink } from "@/lib/calendar";
 import { formatPeso, paymentInstructionsText } from "@/lib/payment";
 
 const DEFAULT_TO = "swakefreediver@gmail.com";
@@ -29,6 +30,16 @@ const escapeHtml = (s: string) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
   );
 
+const textToHtml = (text: string) =>
+  `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap">${escapeHtml(text)}</pre>`;
+
+const calendarButtonHtml = (url: string) =>
+  `<p style="margin:20px 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#F15A24;color:#000;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:999px">📅 Add to Google Calendar</a></p>` +
+  `<p style="color:#64748b;font-size:13px;margin:0">Tap after confirming the booking: Google Calendar opens a pre-filled event to check and save.</p>`;
+
+// Telegram rejects very long button URLs; above this we send the alert without the button.
+const TELEGRAM_MAX_BUTTON_URL = 2000;
+
 const toBase64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
 
 async function sendEmail(params: {
@@ -37,6 +48,7 @@ async function sendEmail(params: {
   text: string;
   replyTo?: string;
   attachment?: Receipt;
+  html?: string;
 }): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY is not set");
@@ -52,7 +64,7 @@ async function sendEmail(params: {
       to: [params.to],
       subject: params.subject,
       text: params.text,
-      html: `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap">${escapeHtml(params.text)}</pre>`,
+      html: params.html ?? textToHtml(params.text),
       ...(params.replyTo ? { reply_to: params.replyTo } : {}),
       ...(params.attachment
         ? {
@@ -74,15 +86,30 @@ function telegramConfig() {
   return { token, chatId };
 }
 
-async function sendTelegram(text: string, receipt?: Receipt): Promise<void> {
+async function sendTelegram(text: string, receipt?: Receipt, calendarUrl?: string): Promise<void> {
   const { token, chatId } = telegramConfig();
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(10_000),
-  });
+  const send = (withButton: boolean) =>
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: withButton || !calendarUrl ? text : `${text}\n\n📅 Calendar link: see the booking email.`,
+        disable_web_page_preview: true,
+        ...(withButton
+          ? { reply_markup: { inline_keyboard: [[{ text: "📅 Add to Google Calendar", url: calendarUrl }]] } }
+          : {}),
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+
+  const useButton = Boolean(calendarUrl) && calendarUrl!.length <= TELEGRAM_MAX_BUTTON_URL;
+  let res = await send(useButton);
+  if (!res.ok && useButton) {
+    console.error(`Telegram rejected the calendar button (${res.status}): ${await res.text()}; resending without it`);
+    res = await send(false);
+  }
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);
 
   // The receipt follows as a document (keeps full quality for any file type).
@@ -131,16 +158,19 @@ function guestConfirmationText(b: BookingRequest, summary: string) {
  */
 export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }> {
   const summary = formatBooking(b);
+  const calendarUrl = googleCalendarLink(b);
+  const shopText = `${summary}\n\nReply to this email to answer ${b.contactName} directly.`;
 
   const results = await Promise.allSettled([
     sendEmail({
       to: process.env.BOOKING_TO_EMAIL || DEFAULT_TO,
       subject: bookingSubject(b),
-      text: `${summary}\n\nReply to this email to answer ${b.contactName} directly.`,
+      text: `${shopText}\n\nAdd to Google Calendar (after confirming):\n${calendarUrl}`,
+      html: textToHtml(shopText) + calendarButtonHtml(calendarUrl),
       replyTo: b.email,
       attachment: b.receipt,
     }),
-    sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt),
+    sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt, calendarUrl),
   ]);
 
   results.forEach((r, i) => {

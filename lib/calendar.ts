@@ -1,0 +1,158 @@
+// "Add to Google Calendar" link for a booking request. The shop taps it after
+// confirming the booking; Google Calendar opens a pre-filled new event to
+// check and save. No API keys or calendar access needed.
+//
+// Title: colour dot per service, service first, then the contact name, e.g.
+//   🔵 1pax FUNDIVE – Celia Santos (time TBC)
+// Description follows the shop's own format:
+//   DP: 300 (paid) / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
+// The guest's email is pre-added so the shop can send a calendar invite on save.
+
+import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
+import { site } from "@/lib/site-data";
+
+const TITLE_NAME: Record<Service, string> = {
+  "Intro to Freediving": "INTRO",
+  "Fundive with Guide": "FUNDIVE",
+  "Line Training": "LINE TRAINING",
+  "Molchanovs Wave 1": "WAVE 1",
+  "Molchanovs Wave 2": "WAVE 2",
+  "Molchanovs Wave 3": "WAVE 3",
+};
+
+// Colour per service, shown as a dot at the start of the title
+// (a calendar link can't set Google's event colour).
+const SERVICE_DOT: Record<Service, string> = {
+  "Intro to Freediving": "🟠",
+  "Fundive with Guide": "🔵",
+  "Line Training": "🟢",
+  "Molchanovs Wave 1": "🟣",
+  "Molchanovs Wave 2": "🟣",
+  "Molchanovs Wave 3": "🟣",
+};
+
+type Slot = { start: number; end: number }; // hours, Manila time
+
+const MORNING: Slot = { start: 8, end: 12 };
+const AFTERNOON: Slot = { start: 13, end: 17 };
+
+// "1pm", "1 PM", "p.m.", "afternoon", "hapon" / "8am", "morning", "umaga"
+function wantsAfternoon(time: string) {
+  return /(\d\s*p\.?m\b|\bp\.?m\b|afternoon|hapon)/i.test(time);
+}
+function wantsMorning(time: string) {
+  return /(\d\s*a\.?m\b|\ba\.?m\b|morning|umaga)/i.test(time);
+}
+
+// Session times from the service pages. Courses run over several days → no slot (all-day).
+function slotFor(service: Service, time: string): Slot | null {
+  switch (service) {
+    case "Intro to Freediving":
+      return MORNING; // 8AM–12NN
+    case "Line Training":
+      return { start: 9, end: 12 }; // 9AM–12NN
+    case "Fundive with Guide":
+      return wantsAfternoon(time) ? AFTERNOON : MORNING; // 8–12 or 1–5
+    default:
+      return null;
+  }
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const ymd = (date: string) => date.replaceAll("-", "");
+
+function nextDay(date: string) {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+// "Nov 29 2026" (the shop's style)
+function shortDate(d: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric",
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("month")} ${get("day")} ${get("year")}`;
+}
+
+// "Saturday, Dec 5 2026"
+function longDate(date: string) {
+  const d = new Date(`${date}T12:00:00+08:00`);
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long" }).format(d);
+  return `${weekday}, ${shortDate(d)}`;
+}
+
+function rental(p: Participant) {
+  const items = [
+    p.plasticFins && "Plastic fins",
+    p.bladeFins && "Fiberglass/carbon fins",
+    p.maskSnorkel && "Mask & snorkel",
+  ].filter(Boolean);
+  if (!items.length) return "None";
+  return `${items.join(", ")}${p.finSize ? ` (${p.finSize})` : ""}`;
+}
+
+// One person: plain value. Group: "Name – value" per person, or one value if everyone shares it.
+function perPerson(b: BookingRequest, value: (p: Participant) => string, separator = "; ") {
+  const values = b.participants.map(value);
+  if (b.participants.length === 1 || values.every((v) => v === values[0])) return values[0];
+  return b.participants.map((p, i) => `${p.name} – ${values[i]}`).join(separator);
+}
+
+export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
+  // Title: "🔵 1pax FUNDIVE – Celia Santos", groups "🟠🔵 3pax INTRO + FUNDIVE – Ana Cruz".
+  // Service first so it survives Google's truncation in month view and on phones.
+  const kinds = [...new Set(b.participants.map((p) => p.service))];
+  const dots = [...new Set(kinds.map((s) => SERVICE_DOT[s]))].join("");
+  const names = [...new Set(kinds.map((s) => TITLE_NAME[s]))].join(" + ");
+  const fundiveTimeUnclear =
+    kinds.includes("Fundive with Guide") && !wantsAfternoon(b.time) && !wantsMorning(b.time);
+  const title = `${dots} ${b.participants.length}pax ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
+
+  // Timed event spanning everyone's sessions, or all-day when only courses were booked.
+  const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
+  const dates = slots.length
+    ? `${ymd(b.date)}T${pad(Math.min(...slots.map((s) => s.start)))}0000/${ymd(b.date)}T${pad(Math.max(...slots.map((s) => s.end)))}0000`
+    : `${ymd(b.date)}/${ymd(nextDay(b.date))}`;
+
+  const dp = b.participants.reduce((sum, p) => sum + DOWNPAYMENT[p.service], 0);
+  const notes = b.notes.length > 500 ? `${b.notes.slice(0, 500)}…` : b.notes;
+  const gear = perPerson(b, rental, "\n");
+
+  const details = [
+    dp ? `DP: ${dp} (${b.receipt ? "paid" : "unpaid"})` : "DP: 0",
+    `Booking date: ${shortDate(bookedAt)}`,
+    "Booked thru: website",
+    "",
+    `Name: ${b.contactName}`,
+    `No. of Participants: ${b.participants.length}`,
+    `Preferred Date & Time: ${longDate(b.date)}${b.time ? `, ${b.time}` : ""}`,
+    `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
+    `Contact Number: ${b.phone}`,
+    `Email Address: ${b.email}`,
+    `Level of Freediving Experience: ${perPerson(b, (p) => p.experience)}`,
+    "",
+    "Gear Rental:",
+    gear,
+    "",
+    "Additional Notes for Us:",
+    notes || "-",
+  ].join("\n");
+
+  return { title, dates, details, timed: slots.length > 0 };
+}
+
+export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date()) {
+  const e = calendarEvent(b, bookedAt);
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: e.title,
+    dates: e.dates,
+    ctz: "Asia/Manila",
+    location: site.location.area,
+    details: e.details,
+    add: b.email, // guest pre-added; Google asks whether to send the invite on save
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
