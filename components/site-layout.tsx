@@ -13,6 +13,7 @@ const navItems = [
   { href: "/services", label: "Services" },
   { href: "/book", label: "Book" },
   { href: "/locations/siquijor", label: "Location" },
+  { href: "/dive-sites", label: "Dive Sites" },
   { href: "/faq", label: "FAQ" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -48,7 +49,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-5 lg:flex">
+          <nav className="hidden items-center gap-5 xl:flex">
             {navItems.map((item) => (
               <Link
                 key={item.href}
