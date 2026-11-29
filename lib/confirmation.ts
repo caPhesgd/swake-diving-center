@@ -77,6 +77,28 @@ export function whatsappConfirmationLink(b: BookingRequest): string | null {
   return `https://wa.me/${number}?text=${encodeURIComponent(confirmationMessage(b, "chat"))}`;
 }
 
+// Messenger chat link from what the guest typed, when it contains a username:
+// "facebook.com/juan.delacruz", "m.me/juan.delacruz" → https://m.me/juan.delacruz
+export function messengerLink(handle: string): string | null {
+  const m = handle.match(/(?:facebook\.com|fb\.com|m\.me|messenger\.com\/t)\/([A-Za-z0-9.]{3,50})(?:[/?#]|$)/i);
+  if (!m || /^(profile\.php|people|share)$/i.test(m[1])) return null;
+  return `https://m.me/${m[1]}`;
+}
+
+// The button for the guest's chosen channel. WhatsApp opens with the message typed;
+// Instagram and Messenger only open the chat (they don't accept pre-filled text),
+// so the shop pastes the message from the copy box.
+export function chatConfirmation(b: BookingRequest): { label: string; url: string | null; prefilled: boolean } {
+  switch (b.contactMethod ?? "WhatsApp") {
+    case "Instagram":
+      return { label: "💬 Open Instagram chat", url: b.contactHandle ? `https://ig.me/m/${b.contactHandle}` : null, prefilled: false };
+    case "Messenger":
+      return { label: "💬 Open Messenger chat", url: messengerLink(b.contactHandle ?? ""), prefilled: false };
+    default:
+      return { label: "💬 Send on WhatsApp", url: whatsappConfirmationLink(b), prefilled: true };
+  }
+}
+
 export function emailConfirmationLink(b: BookingRequest): string {
   const subject = `You're all set! Swake Freedivers – ${upperDate(b.date)}`;
   const enc = (s: string) => encodeURIComponent(s).replace(/%0A/g, "%0D%0A");

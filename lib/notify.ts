@@ -22,7 +22,7 @@ import {
   type Receipt,
 } from "@/lib/booking-request";
 import { googleCalendarLink } from "@/lib/calendar";
-import { confirmationMessage, emailConfirmationLink, whatsappConfirmationLink } from "@/lib/confirmation";
+import { chatConfirmation, confirmationMessage, emailConfirmationLink, whatsappConfirmationLink } from "@/lib/confirmation";
 import { formatPeso, paymentInstructionsText } from "@/lib/payment";
 
 const DEFAULT_TO = "swakefreediver@gmail.com";
@@ -43,12 +43,29 @@ const step = (title: string, hint: string) =>
   `<p style="margin:24px 0 8px;font-weight:700">${title}</p><p style="color:#64748b;font-size:13px;margin:0 0 10px">${hint}</p>`;
 
 // After confirming: 1) save the calendar event (sends the invite), 2) send the client the confirmation.
-const actionsHtml = (a: { calendar: string; whatsapp: string | null; email: string; message: string }) =>
+const CHANNEL_COLOR: Record<string, string> = { WhatsApp: "#25D366", Instagram: "#E4405F", Messenger: "#1877F2" };
+
+const actionsHtml = (a: {
+  calendar: string;
+  method: string;
+  handle: string;
+  chat: { label: string; url: string | null; prefilled: boolean };
+  whatsapp: string | null;
+  email: string;
+  message: string;
+}) =>
   step("1. Add to Google Calendar", "After confirming the booking: check the pre-filled event, then Save and send the invite.") +
   `<p style="margin:0">${button(a.calendar, "📅 Add to Google Calendar", "#F15A24")}</p>` +
-  step("2. Send the client their confirmation", "Opens a ready-to-send message: review it, then press send.") +
-  `<p style="margin:0">${a.whatsapp ? button(a.whatsapp, "💬 Send on WhatsApp", "#25D366") : ""}${button(a.email, "✉️ Send by email", "#3AA0C8")}</p>` +
-  `<p style="color:#64748b;font-size:13px;margin:12px 0 6px">For Messenger or Instagram, copy this:</p>` +
+  step(
+    `2. Send the client their confirmation (prefers ${escapeHtml(a.method)}${a.handle ? `: ${escapeHtml(a.handle)}` : ""})`,
+    a.chat.prefilled
+      ? "Opens a ready-to-send message: review it, then press send."
+      : `${escapeHtml(a.method)} can't take a pre-filled message: open the chat, then paste the message below.`
+  ) +
+  `<p style="margin:0">${a.chat.url ? button(a.chat.url, a.chat.label, CHANNEL_COLOR[a.method] ?? "#25D366", a.method === "WhatsApp" ? "#000" : "#fff") : ""}` +
+  `${a.method !== "WhatsApp" && a.whatsapp ? button(a.whatsapp, "💬 or WhatsApp", "#25D366") : ""}` +
+  `${button(a.email, "✉️ Send by email", "#3AA0C8")}</p>` +
+  `<p style="color:#64748b;font-size:13px;margin:12px 0 6px">Confirmation message to copy:</p>` +
   `<pre style="font-family:inherit;font-size:14px;white-space:pre-wrap;background:#f1f5f9;border-radius:12px;padding:14px;margin:0">${escapeHtml(a.message)}</pre>`;
 
 // Telegram rejects very long button URLs; above this we send the alert without the button.
@@ -161,7 +178,7 @@ function guestConfirmationText(b: BookingRequest, summary: string) {
   return [
     `Hi ${b.contactName},`,
     "",
-    "Thanks for your booking request! We'll check availability and sea conditions and get back to you by WhatsApp or email to confirm.",
+    `Thanks for your booking request! We'll check availability and sea conditions and get back to you by ${b.contactMethod ?? "WhatsApp"} or email to confirm.`,
     "",
     payment,
     "",
@@ -182,6 +199,9 @@ export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }>
   const summary = formatBooking(b);
   const calendarUrl = googleCalendarLink(b);
   const whatsappUrl = whatsappConfirmationLink(b);
+  const chat = chatConfirmation(b);
+  const method = b.contactMethod ?? "WhatsApp";
+  const handle = method === "WhatsApp" ? "" : `${method === "Instagram" ? "@" : ""}${b.contactHandle ?? ""}`;
   const emailUrl = emailConfirmationLink(b);
   const message = confirmationMessage(b, "chat");
   const shopText = `${summary}\n\nReply to this email to answer ${b.contactName} directly.`;
@@ -196,20 +216,21 @@ export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }>
         "1. Add to Google Calendar (after confirming):",
         calendarUrl,
         "",
-        "2. Send the client their confirmation:",
-        whatsappUrl ? `WhatsApp: ${whatsappUrl}` : "WhatsApp: (number not recognised, copy the message below)",
+        `2. Send the client their confirmation (prefers ${method}${handle ? `: ${handle}` : ""}):`,
+        chat.url ? `${method}: ${chat.url}` : `${method}: ${handle || "(no link, copy the message below)"}`,
+        ...(method !== "WhatsApp" && whatsappUrl ? [`WhatsApp: ${whatsappUrl}`] : []),
         `Email: ${emailUrl}`,
         "",
-        "Confirmation message (for Messenger / Instagram):",
+        "Confirmation message to copy:",
         message,
       ].join("\n"),
-      html: textToHtml(shopText) + actionsHtml({ calendar: calendarUrl, whatsapp: whatsappUrl, email: emailUrl, message }),
+      html: textToHtml(shopText) + actionsHtml({ calendar: calendarUrl, method, handle, chat, whatsapp: whatsappUrl, email: emailUrl, message }),
       replyTo: b.email,
       attachment: b.receipt,
     }),
     sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt, [
       { text: "📅 Add to Google Calendar", url: calendarUrl },
-      { text: "💬 Send confirmation on WhatsApp", url: whatsappUrl },
+      { text: method === "WhatsApp" ? "💬 Send confirmation on WhatsApp" : `💬 Open ${method} chat (paste confirmation)`, url: chat.url },
     ]),
   ]);
 

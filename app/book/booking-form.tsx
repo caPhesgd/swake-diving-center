@@ -6,6 +6,8 @@ import { whatsappLink } from "@/lib/booking";
 import {
   DOWNPAYMENT,
   downpaymentFor,
+  CONTACT_METHODS,
+  type ContactMethod,
   EXPERIENCE_OPTIONS,
   type FieldErrors,
   MAX_PARTICIPANTS,
@@ -48,6 +50,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
+  const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
   const nextId = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -115,7 +118,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           </h2>
           <p className="mt-3 text-lg leading-7 text-slate-300">
             We received your booking request. We&rsquo;ll check availability and sea conditions
-            and get back to you by WhatsApp or email to confirm.
+            and get back to you to confirm.
           </p>
           {state.receiptSent ? (
             <p className="mt-3 text-lg text-slate-300">
@@ -241,9 +244,44 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
             <input id="contactName" name="contactName" autoComplete="name" required className={input} {...field("contactName")} />
             <ErrorText id="contactName-error" message={errors.contactName} />
           </div>
+          <fieldset className="sm:col-span-2">
+            <legend className={label}>How should we contact you?</legend>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {CONTACT_METHODS.map((m) => (
+                <label key={m} className={tile}>
+                  <input
+                    type="radio"
+                    name="contactMethod"
+                    value={m}
+                    checked={contactMethod === m}
+                    onChange={() => setContactMethod(m)}
+                    className={box}
+                  />
+                  {m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {contactMethod !== "WhatsApp" ? (
+            <div className="sm:col-span-2">
+              <label htmlFor="contactHandle" className={label}>
+                {contactMethod === "Instagram" ? "Instagram username" : "Facebook name or profile link"}
+              </label>
+              <input
+                id="contactHandle"
+                name="contactHandle"
+                autoComplete="off"
+                required
+                placeholder={contactMethod === "Instagram" ? "@yourname" : "e.g. facebook.com/yourname"}
+                className={input}
+                {...field("contactHandle")}
+              />
+              <ErrorText id="contactHandle-error" message={errors.contactHandle} />
+            </div>
+          ) : null}
           <div>
             <label htmlFor="phone" className={label}>Contact number</label>
-            <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder="WhatsApp if you have it" className={input} {...field("phone")} />
+            <input id="phone" name="phone" type="tel" autoComplete="tel" required placeholder={contactMethod === "WhatsApp" ? "Your WhatsApp number" : "For the day of your session"} className={input} {...field("phone")} />
             <ErrorText id="phone-error" message={errors.phone} />
           </div>
           <div>

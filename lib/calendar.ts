@@ -10,7 +10,7 @@
 // The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
 // so invites go out when the event is saved.
 
-import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
+import { type BookingRequest, contactLabel, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
 
 const TITLE_NAME: Record<Service, string> = {
@@ -145,6 +145,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
     `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
+    `Preferred Contact: ${contactLabel(b)}`,
     `Level of Freediving Experience: ${perPerson(b, (p) => p.experience)}`,
     "",
     "Gear Rental:",

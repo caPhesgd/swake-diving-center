@@ -36,6 +36,16 @@ export const DOWNPAYMENT: Record<Service, number> = {
   "Molchanovs Wave 3": 0,
 };
 
+export const CONTACT_METHODS = ["WhatsApp", "Messenger", "Instagram"] as const;
+export type ContactMethod = (typeof CONTACT_METHODS)[number];
+
+// "@swake.divers", "instagram.com/swake.divers/", "https://www.instagram.com/swake.divers?igsh=…" → "swake.divers"
+export function instagramUsername(input: string): string {
+  const s = input.trim().replace(/^@/, "");
+  const fromUrl = s.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+  return (fromUrl ? fromUrl[1] : s).replace(/\/.*$/, "");
+}
+
 export const MAX_PARTICIPANTS = 20;
 export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024; // must fit Vercel's 4.5 MB request limit
 
@@ -75,6 +85,8 @@ export type BookingRequest = {
   contactName: string;
   phone: string;
   email: string;
+  contactMethod?: ContactMethod; // how the guest wants to be contacted (default WhatsApp)
+  contactHandle?: string; // Messenger name/profile link or Instagram username
   date: string; // YYYY-MM-DD
   time: string;
   participants: Participant[];
@@ -152,6 +164,10 @@ export async function parseBooking(form: FormData): Promise<{
     contactName: str(form.get("contactName"), 100),
     phone: str(form.get("phone"), 40),
     email: str(form.get("email"), 120),
+    contactMethod: ((CONTACT_METHODS as readonly string[]).includes(str(form.get("contactMethod"), 20))
+      ? str(form.get("contactMethod"), 20)
+      : "WhatsApp") as ContactMethod,
+    contactHandle: str(form.get("contactHandle"), 150),
     date: str(form.get("date"), 10),
     time: str(form.get("time"), 60),
     participants,
@@ -163,6 +179,15 @@ export async function parseBooking(form: FormData): Promise<{
     errors.phone = "Please enter a contact number (WhatsApp if you have it).";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))
     errors.email = "Please enter a valid email address.";
+  if (data.contactMethod === "Instagram") {
+    data.contactHandle = instagramUsername(data.contactHandle ?? "");
+    if (!/^[A-Za-z0-9._]{1,30}$/.test(data.contactHandle))
+      errors.contactHandle = "Please enter your Instagram username, e.g. @yourname.";
+  } else if (data.contactMethod === "Messenger") {
+    if (!data.contactHandle) errors.contactHandle = "Please enter your Facebook name or profile link.";
+  } else {
+    data.contactHandle = "";
+  }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
   else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
   if (form.get("consent") !== "yes")
@@ -197,12 +222,20 @@ function rentalText(p: Participant) {
   return `Rent: ${items.join(", ")}${p.finSize ? ` (size ${p.finSize})` : ""}`;
 }
 
+// "WhatsApp", "Instagram – @swake.divers", "Messenger – Juan Dela Cruz"
+export function contactLabel(b: Pick<BookingRequest, "contactMethod" | "contactHandle">) {
+  const method = b.contactMethod ?? "WhatsApp";
+  if (method === "WhatsApp" || !b.contactHandle) return method;
+  return `${method} – ${method === "Instagram" ? "@" : ""}${b.contactHandle}`;
+}
+
 export function formatBooking(b: BookingRequest): string {
   const total = downpaymentFor(b.participants);
   return [
     `Contact: ${b.contactName}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
+    `Preferred Contact: ${contactLabel(b)}`,
     `Preferred Date & Time: ${b.date}${b.time ? `, ${b.time}` : ""}`,
     "",
     `Participants (${b.participants.length}):`,
