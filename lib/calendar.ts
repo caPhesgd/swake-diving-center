@@ -1,18 +1,21 @@
 // "Add to Google Calendar" link for a booking request. The shop taps it after
 // confirming the booking; Google Calendar opens a pre-filled new event to
 // check and save. No API keys or calendar access needed.
+//
+// Title and description follow the shop's own calendar format, e.g.
+//   Celia Cruz : 1pax FUNDIVE
+//   DP: 300 / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
 
-import { type BookingRequest, downpaymentFor, type Service } from "@/lib/booking-request";
-import { formatPeso } from "@/lib/payment";
+import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
 
-const SHORT_NAME: Record<Service, string> = {
-  "Intro to Freediving": "Intro",
-  "Fundive with Guide": "Fundive",
-  "Line Training": "Line Training",
-  "Molchanovs Wave 1": "Wave 1",
-  "Molchanovs Wave 2": "Wave 2",
-  "Molchanovs Wave 3": "Wave 3",
+const TITLE_NAME: Record<Service, string> = {
+  "Intro to Freediving": "INTRO",
+  "Fundive with Guide": "FUNDIVE",
+  "Line Training": "LINE TRAINING",
+  "Molchanovs Wave 1": "WAVE 1",
+  "Molchanovs Wave 2": "WAVE 2",
+  "Molchanovs Wave 3": "WAVE 3",
 };
 
 type Slot = { start: number; end: number }; // hours, Manila time
@@ -23,9 +26,6 @@ const AFTERNOON: Slot = { start: 13, end: 17 };
 // "1pm", "1 PM", "p.m.", "afternoon", "hapon" / "8am", "morning", "umaga"
 function wantsAfternoon(time: string) {
   return /(\d\s*p\.?m\b|\bp\.?m\b|afternoon|hapon)/i.test(time);
-}
-function wantsMorning(time: string) {
-  return /(\d\s*a\.?m\b|\ba\.?m\b|morning|umaga)/i.test(time);
 }
 
 // Session times from the service pages. Courses run over several days → no slot (all-day).
@@ -51,49 +51,79 @@ function nextDay(date: string) {
   return d.toISOString().slice(0, 10);
 }
 
-export function calendarEvent(b: BookingRequest) {
-  // Title: "Intro ×1, Fundive ×1 – Ana Cruz (2 pax)"
-  const counts = new Map<string, number>();
-  for (const p of b.participants) counts.set(SHORT_NAME[p.service], (counts.get(SHORT_NAME[p.service]) ?? 0) + 1);
-  const what = [...counts].map(([name, n]) => `${name} ×${n}`).join(", ");
+// "Nov 29 2026" (the shop's style)
+function shortDate(d: Date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric",
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("month")} ${get("day")} ${get("year")}`;
+}
 
-  const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
-  const hasFundive = b.participants.some((p) => p.service === "Fundive with Guide");
-  const timeUnclear = hasFundive && !wantsAfternoon(b.time) && !wantsMorning(b.time);
+// "Saturday, Dec 5 2026"
+function longDate(date: string) {
+  const d = new Date(`${date}T12:00:00+08:00`);
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "long" }).format(d);
+  return `${weekday}, ${shortDate(d)}`;
+}
 
-  const title = `${what} – ${b.contactName} (${b.participants.length} pax)${timeUnclear ? " · time TBC" : ""}`;
+function rental(p: Participant) {
+  const items = [
+    p.plasticFins && "Plastic fins",
+    p.bladeFins && "Fiberglass/carbon fins",
+    p.maskSnorkel && "Mask & snorkel",
+  ].filter(Boolean);
+  if (!items.length) return "None";
+  return `${items.join(", ")}${p.finSize ? ` (${p.finSize})` : ""}`;
+}
+
+// One person: plain value. Group: "Name – value" per person, or one value if everyone shares it.
+function perPerson(b: BookingRequest, value: (p: Participant) => string, separator = "; ") {
+  const values = b.participants.map(value);
+  if (b.participants.length === 1 || values.every((v) => v === values[0])) return values[0];
+  return b.participants.map((p, i) => `${p.name} – ${values[i]}`).join(separator);
+}
+
+export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
+  // Title: "Celia Cruz : 1pax FUNDIVE", groups "Ana Cruz : 3pax INTRO + FUNDIVE"
+  const services = [...new Set(b.participants.map((p) => TITLE_NAME[p.service]))];
+  const title = `${b.contactName} : ${b.participants.length}pax ${services.join(" + ")}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
+  const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
   const dates = slots.length
     ? `${ymd(b.date)}T${pad(Math.min(...slots.map((s) => s.start)))}0000/${ymd(b.date)}T${pad(Math.max(...slots.map((s) => s.end)))}0000`
     : `${ymd(b.date)}/${ymd(nextDay(b.date))}`;
 
-  const total = downpaymentFor(b.participants);
-  const notes = b.notes.length > 300 ? `${b.notes.slice(0, 300)}…` : b.notes;
+  const dp = b.participants.reduce((sum, p) => sum + DOWNPAYMENT[p.service], 0);
+  const notes = b.notes.length > 500 ? `${b.notes.slice(0, 500)}…` : b.notes;
+  const gear = perPerson(b, rental, "\n");
+
   const details = [
-    `Contact: ${b.contactName} · ${b.phone} · ${b.email}`,
-    b.time ? `Preferred time: ${b.time}` : "",
+    `DP: ${dp}`,
+    `Booking date: ${shortDate(bookedAt)}`,
+    "Booked thru: website",
     "",
-    ...b.participants.map((p, i) => {
-      const rent = [p.plasticFins && "plastic fins", p.bladeFins && "fiberglass/carbon fins", p.maskSnorkel && "mask & snorkel"]
-        .filter(Boolean)
-        .join(", ");
-      return `${i + 1}. ${p.name} – ${p.service} – ${p.experience}${rent ? ` – rent: ${rent}${p.finSize ? ` (${p.finSize})` : ""}` : ""}`;
-    }),
+    `Name: ${b.contactName}`,
+    `No. of Participants: ${b.participants.length}`,
+    `Preferred Date & Time: ${longDate(b.date)}${b.time ? `, ${b.time}` : ""}`,
+    `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
+    `Contact Number: ${b.phone}`,
+    `Email Address: ${b.email}`,
+    `Level of Freediving Experience: ${perPerson(b, (p) => p.experience)}`,
     "",
-    total ? `Downpayment: ${formatPeso(total)} – ${b.receipt ? "receipt received" : "not received yet"}` : "No downpayment (courses)",
-    notes ? `Notes: ${notes}` : "",
+    "Gear Rental:",
+    gear,
     "",
-    "Booked via swakefreedivers.com/book",
-  ]
-    .filter((line, i, all) => !(line === "" && all[i - 1] === ""))
-    .join("\n");
+    "Additional Notes for Us:",
+    notes || "-",
+  ].join("\n");
 
   return { title, dates, details, timed: slots.length > 0 };
 }
 
-export function googleCalendarLink(b: BookingRequest) {
-  const e = calendarEvent(b);
+export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date()) {
+  const e = calendarEvent(b, bookedAt);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: e.title,
