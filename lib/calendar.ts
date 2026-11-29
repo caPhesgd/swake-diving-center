@@ -10,7 +10,7 @@
 // The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
 // so invites go out when the event is saved.
 
-import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
+import { type BookingRequest, contactLabel, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
 
 const TITLE_NAME: Record<Service, string> = {
@@ -33,7 +33,7 @@ const SERVICE_DOT: Record<Service, string> = {
   "Molchanovs Wave 3": "🟣",
 };
 
-type Slot = { start: number; end: number }; // hours, Manila time
+export type Slot = { start: number; end: number }; // hours, Manila time
 
 const MORNING: Slot = { start: 8, end: 12 };
 const AFTERNOON: Slot = { start: 13, end: 17 };
@@ -58,6 +58,15 @@ function slotFor(service: Service, time: string): Slot | null {
     default:
       return null;
   }
+}
+
+// The session window for the whole group (earliest start to latest end),
+// or null when only multi-day courses were booked. Shared with the client
+// confirmation message so both always agree.
+export function sessionSlot(b: BookingRequest): Slot | null {
+  const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
+  if (!slots.length) return null;
+  return { start: Math.min(...slots.map((s) => s.start)), end: Math.max(...slots.map((s) => s.end)) };
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -116,9 +125,9 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
-  const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
-  const dates = slots.length
-    ? `${ymd(b.date)}T${pad(Math.min(...slots.map((s) => s.start)))}0000/${ymd(b.date)}T${pad(Math.max(...slots.map((s) => s.end)))}0000`
+  const slot = sessionSlot(b);
+  const dates = slot
+    ? `${ymd(b.date)}T${pad(slot.start)}0000/${ymd(b.date)}T${pad(slot.end)}0000`
     : `${ymd(b.date)}/${ymd(nextDay(b.date))}`;
 
   const dp = b.participants.reduce((sum, p) => sum + DOWNPAYMENT[p.service], 0);
@@ -136,6 +145,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
     `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
+    `Preferred Contact: ${contactLabel(b)}`,
     `Level of Freediving Experience: ${perPerson(b, (p) => p.experience)}`,
     "",
     "Gear Rental:",
@@ -145,7 +155,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
     notes || "-",
   ].join("\n");
 
-  return { title, dates, details, timed: slots.length > 0 };
+  return { title, dates, details, timed: slot !== null };
 }
 
 const EMAIL = /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/;

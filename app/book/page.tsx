@@ -25,7 +25,7 @@ export default function BookPage({
       <PageHero
         eyebrow="Book online"
         title="Send us a booking request"
-        description="Fill in your details and we’ll confirm availability by WhatsApp or email. Sessions are planned around the day’s sea conditions, so we always confirm before you come."
+        description="Fill in your details and we’ll confirm availability by WhatsApp, Messenger, Instagram, or email. Sessions are planned around the day’s sea conditions, so we always confirm before you come."
       />
 
       <section className="mx-auto max-w-3xl px-6 py-12 lg:px-8">
