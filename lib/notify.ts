@@ -22,6 +22,7 @@ import {
   type Receipt,
 } from "@/lib/booking-request";
 import { googleCalendarLink } from "@/lib/calendar";
+import { confirmationMessage, emailConfirmationLink, whatsappConfirmationLink } from "@/lib/confirmation";
 import { formatPeso, paymentInstructionsText } from "@/lib/payment";
 
 const DEFAULT_TO = "swakefreediver@gmail.com";
@@ -35,9 +36,20 @@ const escapeHtml = (s: string) =>
 const textToHtml = (text: string) =>
   `<pre style="font-family:inherit;font-size:15px;white-space:pre-wrap">${escapeHtml(text)}</pre>`;
 
-const calendarButtonHtml = (url: string) =>
-  `<p style="margin:20px 0"><a href="${escapeHtml(url)}" style="display:inline-block;background:#F15A24;color:#000;font-weight:600;text-decoration:none;padding:12px 20px;border-radius:999px">📅 Add to Google Calendar</a></p>` +
-  `<p style="color:#64748b;font-size:13px;margin:0">Tap after confirming the booking: Google Calendar opens a pre-filled event to check and save.</p>`;
+const button = (url: string, label: string, bg: string, color = "#000") =>
+  `<a href="${escapeHtml(url)}" style="display:inline-block;background:${bg};color:${color};font-weight:600;text-decoration:none;padding:12px 20px;border-radius:999px;margin:0 8px 8px 0">${label}</a>`;
+
+const step = (title: string, hint: string) =>
+  `<p style="margin:24px 0 8px;font-weight:700">${title}</p><p style="color:#64748b;font-size:13px;margin:0 0 10px">${hint}</p>`;
+
+// After confirming: 1) save the calendar event (sends the invite), 2) send the client the confirmation.
+const actionsHtml = (a: { calendar: string; whatsapp: string | null; email: string; message: string }) =>
+  step("1. Add to Google Calendar", "After confirming the booking: check the pre-filled event, then Save and send the invite.") +
+  `<p style="margin:0">${button(a.calendar, "📅 Add to Google Calendar", "#F15A24")}</p>` +
+  step("2. Send the client their confirmation", "Opens a ready-to-send message: review it, then press send.") +
+  `<p style="margin:0">${a.whatsapp ? button(a.whatsapp, "💬 Send on WhatsApp", "#25D366") : ""}${button(a.email, "✉️ Send by email", "#3AA0C8")}</p>` +
+  `<p style="color:#64748b;font-size:13px;margin:12px 0 6px">For Messenger or Instagram, copy this:</p>` +
+  `<pre style="font-family:inherit;font-size:14px;white-space:pre-wrap;background:#f1f5f9;border-radius:12px;padding:14px;margin:0">${escapeHtml(a.message)}</pre>`;
 
 // Telegram rejects very long button URLs; above this we send the alert without the button.
 const TELEGRAM_MAX_BUTTON_URL = 2000;
@@ -88,28 +100,36 @@ function telegramConfig() {
   return { token, chatId };
 }
 
-async function sendTelegram(text: string, receipt?: Receipt, calendarUrl?: string): Promise<void> {
+type TelegramButton = { text: string; url: string | null };
+
+async function sendTelegram(text: string, receipt?: Receipt, wanted: TelegramButton[] = []): Promise<void> {
   const { token, chatId } = telegramConfig();
 
-  const send = (withButton: boolean) =>
+  // Only http(s) links that fit Telegram's button limit; anything else is reached via the email.
+  const buttons = wanted.filter(
+    (b): b is { text: string; url: string } => !!b.url && b.url.length <= TELEGRAM_MAX_BUTTON_URL
+  );
+  const missing = wanted.length > buttons.length;
+
+  const send = (withButtons: boolean) =>
     fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
-        text: withButton || !calendarUrl ? text : `${text}\n\n📅 Calendar link: see the booking email.`,
+        text: withButtons && !missing ? text : `${text}\n\n📅 Calendar and confirmation links: see the booking email.`,
         disable_web_page_preview: true,
-        ...(withButton
-          ? { reply_markup: { inline_keyboard: [[{ text: "📅 Add to Google Calendar", url: calendarUrl }]] } }
+        ...(withButtons && buttons.length
+          ? { reply_markup: { inline_keyboard: buttons.map((b) => [b]) } }
           : {}),
       }),
       signal: AbortSignal.timeout(10_000),
     });
 
-  const useButton = Boolean(calendarUrl) && calendarUrl!.length <= TELEGRAM_MAX_BUTTON_URL;
-  let res = await send(useButton);
-  if (!res.ok && useButton) {
-    console.error(`Telegram rejected the calendar button (${res.status}): ${await res.text()}; resending without it`);
+  const useButtons = buttons.length > 0;
+  let res = await send(useButtons);
+  if (!res.ok && useButtons) {
+    console.error(`Telegram rejected the buttons (${res.status}): ${await res.text()}; resending without them`);
     res = await send(false);
   }
   if (!res.ok) throw new Error(`Telegram ${res.status}: ${await res.text()}`);
@@ -161,18 +181,36 @@ function guestConfirmationText(b: BookingRequest, summary: string) {
 export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }> {
   const summary = formatBooking(b);
   const calendarUrl = googleCalendarLink(b);
+  const whatsappUrl = whatsappConfirmationLink(b);
+  const emailUrl = emailConfirmationLink(b);
+  const message = confirmationMessage(b, "chat");
   const shopText = `${summary}\n\nReply to this email to answer ${b.contactName} directly.`;
 
   const results = await Promise.allSettled([
     sendEmail({
       to: process.env.BOOKING_TO_EMAIL || DEFAULT_TO,
       subject: bookingSubject(b),
-      text: `${shopText}\n\nAdd to Google Calendar (after confirming):\n${calendarUrl}`,
-      html: textToHtml(shopText) + calendarButtonHtml(calendarUrl),
+      text: [
+        shopText,
+        "",
+        "1. Add to Google Calendar (after confirming):",
+        calendarUrl,
+        "",
+        "2. Send the client their confirmation:",
+        whatsappUrl ? `WhatsApp: ${whatsappUrl}` : "WhatsApp: (number not recognised, copy the message below)",
+        `Email: ${emailUrl}`,
+        "",
+        "Confirmation message (for Messenger / Instagram):",
+        message,
+      ].join("\n"),
+      html: textToHtml(shopText) + actionsHtml({ calendar: calendarUrl, whatsapp: whatsappUrl, email: emailUrl, message }),
       replyTo: b.email,
       attachment: b.receipt,
     }),
-    sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt, calendarUrl),
+    sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt, [
+      { text: "📅 Add to Google Calendar", url: calendarUrl },
+      { text: "💬 Send confirmation on WhatsApp", url: whatsappUrl },
+    ]),
   ]);
 
   results.forEach((r, i) => {
