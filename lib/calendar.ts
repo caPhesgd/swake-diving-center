@@ -2,9 +2,11 @@
 // confirming the booking; Google Calendar opens a pre-filled new event to
 // check and save. No API keys or calendar access needed.
 //
-// Title and description follow the shop's own calendar format, e.g.
-//   Celia Cruz : 1pax FUNDIVE
-//   DP: 300 / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
+// Title: colour dot per service, service first, then the contact name, e.g.
+//   🔵 1pax FUNDIVE – Celia Santos (time TBC)
+// Description follows the shop's own format:
+//   DP: 300 (paid) / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
+// The guest's email is pre-added so the shop can send a calendar invite on save.
 
 import { type BookingRequest, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
@@ -18,6 +20,17 @@ const TITLE_NAME: Record<Service, string> = {
   "Molchanovs Wave 3": "WAVE 3",
 };
 
+// Colour per service, shown as a dot at the start of the title
+// (a calendar link can't set Google's event colour).
+const SERVICE_DOT: Record<Service, string> = {
+  "Intro to Freediving": "🟠",
+  "Fundive with Guide": "🔵",
+  "Line Training": "🟢",
+  "Molchanovs Wave 1": "🟣",
+  "Molchanovs Wave 2": "🟣",
+  "Molchanovs Wave 3": "🟣",
+};
+
 type Slot = { start: number; end: number }; // hours, Manila time
 
 const MORNING: Slot = { start: 8, end: 12 };
@@ -26,6 +39,9 @@ const AFTERNOON: Slot = { start: 13, end: 17 };
 // "1pm", "1 PM", "p.m.", "afternoon", "hapon" / "8am", "morning", "umaga"
 function wantsAfternoon(time: string) {
   return /(\d\s*p\.?m\b|\bp\.?m\b|afternoon|hapon)/i.test(time);
+}
+function wantsMorning(time: string) {
+  return /(\d\s*a\.?m\b|\ba\.?m\b|morning|umaga)/i.test(time);
 }
 
 // Session times from the service pages. Courses run over several days → no slot (all-day).
@@ -85,9 +101,14 @@ function perPerson(b: BookingRequest, value: (p: Participant) => string, separat
 }
 
 export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
-  // Title: "Celia Cruz : 1pax FUNDIVE", groups "Ana Cruz : 3pax INTRO + FUNDIVE"
-  const services = [...new Set(b.participants.map((p) => TITLE_NAME[p.service]))];
-  const title = `${b.contactName} : ${b.participants.length}pax ${services.join(" + ")}`;
+  // Title: "🔵 1pax FUNDIVE – Celia Santos", groups "🟠🔵 3pax INTRO + FUNDIVE – Ana Cruz".
+  // Service first so it survives Google's truncation in month view and on phones.
+  const kinds = [...new Set(b.participants.map((p) => p.service))];
+  const dots = [...new Set(kinds.map((s) => SERVICE_DOT[s]))].join("");
+  const names = [...new Set(kinds.map((s) => TITLE_NAME[s]))].join(" + ");
+  const fundiveTimeUnclear =
+    kinds.includes("Fundive with Guide") && !wantsAfternoon(b.time) && !wantsMorning(b.time);
+  const title = `${dots} ${b.participants.length}pax ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
   const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
@@ -100,7 +121,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   const gear = perPerson(b, rental, "\n");
 
   const details = [
-    `DP: ${dp}`,
+    dp ? `DP: ${dp} (${b.receipt ? "paid" : "unpaid"})` : "DP: 0",
     `Booking date: ${shortDate(bookedAt)}`,
     "Booked thru: website",
     "",
@@ -131,6 +152,7 @@ export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date(
     ctz: "Asia/Manila",
     location: site.location.area,
     details: e.details,
+    add: b.email, // guest pre-added; Google asks whether to send the invite on save
   });
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
