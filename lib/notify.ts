@@ -11,6 +11,8 @@
 //                             (only after the domain is verified in Resend)
 //   TELEGRAM_BOT_TOKEN        Telegram bot token (required for Telegram)
 //   TELEGRAM_CHAT_ID          chat that receives the alerts
+//   BOOKING_CALENDAR_GUESTS   staff emails (comma-separated) pre-invited on the
+//                             "Add to Google Calendar" event (lib/calendar.ts)
 
 import {
   type BookingRequest,

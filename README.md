@@ -22,3 +22,4 @@ succeeds if at least one of the two is delivered. Code: `app/book/`,
 | `TELEGRAM_CHAT_ID` | chat that receives alerts (see below) |
 | `BOOKING_FROM_EMAIL` | after domain verification: `Swake Bookings <bookings@swakefreedivers.com>` |
 | `BOOKING_GUEST_CONFIRMATION` | after domain verification: `true` (emails the guest a copy) |
+| `BOOKING_CALENDAR_GUESTS` | staff emails, comma-separated, pre-invited on every "Add to Google Calendar" event (kept out of the code because this repo is public) |
