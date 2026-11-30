@@ -18,7 +18,6 @@ import {
   type Service,
   transportLabel,
 } from "@/lib/booking-request";
-import { site } from "@/lib/site-data";
 
 const TITLE_NAME: Record<Service, string> = {
   "Intro to Freediving": "INTRO",
@@ -197,6 +196,9 @@ export function staffGuests(env = process.env.BOOKING_CALENDAR_GUESTS ?? "") {
   return env.split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter((e) => EMAIL.test(e));
 }
 
+// Event location: the shop's Google Maps listing (Google Calendar shows it as a link).
+export const CALENDAR_LOCATION = "https://maps.app.goo.gl/AyL8UoQzAsuWVVoZ7";
+
 export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date()) {
   const e = calendarEvent(b, bookedAt);
   const params = new URLSearchParams({
@@ -204,7 +206,7 @@ export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date(
     text: e.title,
     dates: e.dates,
     ctz: "Asia/Manila",
-    location: site.location.area,
+    location: CALENDAR_LOCATION,
     details: e.details,
     // Guest + staff pre-added; Google asks whether to send the invites on save.
     add: [...new Set([b.email.toLowerCase(), ...staffGuests()])].filter((e) => EMAIL.test(e)).join(","),
