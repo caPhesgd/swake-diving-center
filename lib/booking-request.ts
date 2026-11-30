@@ -46,6 +46,16 @@ export function instagramUsername(input: string): string {
   return (fromUrl ? fromUrl[1] : s).replace(/\/.*$/, "");
 }
 
+// Site-to-site transport with pickup at the guest's location/accommodation.
+// Prices are approximate: they depend on where the pickup is.
+export const TRANSPORT_OPTIONS = {
+  none: { label: "No, we'll meet you at the site", short: "None (meeting at the site)", price: 0 },
+  motorbike: { label: "🛵 Motorbike, solo freediver", short: "Motorbike pickup (solo)", price: 700 },
+  cab: { label: "🚌 Easyride cab, group", short: "Easyride cab pickup (group)", price: 2500 },
+} as const;
+export type Transport = keyof typeof TRANSPORT_OPTIONS;
+export const TRANSPORT_KEYS = Object.keys(TRANSPORT_OPTIONS) as Transport[];
+
 export const MAX_PARTICIPANTS = 20;
 export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024; // must fit Vercel's 4.5 MB request limit
 
@@ -87,6 +97,8 @@ export type BookingRequest = {
   email: string;
   contactMethod?: ContactMethod; // how the guest wants to be contacted (default WhatsApp)
   contactHandle?: string; // Messenger name/profile link or Instagram username
+  transport?: Transport; // default "none"
+  pickupLocation?: string; // required when transport isn't "none"
   date: string; // YYYY-MM-DD
   time: string;
   participants: Participant[];
@@ -168,6 +180,10 @@ export async function parseBooking(form: FormData): Promise<{
       ? str(form.get("contactMethod"), 20)
       : "WhatsApp") as ContactMethod,
     contactHandle: str(form.get("contactHandle"), 150),
+    transport: ((TRANSPORT_KEYS as string[]).includes(str(form.get("transport"), 20))
+      ? str(form.get("transport"), 20)
+      : "none") as Transport,
+    pickupLocation: str(form.get("pickupLocation"), 200),
     date: str(form.get("date"), 10),
     time: str(form.get("time"), 60),
     participants,
@@ -187,6 +203,13 @@ export async function parseBooking(form: FormData): Promise<{
     if (!data.contactHandle) errors.contactHandle = "Please enter your Facebook name or profile link.";
   } else {
     data.contactHandle = "";
+  }
+  if (data.transport === "none") {
+    data.pickupLocation = "";
+  } else {
+    if (!data.pickupLocation) errors.pickupLocation = "Please tell us where to pick you up (your accommodation or location).";
+    if (data.transport === "motorbike" && participants.length > 1)
+      errors.transport = "The motorbike is for solo freedivers. For groups, please choose the cab.";
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
   else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
@@ -223,6 +246,13 @@ function rentalText(p: Participant) {
 }
 
 // "WhatsApp", "Instagram – @swake.divers", "Messenger – Juan Dela Cruz"
+// "Motorbike pickup (solo), around ₱700 – pickup at Coco Grove Resort"
+export function transportLabel(b: Pick<BookingRequest, "transport" | "pickupLocation">) {
+  const option = TRANSPORT_OPTIONS[b.transport ?? "none"];
+  if (!option.price) return option.short;
+  return `${option.short}, around ₱${option.price.toLocaleString("en-PH")} – pickup at ${b.pickupLocation}`;
+}
+
 export function contactLabel(b: Pick<BookingRequest, "contactMethod" | "contactHandle">) {
   const method = b.contactMethod ?? "WhatsApp";
   if (method === "WhatsApp" || !b.contactHandle) return method;
@@ -237,6 +267,7 @@ export function formatBooking(b: BookingRequest): string {
     `Email Address: ${b.email}`,
     `Preferred Contact: ${contactLabel(b)}`,
     `Preferred Date & Time: ${b.date}${b.time ? `, ${b.time}` : ""}`,
+    `Transportation: ${transportLabel(b)}`,
     "",
     `Participants (${b.participants.length}):`,
     ...b.participants.map((p, i) => {

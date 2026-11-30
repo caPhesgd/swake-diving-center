@@ -7,6 +7,9 @@ import {
   DOWNPAYMENT,
   downpaymentFor,
   CONTACT_METHODS,
+  TRANSPORT_KEYS,
+  TRANSPORT_OPTIONS,
+  type Transport,
   type ContactMethod,
   EXPERIENCE_OPTIONS,
   type FieldErrors,
@@ -51,6 +54,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
   const [startedAt, setStartedAt] = useState(0);
   const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
   const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
+  const [transport, setTransport] = useState<Transport>("none");
   const nextId = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -412,9 +416,18 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                   ))}
                 </div>
                 <label htmlFor={`${p}finSize`} className={`${label} mt-4`}>
-                  Fin size <span className={optional}>(if renting fins)</span>
+                  Fin foot-pocket size <span className={optional}>(if renting fins)</span>
                 </label>
-                <input id={`${p}finSize`} name={`${p}finSize`} placeholder="e.g. EU 42" className={`${input} sm:max-w-xs`} />
+                <p id={`${p}finSize-hint`} className="mt-1 text-sm text-slate-400">
+                  Not sure? Enter your shoe size instead (e.g. EU 42 or US 9) and we’ll match the fins.
+                </p>
+                <input
+                  id={`${p}finSize`}
+                  name={`${p}finSize`}
+                  aria-describedby={`${p}finSize-hint`}
+                  placeholder="Foot-pocket or shoe size, e.g. EU 42"
+                  className={`${input} sm:max-w-sm`}
+                />
               </fieldset>
             </fieldset>
           );
@@ -430,6 +443,61 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
           </button>
         ) : null}
       </section>
+
+      {/* Transportation */}
+      <fieldset className={card} {...field("transport")}>
+        <legend className={`${legend} float-left w-full`}>Site-to-site transportation</legend>
+        <p className="clear-both pt-4 text-base text-slate-300">
+          Need a ride? We can pick you up at your accommodation, 30 minutes before the dive.
+        </p>
+        <div className="mt-4 grid gap-3">
+          {TRANSPORT_KEYS.map((key) => {
+            const option = TRANSPORT_OPTIONS[key];
+            const soloOnly = key === "motorbike" && rows.length > 1;
+            return (
+              <label key={key} className={`${tile} ${soloOnly ? "opacity-50" : ""}`}>
+                <input
+                  type="radio"
+                  name="transport"
+                  value={key}
+                  checked={transport === key}
+                  onChange={() => setTransport(key)}
+                  disabled={soloOnly && transport !== key}
+                  className={box}
+                />
+                <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-3">
+                  <span>{option.label}</span>
+                  {option.price ? (
+                    <span className="text-slate-400">around ₱{option.price.toLocaleString("en-PH")}</span>
+                  ) : null}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        {rows.length > 1 ? (
+          <p className="mt-2 text-sm text-slate-400">The motorbike is for solo freedivers; groups ride in the cab.</p>
+        ) : null}
+        <ErrorText id="transport-error" message={errors.transport} />
+
+        {transport !== "none" ? (
+          <div className="mt-5">
+            <label htmlFor="pickupLocation" className={label}>Pickup location / accommodation</label>
+            <input
+              id="pickupLocation"
+              name="pickupLocation"
+              required
+              placeholder="e.g. Coco Grove Resort, San Juan"
+              className={input}
+              {...field("pickupLocation")}
+            />
+            <ErrorText id="pickupLocation-error" message={errors.pickupLocation} />
+            <p className="mt-2 text-sm text-slate-400">
+              Price depends on your pickup location. Not included in the downpayment.
+            </p>
+          </div>
+        ) : null}
+      </fieldset>
 
       {/* Downpayment */}
       <section aria-labelledby="dp-heading" className={card}>
