@@ -10,7 +10,14 @@
 // The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
 // so invites go out when the event is saved.
 
-import { type BookingRequest, contactLabel, DOWNPAYMENT, type Participant, type Service } from "@/lib/booking-request";
+import {
+  type BookingRequest,
+  contactLabel,
+  DOWNPAYMENT,
+  type Participant,
+  type Service,
+  transportLabel,
+} from "@/lib/booking-request";
 import { site } from "@/lib/site-data";
 
 const TITLE_NAME: Record<Service, string> = {
@@ -67,6 +74,27 @@ export function sessionSlot(b: BookingRequest): Slot | null {
   const slots = b.participants.map((p) => slotFor(p.service, b.time)).filter((s): s is Slot => s !== null);
   if (!slots.length) return null;
   return { start: Math.min(...slots.map((s) => s.start)), end: Math.max(...slots.map((s) => s.end)) };
+}
+
+// Start of the dive in minutes after midnight (courses: 8AM).
+export const COURSE_START_HOUR = 8;
+export function diveStartMinutes(b: BookingRequest) {
+  return (sessionSlot(b)?.start ?? COURSE_START_HOUR) * 60;
+}
+
+// Pickup is 30 minutes before the dive starts.
+export const PICKUP_LEAD_MINUTES = 30;
+export function pickupMinutes(b: BookingRequest) {
+  return diveStartMinutes(b) - PICKUP_LEAD_MINUTES;
+}
+
+// The shop's style: "8AM", "7:30AM", "12NN", "12:30PM", "1PM"
+export function timeLabel(minutes: number) {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 12 && m === 0) return "12NN";
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""}${h < 12 ? "AM" : "PM"}`;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -142,6 +170,8 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
     `Name: ${b.contactName}`,
     `No. of Participants: ${b.participants.length}`,
     `Preferred Date & Time: ${longDate(b.date)}${b.time ? `, ${b.time}` : ""}`,
+    `Transportation: ${transportLabel(b)}`,
+    ...(b.transport && b.transport !== "none" ? [`Pickup time: ${timeLabel(pickupMinutes(b))}`] : []),
     `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,

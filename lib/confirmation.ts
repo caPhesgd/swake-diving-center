@@ -3,18 +3,11 @@
 // from buttons in the booking notification; the shop reviews and sends it.
 
 import type { BookingRequest } from "@/lib/booking-request";
-import { sessionSlot } from "@/lib/calendar";
+import { diveStartMinutes, pickupMinutes, sessionSlot, timeLabel } from "@/lib/calendar";
 import { site } from "@/lib/site-data";
 
 // Meeting point (Google Maps)
 export const MEETING_POINT_URL = "https://maps.app.goo.gl/8EbhtQJHP1f46hYx9";
-
-const COURSE_START = 8; // courses start in the morning; time is "tentative" in the message anyway
-
-function hourLabel(h: number) {
-  if (h === 12) return "12NN";
-  return h < 12 ? `${h}AM` : `${h - 12}PM`;
-}
 
 // "12NN - 1 PM" for morning sessions, "5 - 6 PM" for afternoon ones
 function finishLabel(end: number) {
@@ -32,7 +25,8 @@ function upperDate(date: string) {
 export function confirmationMessage(b: BookingRequest, channel: "chat" | "email" = "chat") {
   const firstName = b.contactName.trim().split(/\s+/)[0] || b.contactName;
   const slot = sessionSlot(b);
-  const start = hourLabel(slot ? slot.start : COURSE_START);
+  const start = timeLabel(diveStartMinutes(b));
+  const withPickup = !!b.transport && b.transport !== "none";
   const meal = slot
     ? `Skip coffee & big meals before diving. Fruits, oatmeal, and water are enough. We’ll finish around ${finishLabel(slot.end)}, so you can enjoy a big meal after.`
     : "Skip coffee & big meals before diving. Fruits, oatmeal, and water are enough, and you can enjoy a big meal after the session.";
@@ -44,8 +38,15 @@ export function confirmationMessage(b: BookingRequest, channel: "chat" | "email"
   return [
     `Hi ${firstName}, you're all set!`,
     "",
-    `We'll meet and start tentatively at ${start} on ${upperDate(b.date)} at this location:`,
-    `${MEETING_POINT_URL}.`,
+    ...(withPickup
+      ? [
+          // With transport: pickup at their accommodation, 30 minutes before the dive starts.
+          `We'll pick you up tentatively at ${timeLabel(pickupMinutes(b))} on ${upperDate(b.date)} at your location/accommodation (${b.pickupLocation}), 30 minutes before the dive starts at ${start}.`,
+        ]
+      : [
+          `We'll meet and start tentatively at ${start} on ${upperDate(b.date)} at this location:`,
+          `${MEETING_POINT_URL}.`,
+        ]),
     "",
     "We have also sent an invitation to your Google Calendar through your email.",
     "",
