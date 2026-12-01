@@ -93,7 +93,7 @@ export const site = {
     "Freediving in Siquijor for first-timers and experienced divers.",
   // Shown in link previews (Facebook, WhatsApp, Messenger…)
   tagline:
-    "Molchanovs-certified instructors, small groups, and a local team who’ll know you by name. Intro, fundives, line training and courses in Siquijor.",
+    "A Molchanovs-certified instructor, Wave 3 assistant instructors, depth athletes and guides. Small groups and a local team who’ll know you by name.",
   legalName: "Swake Diving Center",
   baseUrl: "https://swakefreedivers.com",
   contact,
