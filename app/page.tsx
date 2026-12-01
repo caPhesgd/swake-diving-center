@@ -15,15 +15,18 @@ export default function HomePage() {
       <PageHero
         title={
           <>
-            <span className="font-bold text-white">Freediving in{" "}</span>
-            <span className="font-bold text-ocean-light">Siquijor</span>
+            <span className="font-bold text-white">World-class freediving,{" "}</span>
+            <span className="font-bold text-ocean-light">rooted in Siquijor</span>
           </>
         }
-        description="for first-timers and experienced divers, with focus on safety, comfort, technique, and steady progress."
-        image={{
-          src: "/images/hero.webp",
-          alt: "Freediver gliding over a coral reef in Siquijor",
-        }}
+        description="Molchanovs-certified instructors, small groups, and a local team who’ll know you by name, for first-timers and experienced divers alike."
+        slides={[
+          { src: "/images/hero.webp", alt: "Freediver gliding over a coral reef in Siquijor", position: "50% 62%" },
+          { src: "/images/line-training/02.webp", alt: "Freediver on the line in clear blue water", position: "50% 50%" },
+          { src: "/images/fundive/12.webp", alt: "Sea turtle resting on a Siquijor reef", position: "50% 60%" },
+          { src: "/images/fundive/02.webp", alt: "Freediver gliding over coral", position: "50% 50%" },
+          { src: "/images/intro/02.webp", alt: "Freediver resting on a buoy off the Siquijor coast", position: "60% 50%" },
+        ]}
         actions={
           <>
             <BookButton href={bookingPageFor("intro")} size="lg">

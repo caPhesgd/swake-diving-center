@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { type HeroSlide, HeroSlideshow } from "@/components/hero-slideshow";
 
 type PageHeroProps = {
   eyebrow?: string;
@@ -10,6 +11,8 @@ type PageHeroProps = {
     alt: string;
   };
   actions?: React.ReactNode;
+  // Several background photos that cross-fade (used instead of `image`).
+  slides?: HeroSlide[];
 };
 
 export function PageHero({
@@ -19,19 +22,24 @@ export function PageHero({
   kicker,
   image,
   actions,
+  slides,
 }: PageHeroProps) {
-  if (image) {
+  if (image || slides?.length) {
     return (
       <section className="relative overflow-hidden border-b border-ocean-800 bg-ocean-950">
         <div className="absolute inset-0">
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            priority
-            className="object-cover object-[50%_62%]"
-            sizes="100vw"
-          />
+          {slides?.length ? (
+            <HeroSlideshow slides={slides} />
+          ) : image ? (
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              priority
+              className="object-cover object-[50%_62%]"
+              sizes="100vw"
+            />
+          ) : null}
           <div className="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/30" />
           <div className="absolute inset-0 bg-gradient-to-r from-ocean-950/60 via-ocean-950/10 to-transparent" />
         </div>

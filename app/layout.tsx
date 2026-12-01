@@ -37,23 +37,23 @@ export const metadata: Metadata = {
     type: "website",
     url: site.baseUrl,
     siteName: site.name,
-    title: "Swake Freedivers Siquijor",
-    description: site.description,
+    title: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
+    description: site.tagline,
     locale: "en_PH",
     images: [
       {
-        url: "/og.jpg",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Swake Freedivers Siquijor",
+        alt: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Swake Freedivers Siquijor",
-    description: site.description,
-    images: ["/og.jpg"],
+    title: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
+    description: site.tagline,
+    images: ["/og-image.jpg"],
   },
 };
 
