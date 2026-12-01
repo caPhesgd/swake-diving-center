@@ -37,6 +37,8 @@ type Chapter = {
   photos: MosaicPhoto[];
 };
 
+const MAX_PHOTOS_PER_BLOCK = 8;
+
 const chapters: Chapter[] = [
   {
     years: "2017–2023",
@@ -54,10 +56,6 @@ const chapters: Chapter[] = [
       photo(17, 1600, 900, "Swake members sharing a boodle fight meal on banana leaves under a tin-roof shelter"),
       photo(7, 1200, 1600, "Young freediver on a rocky cliff by the sea, holding up two white fins in celebration"),
       photo(9, 1200, 1600, "Freediving fins, masks, and gear bags laid out on the rocks at the water’s edge"),
-      photo(16, 960, 720, "Freedivers gathered indoors after a session"),
-      photo(8, 1305, 1600, "Young freediver in a rash guard standing on the rocks above the sea"),
-      photo(14, 1000, 750, "Freedivers in wetsuits posing with the Swake banner on the beach"),
-      photo(15, 843, 1124, "Community member speaking into a microphone by the sea"),
     ],
   },
   {
@@ -98,7 +96,7 @@ const chapters: Chapter[] = [
 const blocks = chapters.reduce<{ chapters: Chapter[]; photos: MosaicPhoto[] }[]>((acc, chapter) => {
   const last = acc[acc.length - 1];
   if (!chapter.photos.length && last) last.chapters.push(chapter);
-  else acc.push({ chapters: [chapter], photos: chapter.photos });
+  else acc.push({ chapters: [chapter], photos: chapter.photos.slice(0, MAX_PHOTOS_PER_BLOCK) });
   return acc;
 }, []);
 
@@ -151,8 +149,11 @@ export default function AboutPage() {
                     <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">
                       {chapter.title}
                     </h3>
-                    {chapter.paragraphs.map((p) => (
-                      <p key={p.slice(0, 24)} className="mt-4 text-base leading-7 text-slate-300">
+                    {chapter.paragraphs.map((p, pIdx) => (
+                      <p
+                        key={`${chapter.title}-${pIdx}`}
+                        className="mt-4 text-base leading-7 text-slate-300"
+                      >
                         {p}
                       </p>
                     ))}

@@ -23,13 +23,16 @@ export default function BookPage({
   return (
     <>
       <PageHero
+        narrow
         eyebrow="Book online"
         title="Send us a booking request"
         description="Fill in your details and we’ll confirm availability by WhatsApp, Messenger, Instagram, or email. Sessions are planned around the day’s sea conditions, so we always confirm before you come."
       />
 
-      <section className="mx-auto max-w-3xl px-6 py-12 lg:px-8">
-        <BookingForm defaultService={serviceForParam(param)} />
+      <section className="mx-auto max-w-3xl px-6 pb-12 lg:px-8">
+        <div className="w-full">
+          <BookingForm defaultService={serviceForParam(param)} />
+        </div>
 
         <p className="mt-10 text-base text-slate-400">
           Questions before booking?{" "}

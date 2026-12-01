@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { DesktopNav } from "@/components/desktop-nav";
 import { MobileBookBar } from "@/components/mobile-book-bar";
 import { MobileNav } from "@/components/mobile-nav";
 import { site } from "@/lib/site-data";
@@ -49,21 +50,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-5 xl:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={
-                  item.href === "/book"
-                    ? "text-base font-semibold text-action transition hover:text-action-hover"
-                    : "text-base text-slate-300 transition hover:text-ocean"
-                }
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+          <DesktopNav navItems={navItems} />
 
           <div className="flex items-center gap-3">
             <Link

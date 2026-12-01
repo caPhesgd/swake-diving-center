@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookButton } from "@/components/book-button";
 import { PageHero } from "@/components/page-hero";
 import { site } from "@/lib/site-data";
 
@@ -25,8 +26,9 @@ export default function ContactPage() {
           </>
         }
       />
-      <section className="mx-auto max-w-5xl px-6 py-14 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
+
+      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
+        <div className="grid gap-6 md:grid-cols-2 md:items-start">
           <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <h2 className="text-2xl font-semibold text-white">Direct channels</h2>
 
@@ -38,6 +40,7 @@ export default function ContactPage() {
                 <span className="font-semibold text-action">Book online:</span>{" "}
                 send a booking request form
               </Link>
+
               <a
                 href={site.contact.whatsapp}
                 target="_blank"
@@ -71,6 +74,31 @@ export default function ContactPage() {
               >
                 {site.contact.email}
               </a>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ocean">
+              Planning your visit
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-white">
+              {site.location.area}
+            </h2>
+            <p className="mt-4 text-base leading-7 text-slate-300">
+              {site.location.note}
+            </p>
+            <p className="mt-4 text-sm text-slate-400">
+              Registered business: {site.legalName}
+            </p>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <BookButton href="/book">Book online</BookButton>
+              <Link
+                href="/locations/siquijor"
+                className="inline-flex items-center rounded-full border border-ocean-800 px-5 py-2.5 text-base font-semibold text-white transition hover:border-ocean hover:bg-ocean-800/60"
+              >
+                Location details
+              </Link>
             </div>
           </div>
         </div>

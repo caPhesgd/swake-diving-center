@@ -13,6 +13,8 @@ type PageHeroProps = {
   actions?: React.ReactNode;
   // Several background photos that cross-fade (used instead of `image`).
   slides?: HeroSlide[];
+  // Narrow column (same width as max-w-3xl content below) and tighter spacing.
+  narrow?: boolean;
 };
 
 export function PageHero({
@@ -23,6 +25,7 @@ export function PageHero({
   image,
   actions,
   slides,
+  narrow = false,
 }: PageHeroProps) {
   if (image || slides?.length) {
     return (
@@ -72,8 +75,12 @@ export function PageHero({
   }
 
   return (
-    <section className="border-b border-ocean-800 bg-ocean-950">
-      <div className="mx-auto max-w-6xl px-6 py-16 lg:px-8 lg:py-20">
+    <section className="border-ocean-800 bg-ocean-950">
+      <div
+        className={`mx-auto px-6 lg:px-8 ${
+          narrow ? "max-w-3xl pb-6 pt-12 lg:pb-8 lg:pt-14" : "max-w-6xl py-16 lg:py-20"
+        }`}
+      >
         {eyebrow ? (
           <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
             {eyebrow}

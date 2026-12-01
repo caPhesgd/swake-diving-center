@@ -17,7 +17,7 @@ export default function SiquijorLocationPage() {
         title="Sawang Point, Brgy. Tubod, San Juan, Siquijor"
       />
 
-      <section className="mx-auto max-w-5xl px-6 py-14 lg:px-8">
+      <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
         <div className="grid gap-6">
           <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
             <h2 className="text-2xl font-semibold text-white">Notes</h2>
