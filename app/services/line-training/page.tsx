@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BookButton } from "@/components/book-button";
 import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
+import { GearRates } from "@/components/gear-rates";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
 import { bookingPageFor } from "@/lib/booking";
@@ -57,6 +58,8 @@ export default function LineTrainingPage() {
             <DetailList title="Good to know" items={lineTrainingDetails.notes} />
           </div>
         )}
+
+        <GearRates className="mt-6" />
       </section>
 
       <CtaStrip topic="lineTraining" />

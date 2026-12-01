@@ -20,6 +20,7 @@ import {
   servicesFor,
   todayInManila,
 } from "@/lib/booking-request";
+import { FIN_OPTIONS, FIN_TYPES, INTRO_SERVICE, MASK_OPTIONS, MASK_TYPES, WEIGHT_BELT } from "@/lib/gear";
 import { DOWNPAYMENT_PERCENT, formatPeso, POLICY_URL } from "@/lib/payment";
 import { type BookingState, submitBooking } from "./actions";
 import { PaymentDetails } from "./payment-details";
@@ -403,18 +404,47 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
                 <legend className={label}>
                   Gear rental <span className={optional}>(optional)</span>
                 </legend>
-                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                  {[
-                    ["plasticFins", "Plastic fins"],
-                    ["bladeFins", "Fiberglass / carbon fins"],
-                    ["maskSnorkel", "Mask & snorkel"],
-                  ].map(([name, text]) => (
-                    <label key={name} className={tile}>
-                      <input type="checkbox" name={`${p}${name}`} value="yes" className={box} />
-                      {text}
+                <p className="mt-1 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
+                {row.service === INTRO_SERVICE ? (
+                  <p className="mt-2 rounded-xl border border-ocean/40 bg-ocean/10 px-4 py-2 text-sm text-ocean-light">
+                    Intro to Freediving already includes mask, snorkel &amp; plastic fins. Just tell us your size below.
+                  </p>
+                ) : null}
+
+                <p className="mt-4 text-base font-medium text-slate-300">Fins</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {(["", ...FIN_TYPES] as const).map((key) => (
+                    <label key={key || "none"} className={tile}>
+                      <input type="radio" name={`${p}fins`} value={key} defaultChecked={key === ""} className={box} />
+                      <span>
+                        {key ? FIN_OPTIONS[key].label : "No fins"}
+                        {key ? <span className={optional}> · {formatPeso(FIN_OPTIONS[key].price)}</span> : null}
+                      </span>
                     </label>
                   ))}
                 </div>
+
+                <p className="mt-4 text-base font-medium text-slate-300">Mask &amp; snorkel</p>
+                <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                  {(["", ...MASK_TYPES] as const).map((key) => (
+                    <label key={key || "none"} className={tile}>
+                      <input type="radio" name={`${p}mask`} value={key} defaultChecked={key === ""} className={box} />
+                      <span>
+                        {key ? (key === "graded" ? "Graded (prescription)" : "Standard") : "No mask"}
+                        {key ? <span className={optional}> · {formatPeso(MASK_OPTIONS[key].price)}</span> : null}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+
+                <label className={`${tile} mt-4 sm:max-w-sm`}>
+                  <input type="checkbox" name={`${p}weightBelt`} value="yes" className={box} />
+                  <span>
+                    {WEIGHT_BELT.label}
+                    <span className={optional}> · {formatPeso(WEIGHT_BELT.price)}</span>
+                  </span>
+                </label>
+
                 <label htmlFor={`${p}finSize`} className={`${label} mt-4`}>
                   Fin foot-pocket size <span className={optional}>(if renting fins)</span>
                 </label>

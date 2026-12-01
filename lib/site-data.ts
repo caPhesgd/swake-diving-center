@@ -91,6 +91,9 @@ export const site = {
   name: "Swake Freedivers Siquijor",
   description:
     "Freediving in Siquijor for first-timers and experienced divers.",
+  // Shown in link previews (Facebook, WhatsApp, Messenger…)
+  tagline:
+    "Molchanovs-certified instructors, small groups, and a local team who’ll know you by name. Intro, fundives, line training and courses in Siquijor.",
   legalName: "Swake Diving Center",
   baseUrl: "https://swakefreedivers.com",
   contact,
@@ -328,6 +331,7 @@ export const introDetails: IntroDetails = {
     "Introductory theory session",
     "Breathing and basic relaxation techniques",
     "Open-water practice",
+    "Mask, snorkel & plastic fins",
     "Photos and videos when conditions allow",
   ],
   exclusions: [
@@ -363,7 +367,7 @@ export const fundiveDetails: FundiveDetails = {
   ],
   exclusions: [
     "Environmental fees",
-    "Gear rental",
+    "Gear rental (rates below)",
     "Site-to-site transport",
   ],
   transportAddOns: [
@@ -415,7 +419,7 @@ export const lineTrainingDetails: LineTrainingDetails = {
   ],
   exclusions: [
     "Environmental or cottage fees",
-    "Gear rental",
+    "Gear rental (rates below)",
     "Transport",
   ],
   notes: [

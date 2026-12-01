@@ -18,6 +18,7 @@ import {
   type Service,
   transportLabel,
 } from "@/lib/booking-request";
+import { gearItems, gearPerDay } from "@/lib/gear";
 
 const TITLE_NAME: Record<Service, string> = {
   "Intro to Freediving": "INTRO",
@@ -122,13 +123,14 @@ function longDate(date: string) {
 }
 
 function rental(p: Participant) {
-  const items = [
-    p.plasticFins && "Plastic fins",
-    p.bladeFins && "Fiberglass/carbon fins",
-    p.maskSnorkel && "Mask & snorkel",
-  ].filter(Boolean);
+  const items = gearItems(p);
   if (!items.length) return "None";
-  return `${items.join(", ")}${p.finSize ? ` (${p.finSize})` : ""}`;
+  const names = items.map(
+    (i) =>
+      `${i.label}${p.finSize && i.label.endsWith("fins") ? ` (${p.finSize})` : ""}${i.note === "included" ? " (included)" : ""}`,
+  );
+  const total = gearPerDay(p);
+  return `${names.join(", ")}${total ? ` – ₱${total.toLocaleString("en-PH")}/day` : ""}`;
 }
 
 // One person: plain value. Group: "Name – value" per person, or one value if everyone shares it.

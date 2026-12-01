@@ -1,6 +1,7 @@
 // Shared by the /book form (client) and the submit action (server).
 
 import type { BookingTopic } from "@/lib/booking";
+import { FIN_TYPES, type FinType, gearItems, gearPerDay, MASK_TYPES, type MaskType } from "@/lib/gear";
 import { DOWNPAYMENT_PERCENT, formatPeso } from "@/lib/payment";
 
 export const SERVICE_OPTIONS = [
@@ -83,10 +84,10 @@ export type Participant = {
   name: string;
   experience: Experience;
   service: Service;
-  plasticFins: boolean;
-  bladeFins: boolean;
+  fins: FinType | ""; // "" = no fins rented
   finSize: string;
-  maskSnorkel: boolean;
+  mask: MaskType | ""; // "" = no mask rented
+  weightBelt: boolean;
 };
 
 export type Receipt = { filename: string; type: string; data: Uint8Array };
@@ -156,10 +157,10 @@ export async function parseBooking(form: FormData): Promise<{
       name: f("name", 100),
       experience: f("experience", 20) as Experience,
       service: f("service", 60) as Service,
-      plasticFins: f("plasticFins") === "yes",
-      bladeFins: f("bladeFins") === "yes",
+      fins: (FIN_TYPES as string[]).includes(f("fins")) ? (f("fins") as FinType) : "",
       finSize: f("finSize", 40),
-      maskSnorkel: f("maskSnorkel") === "yes",
+      mask: (MASK_TYPES as string[]).includes(f("mask")) ? (f("mask") as MaskType) : "",
+      weightBelt: f("weightBelt") === "yes",
     };
     if (!p.name) errors[`p${i}_name`] = "Please enter this participant’s name.";
     if (!(EXPERIENCE_OPTIONS as readonly string[]).includes(p.experience))
@@ -235,14 +236,16 @@ export async function parseBooking(form: FormData): Promise<{
   return { data, errors };
 }
 
-function rentalText(p: Participant) {
-  const items = [
-    p.plasticFins && "Plastic fins",
-    p.bladeFins && "Fiberglass/carbon fins",
-    p.maskSnorkel && "Mask & snorkel",
-  ].filter(Boolean);
+// "Rent: Mask & snorkel, Plastic fins (size EU 42) ≈ ₱500/day"
+export function rentalText(p: Participant) {
+  const items = gearItems(p);
   if (items.length === 0) return "no rental";
-  return `Rent: ${items.join(", ")}${p.finSize ? ` (size ${p.finSize})` : ""}`;
+  const names = items.map(
+    (i) =>
+      `${i.label}${p.finSize && i.label.endsWith("fins") ? ` (size ${p.finSize})` : ""}${i.note === "included" ? " (included)" : ""}`,
+  );
+  const total = gearPerDay(p);
+  return `Rent: ${names.join(", ")}${total ? ` ≈ ${formatPeso(total)}/day` : ""}`;
 }
 
 // "WhatsApp", "Instagram – @swake.divers", "Messenger – Juan Dela Cruz"
