@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -26,13 +27,33 @@ export function TeamSection({ members }: TeamSectionProps) {
 
   return (
     <section className="mx-auto max-w-6xl px-6 pb-14 lg:px-8">
-      <h2 className="text-xl font-semibold text-white">Meet the team</h2>
+      <h2 className="text-xl font-semibold text-white">
+        Meet the team
+      </h2>
 
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className="
+          mt-6
+          flex gap-4 overflow-x-auto pb-4
+          snap-x snap-mandatory
+          [-ms-overflow-style:none]
+          [scrollbar-width:none]
+          [&::-webkit-scrollbar]:hidden
+          sm:grid sm:grid-cols-2 sm:gap-6
+          sm:overflow-visible sm:pb-0
+          lg:grid-cols-4
+        "
+      >
         {members.map((member) => (
           <div
             key={member.name}
-            className="flex flex-col rounded-3xl border border-ocean-800 bg-ocean-900 p-6 text-center"
+            className="
+              flex w-[82%] min-w-[82%] shrink-0 snap-center
+              flex-col rounded-3xl
+              border border-ocean-800
+              bg-ocean-900 p-6 text-center
+              sm:w-auto sm:min-w-0
+            "
           >
             <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-full border border-ocean/40 bg-ocean-950/70">
               {member.image ? (
@@ -53,7 +74,11 @@ export function TeamSection({ members }: TeamSectionProps) {
             <h3 className="mt-4 text-lg font-semibold text-white">
               {member.name}
             </h3>
-            <p className="text-base text-ocean-light">{member.role}</p>
+
+            <p className="text-base text-ocean-light">
+              {member.role}
+            </p>
+
             {member.certification ? (
               <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
                 {member.certification}
@@ -64,6 +89,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               <p className="line-clamp-2 text-sm leading-6 text-slate-300">
                 {member.bio}
               </p>
+
               <button
                 type="button"
                 onClick={() => setSelectedMember(member)}
