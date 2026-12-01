@@ -93,7 +93,7 @@ export const site = {
     "Freediving in Siquijor for first-timers and experienced divers.",
   // Shown in link previews (Facebook, WhatsApp, Messenger…)
   tagline:
-    "Molchanovs-certified instructors, small groups, and a local team who’ll know you by name. Intro, fundives, line training and courses in Siquijor.",
+    "A Molchanovs-certified instructor, Wave 3 assistant instructors, depth athletes and guides. Small groups and a local team who’ll know you by name.",
   legalName: "Swake Diving Center",
   baseUrl: "https://swakefreedivers.com",
   contact,
@@ -196,7 +196,6 @@ export const services: ServiceSummary[] = [
     imageAlt: "Freediving line training session",
     gallery: [
       "/images/line-training/01.webp",
-      "/images/line-training/02.webp",
       "/images/line-training/03.webp",
       "/images/line-training/04.webp",
       "/images/line-training/05.webp",
@@ -427,8 +426,10 @@ export const lineTrainingDetails: LineTrainingDetails = {
     "Final setup depends on conditions and diver level.",
   ],
   gallery: [
+    "/images/line-training/07.webp",
+    "/images/line-training/08.webp",
+    "/images/line-training/09.webp",
     "/images/line-training/01.webp",
-    "/images/line-training/02.webp",
     "/images/line-training/03.webp",
     "/images/line-training/04.webp",
     "/images/line-training/05.webp",
@@ -565,8 +566,6 @@ export const imageAlts: Record<string, string> = {
 
   "/images/line-training/01.webp":
     "Freediver ascending the training line while a buddy watches nearby",
-  "/images/line-training/02.webp":
-    "Freediver in a wetsuit swimming horizontally along a line just below the surface",
   "/images/line-training/03.webp":
     "Freediver in a wetsuit pulling down the orange training line",
   "/images/line-training/04.webp":
@@ -575,6 +574,12 @@ export const imageAlts: Record<string, string> = {
     "Close-up of a freediver in a hooded wetsuit reaching up the line toward the surface",
   "/images/line-training/06.webp":
     "Freediver pulling up the training line toward the surface",
+  "/images/line-training/07.webp":
+    "Freediver in a wetsuit holding the training line just below the sunlit surface",
+  "/images/line-training/08.webp":
+    "Freediver descending head-first beside the training line in deep blue water",
+  "/images/line-training/09.webp":
+    "Freediver hanging on the training line in clear blue water",
 
   "/images/courses/01.webp":
     "Molchanovs Wave 1–3 Instructor poster showing an instructor and students on the dive line",

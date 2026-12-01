@@ -19,10 +19,11 @@ export default function HomePage() {
             <span className="font-bold text-ocean-light">rooted in Siquijor</span>
           </>
         }
-        description="Molchanovs-certified instructors, small groups, and a local team who’ll know you by name, for first-timers and experienced divers alike."
+        description="A Molchanovs-certified instructor, Wave 3 assistant instructors, depth athletes and guides. Small groups and a local team who’ll know you by name, for first-timers and experienced divers alike."
         slides={[
           { src: "/images/hero.webp", alt: "Freediver gliding over a coral reef in Siquijor", position: "50% 62%" },
-          { src: "/images/line-training/02.webp", alt: "Freediver on the line in clear blue water", position: "50% 50%" },
+          { src: "/images/about/24.webp", alt: "Freediver surfacing beside the competition platform", position: "42% 50%" },
+          { src: "/images/about/23.webp", alt: "Freedivers resting on buoys out at sea", position: "40% 80%" },
           { src: "/images/fundive/12.webp", alt: "Sea turtle resting on a Siquijor reef", position: "50% 60%" },
           { src: "/images/fundive/02.webp", alt: "Freediver gliding over coral", position: "50% 50%" },
           { src: "/images/intro/02.webp", alt: "Freediver resting on a buoy off the Siquijor coast", position: "60% 50%" },
