@@ -427,6 +427,9 @@ export const lineTrainingDetails: LineTrainingDetails = {
     "Final setup depends on conditions and diver level.",
   ],
   gallery: [
+    "/images/line-training/07.webp",
+    "/images/line-training/08.webp",
+    "/images/line-training/09.webp",
     "/images/line-training/01.webp",
     "/images/line-training/02.webp",
     "/images/line-training/03.webp",
@@ -575,6 +578,12 @@ export const imageAlts: Record<string, string> = {
     "Close-up of a freediver in a hooded wetsuit reaching up the line toward the surface",
   "/images/line-training/06.webp":
     "Freediver pulling up the training line toward the surface",
+  "/images/line-training/07.webp":
+    "Freediver in a wetsuit holding the training line just below the sunlit surface",
+  "/images/line-training/08.webp":
+    "Freediver descending head-first beside the training line in deep blue water",
+  "/images/line-training/09.webp":
+    "Freediver hanging on the training line in clear blue water",
 
   "/images/courses/01.webp":
     "Molchanovs Wave 1–3 Instructor poster showing an instructor and students on the dive line",
