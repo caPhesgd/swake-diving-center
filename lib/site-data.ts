@@ -196,7 +196,6 @@ export const services: ServiceSummary[] = [
     imageAlt: "Freediving line training session",
     gallery: [
       "/images/line-training/01.webp",
-      "/images/line-training/02.webp",
       "/images/line-training/03.webp",
       "/images/line-training/04.webp",
       "/images/line-training/05.webp",
@@ -431,7 +430,6 @@ export const lineTrainingDetails: LineTrainingDetails = {
     "/images/line-training/08.webp",
     "/images/line-training/09.webp",
     "/images/line-training/01.webp",
-    "/images/line-training/02.webp",
     "/images/line-training/03.webp",
     "/images/line-training/04.webp",
     "/images/line-training/05.webp",
@@ -568,8 +566,6 @@ export const imageAlts: Record<string, string> = {
 
   "/images/line-training/01.webp":
     "Freediver ascending the training line while a buddy watches nearby",
-  "/images/line-training/02.webp":
-    "Freediver in a wetsuit swimming horizontally along a line just below the surface",
   "/images/line-training/03.webp":
     "Freediver in a wetsuit pulling down the orange training line",
   "/images/line-training/04.webp":
