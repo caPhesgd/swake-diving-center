@@ -84,7 +84,7 @@ export function TeamSection({ members }: TeamSectionProps) {
 
       {featured.length > 0 && others.length > 0 ? (
         <h3 className="mt-12 text-lg font-semibold text-white">
-          Assistant instructors, athletes &amp; guides
+          Assistant instructors, athletes, guides &amp; admins
         </h3>
       ) : null}
 
