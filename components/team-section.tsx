@@ -25,11 +25,68 @@ export function TeamSection({ members }: TeamSectionProps) {
 
   if (members.length === 0) return null;
 
+  const featured = members.filter((member) => member.featured);
+  const others = members.filter((member) => !member.featured);
+
   return (
     <section className="mx-auto max-w-6xl px-6 pb-14 lg:px-8">
       <h2 className="text-xl font-semibold text-white">
         Meet the team
       </h2>
+
+      {featured.map((member) => (
+        <div
+          key={member.name}
+          className="
+            mt-6 flex flex-col items-center gap-6
+            rounded-3xl border border-ocean/40
+            bg-ocean-900 p-6 text-center
+            sm:flex-row sm:items-center sm:gap-10 sm:p-10 sm:text-left
+          "
+        >
+          <div className="relative h-48 w-48 shrink-0 overflow-hidden rounded-full border border-ocean/40 bg-ocean-950/70 sm:h-60 sm:w-60">
+            {member.image ? (
+              <Image
+                src={member.image}
+                alt={member.name}
+                fill
+                sizes="(min-width: 640px) 240px, 192px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-3xl font-semibold text-ocean">
+                {initials(member.name)}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h3 className="text-2xl font-semibold text-white sm:text-3xl">
+              {member.name}
+            </h3>
+
+            <p className="mt-1 text-lg text-ocean-light">
+              {member.role}
+            </p>
+
+            {member.certification ? (
+              <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
+                {member.certification}
+              </p>
+            ) : null}
+
+            <p className="mt-4 text-base leading-7 text-slate-300">
+              {member.bio}
+            </p>
+          </div>
+        </div>
+      ))}
+
+      {featured.length > 0 && others.length > 0 ? (
+        <h3 className="mt-12 text-lg font-semibold text-white">
+          Assistant instructors, athletes &amp; guides
+        </h3>
+      ) : null}
 
       <div
         className="
@@ -44,7 +101,7 @@ export function TeamSection({ members }: TeamSectionProps) {
           lg:grid-cols-4
         "
       >
-        {members.map((member) => (
+        {others.map((member) => (
           <div
             key={member.name}
             className="
