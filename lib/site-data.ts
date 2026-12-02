@@ -491,7 +491,7 @@ export const team: TeamMember[] = [
     name: "John Lloyd Payla",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
-    bio: "Started out just tagging along on dives at Tulapos Marine Sanctuary — 4 years in now. Aalso guides at Tulapos Marine Sanctuary. Outside diving: basketball and frisbee.",
+    bio: "Started out just tagging along on dives at Tulapos Marine Sanctuary — 4 years in now. Also guides at Tulapos Marine Sanctuary. Outside diving: basketball and frisbee.",
     image: "/images/team/johnl.webp",
   },
   {
@@ -512,7 +512,7 @@ export const team: TeamMember[] = [
     name: "Sul Dahunan",
     role: "Snorkeling guide",
     certification: "Candidate Molchanovs W1",
-    bio: "Started freediving as a tour guide and has been diving for 3 years since. Now works as a DA-NIR staff and part-time guide and fundive videographer, capturing underwater footage and editing it himself. Playfully explore angles for a great shot.",
+    bio: "Started freediving as a tour guide and has been diving for 3 years since. Now works as a DA-NIR staff and part-time guide and fundive videographer, capturing underwater footage and editing it himself. Playfully explores angles for a great shot.",
     image: "/images/team/sul.webp",
   },
 ];
