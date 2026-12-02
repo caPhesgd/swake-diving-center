@@ -470,7 +470,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Charisse Nicole Espinosa",
-    role: "Co-founder % Admin Officer",
+    role: "Co-founder & Admin Officer",
     certification: " ",
     bio: "A Certified Public Accountant whose career is mainly in the accounting and financial sectors. Alongside her profession, she has an immense dedication to Siquijor's freediving community.",
     image: "/images/team/charisse.webp",
@@ -505,7 +505,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Reyida Keith Ocao",
-    role: "Administrative Officer",
+    role: "Admin Officer",
     certification: "Molchanovs W1",
     bio: "Keith started freediving in 2024 after encouragement from KC. She handles Swake's financial records and enjoys pickleball and nature trips. She is known to be patient, calm, and focused underwater, and is always chasing a bit more depth.",
     image: "/images/team/reyida.webp",
