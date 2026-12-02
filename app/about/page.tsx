@@ -61,6 +61,7 @@ const chapters: Chapter[] = [
     paragraphs: [
       "At some point, one member got a freediving certification just to guide the sessions properly: safe, comfortable, and done right. Others followed.",
       "Certifications kept upgrading, and what had been an informal meetup took real shape, with members formally sharing the experience with newcomers and visitors.",
+      "Most of our first-generation members trained under Marion John Sumalinog, a multiple national record holder and one of the Philippines' leading freediving instructors.",
     ],
     photos: [],
   },
@@ -68,7 +69,8 @@ const chapters: Chapter[] = [
     title: "Training our own",
     paragraphs: [
       "As the group grew, the goal became clearer: standardized freediving education for locals, including the marine sanctuary guides, so they can offer safe snorkeling and fundive sessions to visitors on the island.",
-      "The group pooled resources to help one of their own through full instructor training and certification. That decision is a big part of why Swake can offer genuinely affordable certification courses to local and international freedivers alike.",
+      "The group took it further and one member went on to complete full Molchanovs instructor training.",
+      "Having an instructor from within the team is what lets us keep certification courses affordable for local and international freedivers.",
     ],
     photos: [],
   },
@@ -80,7 +82,7 @@ const chapters: Chapter[] = [
       "We’re in these waters most days. We know how the sites change with the season, tide, current, light, and waves, and we plan every session around those conditions: personal and paced.",
     ],
     photos: [
-      photo(21, 1200, 1600, "Two freedivers holding an AIDA depth-quest white card by the pool"),
+      photo(21, 1200, 1600, "Jether holding an AIDA depth-quest white card with Marion"),
       photo(24, 1440, 960, "Freediver surfacing beside the competition platform"),
       // photo(25, 1067, 1600, "Freediver raising an arm at the line after a dive"),
       // photo(19, 1067, 1600, "Freediver on the line giving the OK sign beside a safety tank"),
