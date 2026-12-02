@@ -19,6 +19,7 @@ export type TeamMember = {
   certification?: string;
   bio: string;
   image?: string;
+  featured?: boolean;
 };
 
 export type CourseCard = {
@@ -440,79 +441,80 @@ export const lineTrainingDetails: LineTrainingDetails = {
 export const team: TeamMember[] = [
   {
     name: "Jether Serino",
-    role: "Instructor/Athlete",
+    role: "Molchanovs Freediving Instructor",
     certification: "Molchanovs W3 Instructor",
-    bio: "Athlete freediver, professional freediving instructor, underwater photographer, and an accomplished visual artist with artworks exhibited in cultural institutions and museums",
+    bio: "Jether is a freediving instructor, competitive freediver, and visual artist based in Siquijor, and a member of AIDA Philippines. He leads Swake's courses, from intro sessions to Wave certification. Outside the water, he works in fine art, and his work has appeared in Philippine art competitions, including the Jose T. Joya Awards. You'll see both sides in how he teaches: technical, patient, and attentive to detail.",
     image: "/images/team/jether.webp",
+    featured: true,
   },
   {
-    name: "Kalvin Klein Matas",
+    name: "Kalvin Klien Matas",
     role: "Master Freediver/ Assistant Instructor",
     certification: "Molchanovs W3",
-    bio: "Underwater videographer, plane mechanic, content creator, dominant pickle ball player, chill surf skater, ultimate frisbee player, etc. (you name it)",
+    bio: "KC has dived the waters around the island since 2019 with Swake, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace. etc. (you name it)",
     image: "/images/team/kc.webp",
   },
   {
     name: "Glee Joshua Bunado",
     role: "Master Freediver/ Assistant Instructor",
     certification: "Molchanovs W3",
-    bio: "Freediving since childhood, exploring tide pools on weekends and holidays; started training seriously in 2020 and earned his first certification in 2021. He assists in intro class for beginners and coaches line training for students refining form and depth technique. A chemical engineer now working as a software engineer, and active in various other sports in his free time. Teaches with patience above all, focusing on comfort and mastering equalization without rushing. Prefers dedicated line training over casual fundives, valuing the precision and deeper awareness.",
+    bio: "Buds is freediving since childhood, exploring tide pools on weekends and holidays. He started training seriously in 2020 and earned his first certification in 2021. He assists in intro class for beginners and coaches line training for students refining form and depth technique. A chemical engineer now working as a software engineer, and active in various other sports in his free time. He teaches with patience above all, focusing on comfort and mastering equalization without rushing, and prefers dedicated line training over casual fundives, valuing the precision and deeper awareness.",
     image: "/images/team/buds.webp",
   },
   {
     name: "Bernard Serino",
     role: "Co-founder/ Master Freediver",
     certification: "Molchanovs W3",
-    bio: "--------",
+    bio: "He loves freediving as much as learning, and it is something he will always go back to.",
     image: "/images/team/bernard.webp",
   },
   {
     name: "Charisse Nicole Espinosa",
     role: "Co-founder/ Admin Officer/ Accountant",
     certification: " ",
-    bio: "Has an immense dedication in freediving activities and related field, works mainly accounting and financial sectors",
+    bio: "A Certified Public Accountant whose career is mainly in the accounting and financial sectors. Alongside her profession, she has an immense dedication to Siquijor's freediving community.",
     image: "/images/team/charisse.webp",
   },
   {
     name: "Rexon Bongat",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
-    bio: "Began freediving in 2015 after joining as a guide at the sanctuary — about 10 years of diving experience. Serves as Swake's videographer, and his background as a fisherman gives him sharp instincts for reading currents and depth underwater. Dives with safety at the front of his mind, for himself and for guests.",
+    bio: "Rexon began freediving in 2015 after joining as a guide at the sanctuary — about 10 years of diving experience. He serves as fundive guide, training safety, and Swake's videographer. His background as a fisherman gives him sharp instincts for reading currents and depth underwater. He dives with safety at the front of his mind, for himself and for guests.",
     image: "/images/team/rexon.webp",
   },
   {
     name: "Jayson Abas",
     role: "Fundive Guide/ SocMed Manager",
     certification: "Molchanovs W2",
-    bio: "Started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. Handles marketing, line training, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. Describes the feeling underwater as being one with the sea creatures, respectfully.",
+    bio: "Jason started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
     image: "/images/team/jayson.webp",
   },
   {
     name: "John Lloyd Payla",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
-    bio: "Started out just tagging along on dives at Tulapos Marine Sanctuary — 4 years in now. Also guides at Tulapos Marine Sanctuary. Outside diving: basketball and frisbee.",
+    bio: "Lloyd started out just tagging along on dives at Tulapos Marine Sanctuary since 2020. Also guides at Tulapos Marine Sanctuary. Outside diving: outdoor camping, basketball, and frisbee.",
     image: "/images/team/johnl.webp",
   },
   {
     name: "Soyinx Lazarte",
-    role: "Fundive Guide/ Club President/ Marketing",
+    role: "Fundive Guide/ Community President",
     certification: "Molchanovs W1",
-    bio: "Started freediving in 2021, during the pandemic, with Swake's OGs. Works in service to farmers and fishermen in San Juan outside diving. Known for patience, video, and reading sea conditions — believes freediving is rare and amazing, since only 1 in 1000 people do it.",
+    bio: "Soysoy started freediving in 2021, during the pandemic, with Swake's OGs. He serves as public servant to farmers and fishermen as technician in San Juan outside diving. Known for patience, and reading sea conditions — he believes freediving is rare and amazing, since only 1 in 1000 people do it.",
     image: "/images/team/soysoy.webp",
   },
   {
     name: "Reyida Keith Ocao",
-    role: "Administrative Officer/ Finance",
+    role: "Administrative Officer",
     certification: "Molchanovs W1",
-    bio: "Started freediving 2 years ago after encouragement from KC. Handles Swake's finance and dive/gear records, invoicing, and client payments; and enjoys pickleball and nature trips.  Patient, calm, and focused underwater, always chasing a bit more depth.",
+    bio: "Keith started freediving 2024 after encouragement from KC. She handles Swake's financial records and enjoys pickleball and nature trips.  She is known to patient, calm, and focused underwater, and is always chasing a bit more depth.",
     image: "/images/team/reyida.webp",
   },
   {
     name: "Sul Dahunan",
     role: "Snorkeling guide",
     certification: "Candidate Molchanovs W1",
-    bio: "Started freediving as a tour guide and has been diving for 3 years since. Now works as a DA-NIR staff and part-time guide and fundive videographer, capturing underwater footage and editing it himself. Playfully explores angles for a great shot.",
+    bio: "Sul has been diving for 3 years since. He works as a DA-NIR staff and part-time guide/fundive videographer during weekends - playfully explore angles for a great shot.",
     image: "/images/team/sul.webp",
   },
 ];
