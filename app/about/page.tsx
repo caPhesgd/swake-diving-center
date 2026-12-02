@@ -61,7 +61,6 @@ const chapters: Chapter[] = [
     paragraphs: [
       "At some point, one member got a freediving certification just to guide the sessions properly: safe, comfortable, and done right. Others followed.",
       "Certifications kept upgrading, and what had been an informal meetup took real shape, with members formally sharing the experience with newcomers and visitors.",
-      "Most of our first-generation members trained under Marion John Sumalinog, a multiple national record holder and one of the Philippines' leading freediving instructors.",
     ],
     photos: [],
   },
@@ -69,7 +68,7 @@ const chapters: Chapter[] = [
     title: "Training our own",
     paragraphs: [
       "As the group grew, the goal became clearer: standardized freediving education for locals, including the marine sanctuary guides, so they can offer safe snorkeling and fundive sessions to visitors on the island.",
-      "The group took it further and one member went on to complete full Molchanovs instructor training.",
+      "The group took it further and one member went on to complete full Molchanovs instructor training under Marion John Sumalinog, a multiple national record holder and one of the Philippines' leading freediving instructors.",
       "Having an instructor from within the team is what lets us keep certification courses affordable for local and international freedivers.",
     ],
     photos: [],
