@@ -1,10 +1,12 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { BLOCK_GROUP_LABEL, type BlockedDays, isFullyBlocked } from "@/lib/booking-request";
 
 // Month calendar for the booking date. Days before `min` and days the shop
-// has blocked can't be picked. The chosen day is sent as a hidden input.
+// has fully blocked can't be picked; days with only some services blocked
+// get a dot. The chosen day is sent as a hidden input.
 // Keyboard: arrows move by day/week, Home/End to week start/end,
 // Page Up/Down change month, Enter/Space choose.
 
@@ -27,7 +29,7 @@ type Props = {
   id: string;
   name: string;
   min: string; // first day that can be chosen, YYYY-MM-DD
-  blocked: readonly string[];
+  blocked: BlockedDays;
   invalid?: boolean;
   describedBy?: string;
   onChange?: (date: string) => void;
@@ -35,7 +37,6 @@ type Props = {
 
 export function DatePicker({ id, name, min, blocked, invalid, describedBy, onChange }: Props) {
   const minDay = toDay(min);
-  const blockedSet = useMemo(() => new Set(blocked), [blocked]);
   const firstMonth = monthKey(minDay);
   const lastMonth = addMonths(firstMonth, MONTHS_AHEAD);
 
@@ -44,7 +45,8 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
   const [focusDay, setFocusDay] = useState(minDay);
   const grid = useRef<HTMLDivElement>(null);
 
-  const isBlocked = (day: number) => blockedSet.has(fromDay(day));
+  const isBlocked = (day: number) => isFullyBlocked(blocked[fromDay(day)]);
+  const partly = (day: number) => (isBlocked(day) ? undefined : blocked[fromDay(day)]);
   const isPast = (day: number) => day < minDay;
 
   const start = firstOfMonth(month);
@@ -131,7 +133,10 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
           const past = isPast(day);
           const shut = !past && isBlocked(day);
           const selected = value === fromDay(day);
-          const label = `${fmt(day, { weekday: "long", month: "long", day: "numeric" })}${shut ? ", unavailable" : ""}`;
+          const some = !past && !shut ? partly(day) : undefined;
+          const label = `${fmt(day, { weekday: "long", month: "long", day: "numeric" })}${
+            shut ? ", unavailable" : some ? `, no ${some.map((g) => BLOCK_GROUP_LABEL[g]).join(" or ")}` : ""
+          }`;
           return (
             <button
               key={day}
@@ -144,7 +149,7 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
               onClick={() => choose(day)}
               onKeyDown={(e) => onKeyDown(e, day)}
               onFocus={() => setFocusDay(day)}
-              className={`relative aspect-square rounded-xl text-base tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light ${
+              className={`relative flex aspect-square flex-col items-center justify-center rounded-xl pt-1.5 text-base tabular-nums transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light ${
                 selected
                   ? "bg-ocean font-bold text-ocean-950"
                   : shut
@@ -154,19 +159,39 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
                       : "text-slate-100 hover:bg-ocean-800"
               } ${day === minDay && !selected ? "ring-1 ring-inset ring-ocean/50" : ""}`}
             >
-              {new Date(day * DAY_MS).getUTCDate()}
+              <span className="leading-none">{new Date(day * DAY_MS).getUTCDate()}</span>
+              {/* Dot row on every day, so the numbers stay aligned. */}
+              <span
+                aria-hidden
+                className={`mt-1 h-1.5 w-1.5 rounded-full ${some ? (selected ? "bg-ocean-950" : "bg-amber-400") : "invisible"}`}
+              />
             </button>
           );
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-        <p className="text-slate-400">
-          <span aria-hidden className="mr-1.5 text-slate-500 line-through decoration-rose-400/70">12</span>
-          Crossed-out days are fully booked or closed.
-        </p>
-        <p aria-live="polite" className="font-semibold text-ocean-light">
-          {value ? fmt(toDay(value), { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : ""}
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-2 text-sm">
+        <div className="space-y-1 text-slate-400">
+          <p>
+            <span aria-hidden className="mr-1.5 text-slate-500 line-through decoration-rose-400/70">12</span>
+            Crossed-out days are fully booked or closed.
+          </p>
+          {Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
+            <p>
+              <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
+              Dot: some sessions are full that day.
+            </p>
+          ) : null}
+        </div>
+        <p aria-live="polite" className="text-right">
+          <span className="font-semibold text-ocean-light">
+            {value ? fmt(toDay(value), { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : ""}
+          </span>
+          {value && blocked[value]?.length ? (
+            <span className="block text-amber-300">
+              Full that day: {blocked[value].map((g) => BLOCK_GROUP_LABEL[g]).join(", ")}
+            </span>
+          ) : null}
         </p>
       </div>
     </fieldset>

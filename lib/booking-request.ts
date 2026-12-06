@@ -27,6 +27,38 @@ export function servicesFor(experience: string): readonly Service[] {
   return experience === "1st time" ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
 }
 
+// Groups the shop can block separately in its "Swake blocking" calendar.
+export const BLOCK_GROUPS = ["intro", "fundive", "line", "courses"] as const;
+export type BlockGroup = (typeof BLOCK_GROUPS)[number];
+export const BLOCK_GROUP_LABEL: Record<BlockGroup, string> = {
+  intro: "Intro to Freediving",
+  fundive: "Fundive with Guide",
+  line: "Line Training",
+  courses: "Molchanovs courses",
+};
+export function blockGroupFor(service: string): BlockGroup | null {
+  if (service === "Intro to Freediving") return "intro";
+  if (service === "Fundive with Guide") return "fundive";
+  if (service === "Line Training") return "line";
+  if (service.startsWith("Molchanovs")) return "courses";
+  return null;
+}
+// Blocked days: date (YYYY-MM-DD) → the groups blocked that day.
+// All four groups = the whole day is closed.
+export type BlockedDays = Record<string, readonly BlockGroup[]>;
+export const isFullyBlocked = (groups: readonly BlockGroup[] | undefined) =>
+  !!groups && BLOCK_GROUPS.every((g) => groups.includes(g));
+
+// The reason a participant's service can't be booked on a date, if any.
+export function serviceBlockedMessage(service: string, date: string, blocked: BlockedDays): string | null {
+  const group = blockGroupFor(service);
+  if (!group || !blocked[date]?.includes(group)) return null;
+  const when = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" })
+    .format(new Date(`${date}T00:00:00Z`));
+  const name = group === "courses" ? "Molchanovs courses aren’t" : `${BLOCK_GROUP_LABEL[group]} isn’t`;
+  return `${name} available on ${when}. Please choose another date or service.`;
+}
+
 // 20% downpayment per participant, in pesos. Certification courses: none.
 export const DOWNPAYMENT: Record<Service, number> = {
   "Intro to Freediving": 500,
@@ -143,8 +175,8 @@ const EXTENSION: Record<string, string> = {
   "image/heic": "heic",
 };
 
-// blockedDates: days the shop has blocked in its calendar (YYYY-MM-DD).
-export async function parseBooking(form: FormData, blockedDates: readonly string[] = []): Promise<{
+// blocked: days (and services) the shop has blocked in its calendar.
+export async function parseBooking(form: FormData, blocked: BlockedDays = {}): Promise<{
   data: BookingRequest;
   errors: FieldErrors;
 }> {
@@ -215,8 +247,13 @@ export async function parseBooking(form: FormData, blockedDates: readonly string
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
   else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
-  else if (blockedDates.includes(data.date))
+  else if (isFullyBlocked(blocked[data.date]))
     errors.date = "Sorry, we’re fully booked or closed that day. Please choose another date, or message us on WhatsApp.";
+  else
+    participants.forEach((p, i) => {
+      const reason = serviceBlockedMessage(p.service, data.date, blocked);
+      if (reason && !errors[`p${i}_service`]) errors[`p${i}_service`] = reason;
+    });
   if (form.get("consent") !== "yes")
     errors.consent = "Please agree to the terms, conditions and policy to continue.";
 

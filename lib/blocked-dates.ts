@@ -5,32 +5,43 @@
 // events and repeating events ("closed every Monday"). Cancelled events and
 // deleted repeats are ignored.
 //
+// The event title says what is blocked:
+//   "BLOCKED", "Typhoon", anything without a service name → everything
+//   "Intro full"           → Intro to Freediving only
+//   "Fundive full"         → Fundive with Guide only
+//   "Line training full"   → Line Training only
+//   "Courses full", "Wave" → all Molchanovs courses
+//   "Intro + Line training full" → both
+//
 // The calendar's private iCal address goes in the BOOKING_BLOCK_CALENDAR_ICS
 // environment variable (Vercel). It is never sent to the browser, and only
 // dates leave the server, never event titles or descriptions.
 // If the variable is missing or the feed can't be read, no dates are blocked
 // and bookings work as before.
 
-import { todayInManila } from "@/lib/booking-request";
+import { BLOCK_GROUPS, type BlockedDays, type BlockGroup, todayInManila } from "@/lib/booking-request";
 
 export const BLOCK_WINDOW_DAYS = 548; // about 18 months ahead
 const REFRESH_SECONDS = 300; // re-read the calendar at most every 5 minutes
 const MAX_OCCURRENCES = 2000;
 
-export async function getBlockedDates(): Promise<string[]> {
+export async function getBlockedDays(): Promise<BlockedDays> {
   const url = process.env.BOOKING_BLOCK_CALENDAR_ICS?.trim();
-  if (!url) return [];
+  if (!url) {
+    console.warn("Blocked dates: BOOKING_BLOCK_CALENDAR_ICS is not set, so no dates are blocked.");
+    return {};
+  }
   try {
     const res = await fetch(url, {
       next: { revalidate: REFRESH_SECONDS },
       signal: AbortSignal.timeout(6000),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return blockedDatesFromIcs(await res.text(), todayInManila());
+    return blockedDaysFromIcs(await res.text(), todayInManila());
   } catch (e) {
     // Don't log the URL: it is a private address.
     console.error("Blocked dates: couldn't read the blocking calendar:", e instanceof Error ? e.message : e);
-    return [];
+    return {};
   }
 }
 
@@ -165,8 +176,20 @@ function repeatStarts(rule: string, first: number, until: number): number[] {
   return out;
 }
 
-// All blocked dates (YYYY-MM-DD) from today to about 18 months ahead, sorted.
-export function blockedDatesFromIcs(ics: string, today: string): string[] {
+// Which services an event title blocks (no service named → all of them).
+export function groupsFromTitle(title: string): BlockGroup[] {
+  const t = title.toLowerCase().replace(/\\[,;]/g, " ");
+  const found = new Set<BlockGroup>();
+  if (/\bintro/.test(t)) found.add("intro");
+  if (/\bfun\s*-?\s*dives?\b/.test(t)) found.add("fundive");
+  if (/\bline\b/.test(t)) found.add("line");
+  if (/\b(waves?|courses?|certification)\b/.test(t)) found.add("courses");
+  return found.size ? [...found] : [...BLOCK_GROUPS];
+}
+
+// Blocked days from today to about 18 months ahead, with the services
+// blocked on each (date → groups; all four groups = closed that day).
+export function blockedDaysFromIcs(ics: string, today: string): BlockedDays {
   const from = toDay(today);
   const until = from + BLOCK_WINDOW_DAYS;
   const events = parseEvents(ics);
@@ -180,7 +203,7 @@ export function blockedDatesFromIcs(ics: string, today: string): string[] {
     if (uid && rid) overridden.set(uid, (overridden.get(uid) ?? new Set()).add(rid.day));
   }
 
-  const blocked = new Set<number>();
+  const blocked = new Map<number, Set<BlockGroup>>();
   for (const e of events) {
     if (e.get("STATUS")?.[0]?.value.toUpperCase() === "CANCELLED") continue;
     const start = readTime(e.get("DTSTART")?.[0]);
@@ -197,11 +220,20 @@ export function blockedDatesFromIcs(ics: string, today: string): string[] {
     const uid = e.get("UID")?.[0]?.value ?? "";
     const skip = new Set([...readDays(e.get("EXDATE")), ...(isOverride ? [] : overridden.get(uid) ?? [])]);
     const starts = rrule && !isOverride ? repeatStarts(rrule, start.day, until) : [start.day];
+    const groups = groupsFromTitle(e.get("SUMMARY")?.[0]?.value ?? "");
 
     for (const s of starts) {
       if (skip.has(s)) continue;
-      for (let d = s; d < s + span; d++) if (d >= from && d <= until) blocked.add(d);
+      for (let d = s; d < s + span; d++) {
+        if (d < from || d > until) continue;
+        const day = blocked.get(d) ?? new Set<BlockGroup>();
+        for (const g of groups) day.add(g);
+        blocked.set(d, day);
+      }
     }
   }
-  return [...blocked].sort((a, b) => a - b).map(fromDay);
+  const out: BlockedDays = {};
+  for (const d of [...blocked.keys()].sort((a, b) => a - b))
+    out[fromDay(d)] = BLOCK_GROUPS.filter((g) => blocked.get(d)!.has(g)); // fixed order
+  return out;
 }
