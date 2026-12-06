@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { whatsappLink } from "@/lib/booking";
 import {
+  type BlockedDays,
   DOWNPAYMENT,
   downpaymentFor,
   CONTACT_METHODS,
@@ -17,6 +18,7 @@ import {
   MAX_RECEIPT_BYTES,
   parseBooking,
   type Service,
+  serviceBlockedMessage,
   servicesFor,
   todayInManila,
 } from "@/lib/booking-request";
@@ -51,16 +53,17 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
 
 export function BookingForm({
   defaultService,
-  blockedDates = [],
+  blockedDays = {},
 }: {
   defaultService: string;
-  blockedDates?: readonly string[];
+  blockedDays?: BlockedDays;
 }) {
   const [state, setState] = useState<BookingState>({ status: "idle" });
   const [submitting, setSubmitting] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
+  const [date, setDate] = useState(""); // chosen in the calendar, for per-service availability
   const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
   const [transport, setTransport] = useState<Transport>("none");
   const nextId = useRef(2);
@@ -202,7 +205,7 @@ export function BookingForm({
           data.delete("receipt");
         }
 
-        const { errors: found } = await parseBooking(data, blockedDates);
+        const { errors: found } = await parseBooking(data, blockedDays);
         if (Object.keys(found).length > 0) {
           setState({ status: "invalid", errors: found });
           return;
@@ -315,10 +318,13 @@ export function BookingForm({
               id="date"
               name="date"
               min={todayInManila()}
-              blocked={blockedDates}
+              blocked={blockedDays}
               invalid={!!errors.date}
               describedBy={errors.date ? "date-error" : undefined}
-              onChange={() => clearError("date")}
+              onChange={(d) => {
+                clearError("date");
+                setDate(d);
+              }}
             />
             <ErrorText id="date-error" message={errors.date} />
           </div>
@@ -395,10 +401,14 @@ export function BookingForm({
                     {options.map((s) => (
                       <option key={s} value={s}>
                         {s}
+                        {date && serviceBlockedMessage(s, date, blockedDays) ? " (not available that day)" : ""}
                       </option>
                     ))}
                   </select>
-                  <ErrorText id={`${p}service-error`} message={errors[`${p}service`]} />
+                  <ErrorText
+                    id={`${p}service-error`}
+                    message={errors[`${p}service`] ?? (date && row.service ? serviceBlockedMessage(row.service, date, blockedDays) ?? undefined : undefined)}
+                  />
                 </div>
               </div>
 

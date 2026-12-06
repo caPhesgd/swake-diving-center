@@ -31,6 +31,20 @@ Days the shop is full or closed are crossed out on the booking form and
 refused if submitted. They come from a separate Google Calendar
 ("Swake blocking"): **any event on it blocks the day(s) it covers**:
 all-day, multi-day, timed or repeating ("closed every Monday").
+
+The event title says what is blocked:
+
+| Title contains | Blocks |
+|---|---|
+| no service name (`BLOCKED`, `Closed`, `Typhoon`…) | the whole day (crossed out) |
+| `intro` | Intro to Freediving |
+| `fundive` / `fun dive` | Fundive with Guide |
+| `line` | Line Training |
+| `wave`, `course` or `certification` | all Molchanovs courses |
+
+Several at once work too (`Intro + Line training full`). Days with only
+some services blocked get a dot; guests who pick a blocked service see
+"… isn't available on Sat, Dec 12" and can't send until they change it.
 The site re-reads it every 5 minutes. Only the dates reach the website;
 event titles and notes stay private. Code: `lib/blocked-dates.ts`,
 `app/book/date-picker.tsx`.
