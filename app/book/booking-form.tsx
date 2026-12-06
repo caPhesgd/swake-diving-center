@@ -24,6 +24,7 @@ import { FIN_OPTIONS, FIN_TYPES, INTRO_SERVICE, MASK_OPTIONS, MASK_TYPES, WEIGHT
 import { DOWNPAYMENT_PERCENT, formatPeso, POLICY_URL } from "@/lib/payment";
 import { type BookingState, submitBooking } from "./actions";
 import { PaymentDetails } from "./payment-details";
+import { DatePicker } from "./date-picker";
 import { shrinkImage } from "./shrink-image";
 
 const input =
@@ -48,7 +49,13 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
   );
 }
 
-export function BookingForm({ defaultService }: { defaultService: string }) {
+export function BookingForm({
+  defaultService,
+  blockedDates = [],
+}: {
+  defaultService: string;
+  blockedDates?: readonly string[];
+}) {
   const [state, setState] = useState<BookingState>({ status: "idle" });
   const [submitting, setSubmitting] = useState(false);
   const [preparing, setPreparing] = useState(false);
@@ -82,7 +89,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
     if (state.status === "invalid") {
       const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
       const target = first?.matches("fieldset")
-        ? first.querySelector<HTMLElement>("input, select")
+        ? first.querySelector<HTMLElement>('input:not([type="hidden"]), select, button[tabindex="0"]')
         : first;
       target?.focus();
     } else if (state.status === "sent" || state.status === "error") {
@@ -187,7 +194,7 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
 
         // Check everything in the browser first (same rules as the server),
         // so missing fields or consent show instantly without sending.
-        const { errors: found } = await parseBooking(data);
+        const { errors: found } = await parseBooking(data, blockedDates);
         if (Object.keys(found).length > 0) {
           setState({ status: "invalid", errors: found });
           return;
@@ -294,12 +301,20 @@ export function BookingForm({ defaultService }: { defaultService: string }) {
             <input id="email" name="email" type="email" autoComplete="email" required className={input} {...field("email")} />
             <ErrorText id="email-error" message={errors.email} />
           </div>
-          <div>
-            <label htmlFor="date" className={label}>Preferred date</label>
-            <input id="date" name="date" type="date" min={todayInManila()} required className={`${input} [color-scheme:dark]`} {...field("date")} />
+          <div className="sm:col-span-2 sm:max-w-md">
+            <p className={label} aria-hidden>Preferred date</p>
+            <DatePicker
+              id="date"
+              name="date"
+              min={todayInManila()}
+              blocked={blockedDates}
+              invalid={!!errors.date}
+              describedBy={errors.date ? "date-error" : undefined}
+              onChange={() => clearError("date")}
+            />
             <ErrorText id="date-error" message={errors.date} />
           </div>
-          <div>
+          <div className="sm:col-span-2 sm:max-w-md">
             <label htmlFor="time" className={label}>
               Preferred time <span className={optional}>(optional)</span>
             </label>

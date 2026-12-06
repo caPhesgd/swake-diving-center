@@ -143,7 +143,8 @@ const EXTENSION: Record<string, string> = {
   "image/heic": "heic",
 };
 
-export async function parseBooking(form: FormData): Promise<{
+// blockedDates: days the shop has blocked in its calendar (YYYY-MM-DD).
+export async function parseBooking(form: FormData, blockedDates: readonly string[] = []): Promise<{
   data: BookingRequest;
   errors: FieldErrors;
 }> {
@@ -214,6 +215,8 @@ export async function parseBooking(form: FormData): Promise<{
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
   else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
+  else if (blockedDates.includes(data.date))
+    errors.date = "Sorry, we’re fully booked or closed that day. Please choose another date, or message us on WhatsApp.";
   if (form.get("consent") !== "yes")
     errors.consent = "Please agree to the terms, conditions and policy to continue.";
 

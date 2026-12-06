@@ -23,6 +23,23 @@ succeeds if at least one of the two is delivered. Code: `app/book/`,
 | `BOOKING_FROM_EMAIL` | after domain verification: `Swake Bookings <bookings@swakefreedivers.com>` |
 | `BOOKING_GUEST_CONFIRMATION` | after domain verification: `true` (emails the guest a copy) |
 | `BOOKING_CALENDAR_GUESTS` | staff emails, comma-separated, pre-invited on every "Add to Google Calendar" event (kept out of the code because this repo is public) |
+| `BOOKING_BLOCK_CALENDAR_ICS` | private iCal address of the "Swake blocking" Google Calendar (see below) |
+
+### Blocking dates
+
+Days the shop is full or closed are crossed out on the booking form and
+refused if submitted. They come from a separate Google Calendar
+("Swake blocking"): **any event on it blocks the day(s) it covers**:
+all-day, multi-day, timed or repeating ("closed every Monday").
+The site re-reads it every 5 minutes. Only the dates reach the website;
+event titles and notes stay private. Code: `lib/blocked-dates.ts`,
+`app/book/date-picker.tsx`.
+
+Setup: Google Calendar → create a calendar "Swake blocking" → its
+Settings → *Integrate calendar* → copy **Secret address in iCal format** →
+paste it into `BOOKING_BLOCK_CALENDAR_ICS` in Vercel, then redeploy.
+Keep that address private. If it is missing or can't be read, no dates
+are blocked and bookings work as before.
 
 ## Dive sites (`/dive-sites`)
 
