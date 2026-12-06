@@ -37,6 +37,8 @@ type Chapter = {
   photos: MosaicPhoto[];
 };
 
+const MAX_PHOTOS_PER_BLOCK = 8;
+
 const chapters: Chapter[] = [
   {
     years: "2017–2023",
@@ -66,7 +68,8 @@ const chapters: Chapter[] = [
     title: "Training our own",
     paragraphs: [
       "As the group grew, the goal became clearer: standardized freediving education for locals, including the marine sanctuary guides, so they can offer safe snorkeling and fundive sessions to visitors on the island.",
-      "The group pooled resources to help one of their own through full instructor training and certification. That decision is a big part of why Swake can offer genuinely affordable certification courses to local and international freedivers alike.",
+      "The group took it further and one member went on to complete full Molchanovs instructor training under Marion John Sumalinog, a multiple national record holder and one of the Philippines' leading freediving instructors.",
+      "Having an instructor from within the team is what lets us keep certification courses affordable for local and international freedivers.",
     ],
     photos: [],
   },
@@ -78,10 +81,10 @@ const chapters: Chapter[] = [
       "We’re in these waters most days. We know how the sites change with the season, tide, current, light, and waves, and we plan every session around those conditions: personal and paced.",
     ],
     photos: [
-      photo(21, 1200, 1600, "Two freedivers holding an AIDA depth-quest white card by the pool"),
+      photo(21, 1200, 1600, "Jether holding an AIDA depth-quest white card with Marion"),
       photo(24, 1440, 960, "Freediver surfacing beside the competition platform"),
-      photo(25, 1067, 1600, "Freediver raising an arm at the line after a dive"),
-      photo(19, 1067, 1600, "Freediver on the line giving the OK sign beside a safety tank"),
+      // photo(25, 1067, 1600, "Freediver raising an arm at the line after a dive"),
+      // photo(19, 1067, 1600, "Freediver on the line giving the OK sign beside a safety tank"),
       photo(20, 1600, 1067, "Three freedivers on the line in deep blue water"),
       photo(12, 1600, 1066, "Large group of volunteers and divers with a “Mind Our Ocean” banner on the beach"),
       photo(13, 1000, 750, "Divers in wetsuits holding a “Protect and Restore Ecosystems and Biodiversity” banner on a white-sand beach"),
@@ -94,7 +97,7 @@ const chapters: Chapter[] = [
 const blocks = chapters.reduce<{ chapters: Chapter[]; photos: MosaicPhoto[] }[]>((acc, chapter) => {
   const last = acc[acc.length - 1];
   if (!chapter.photos.length && last) last.chapters.push(chapter);
-  else acc.push({ chapters: [chapter], photos: chapter.photos });
+  else acc.push({ chapters: [chapter], photos: chapter.photos.slice(0, MAX_PHOTOS_PER_BLOCK) });
   return acc;
 }, []);
 
@@ -147,8 +150,11 @@ export default function AboutPage() {
                     <h3 className="mt-2 text-3xl font-bold tracking-tight text-white">
                       {chapter.title}
                     </h3>
-                    {chapter.paragraphs.map((p) => (
-                      <p key={p.slice(0, 24)} className="mt-4 text-base leading-7 text-slate-300">
+                    {chapter.paragraphs.map((p, pIdx) => (
+                      <p
+                        key={`${chapter.title}-${pIdx}`}
+                        className="mt-4 text-base leading-7 text-slate-300"
+                      >
                         {p}
                       </p>
                     ))}

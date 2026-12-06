@@ -72,8 +72,6 @@ export function BookingForm({
   const errors: FieldErrors = state.status === "invalid" ? state.errors : {};
   const busy = submitting || preparing;
 
-  // Clear a field's error as soon as it's changed, so fixing the last one
-  // also removes the "check the highlighted fields" message.
   const clearError = (name: string) =>
     setState((s) => {
       if (s.status !== "invalid" || !s.errors[name]) return s;
@@ -84,7 +82,6 @@ export function BookingForm({
   const total = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
   const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
 
-  // After a failed submit, move focus to the first field with an error.
   useEffect(() => {
     if (state.status === "invalid") {
       const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -103,7 +100,6 @@ export function BookingForm({
       rs.map((r) => {
         if (r.id !== id) return r;
         const next = { ...r, ...patch };
-        // Switching to "1st time" clears a service first-timers can't book.
         if (next.service && !servicesFor(next.experience).includes(next.service as Service)) {
           next.service = "";
         }
@@ -111,12 +107,19 @@ export function BookingForm({
       })
     );
 
-  const addRow = () =>
-    setRows((rs) =>
-      rs.length >= MAX_PARTICIPANTS
-        ? rs
-        : [...rs, { id: nextId.current++, experience: "", service: rs[rs.length - 1]?.service ?? "" }]
-    );
+  const addRow = () => {
+    setRows((rs) => {
+      if (rs.length >= MAX_PARTICIPANTS) return rs;
+      const nextCount = rs.length + 1;
+      if (nextCount > 1 && transport === "motorbike") {
+        setTransport("none");
+      }
+      return [
+        ...rs,
+        { id: nextId.current++, experience: "", service: rs[rs.length - 1]?.service ?? "" },
+      ];
+    });
+  };
 
   const removeRow = (id: number) => setRows((rs) => rs.filter((r) => r.id !== id));
 
@@ -187,13 +190,18 @@ export function BookingForm({
           setPreparing(true);
           const small = await shrinkImage(file);
           setPreparing(false);
+          if (small.size > MAX_RECEIPT_BYTES) {
+            setState({
+              status: "invalid",
+              errors: { receipt: "Please choose a receipt file under 4 MB." },
+            });
+            return;
+          }
           data.set("receipt", small, small.name);
         } else {
           data.delete("receipt");
         }
 
-        // Check everything in the browser first (same rules as the server),
-        // so missing fields or consent show instantly without sending.
         const { errors: found } = await parseBooking(data, blockedDates);
         if (Object.keys(found).length > 0) {
           setState({ status: "invalid", errors: found });
@@ -209,7 +217,7 @@ export function BookingForm({
           setSubmitting(false);
         }
       }}
-      className="space-y-6"
+      className="w-full space-y-6"
     >
       {state.status === "error" ? (
         <div

@@ -20,7 +20,7 @@ export function Gallery({ images }: GalleryProps) {
 
   return (
     <>
-      <div className="space-y-4">
+      <div className="mx-auto max-w-6xl space-y-4 px-6 lg:px-8">
         <div className="grid gap-4 md:grid-cols-3">
           {previewImages.map((image, index) => (
             <button
@@ -29,14 +29,14 @@ export function Gallery({ images }: GalleryProps) {
               onClick={() => setOpenAt(index)}
               aria-haspopup="dialog"
               aria-label={`View larger: ${image.alt}`}
-              className={`relative aspect-[4/5] overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 ${focusRing}`}
+              className={`relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 ${focusRing}`}
             >
               <Image
                 src={image.src}
                 alt={image.alt}
                 fill
                 className="object-cover transition duration-300 hover:scale-[1.02] motion-reduce:transition-none motion-reduce:hover:scale-100"
-                sizes="(max-width: 768px) 100vw, 33vw"
+                sizes="(max-width: 768px) 100vw, (max-width: 1152px) 33vw, 368px"
               />
             </button>
           ))}
