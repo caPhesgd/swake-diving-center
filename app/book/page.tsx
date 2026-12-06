@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { getBlockedDates } from "@/lib/blocked-dates";
 import { whatsappLink } from "@/lib/booking";
 import { serviceForParam } from "@/lib/booking-request";
 import { BookingForm } from "./booking-form";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/book" },
 };
 
-export default function BookPage({
+export default async function BookPage({
   searchParams,
 }: {
   searchParams: { service?: string | string[] };
@@ -19,6 +20,7 @@ export default function BookPage({
   const param = Array.isArray(searchParams.service)
     ? searchParams.service[0]
     : searchParams.service;
+  const blockedDates = await getBlockedDates();
 
   return (
     <>
@@ -31,7 +33,7 @@ export default function BookPage({
 
       <section className="mx-auto max-w-3xl px-6 pb-12 lg:px-8">
         <div className="w-full">
-          <BookingForm defaultService={serviceForParam(param)} />
+          <BookingForm defaultService={serviceForParam(param)} blockedDates={blockedDates} />
         </div>
 
         <p className="mt-10 text-base text-slate-400">
