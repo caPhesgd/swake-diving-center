@@ -40,7 +40,8 @@ const legend = "text-base font-semibold uppercase tracking-[0.2em] text-ocean";
 const tile =
   "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-base text-slate-200";
 
-type Row = { id: number; experience: string; service: string };
+// upgrade: an Intro participant asked to see the full gear options.
+type Row = { id: number; experience: string; service: string; upgrade?: boolean };
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -71,6 +72,14 @@ export function BookingForm({
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setStartedAt(Date.now()), []);
+
+  // After "Add participant", put the cursor in the new person's name field.
+  const focusNew = useRef(false);
+  useEffect(() => {
+    if (!focusNew.current) return;
+    focusNew.current = false;
+    document.getElementById(`p${rows.length - 1}_name`)?.focus();
+  }, [rows.length]);
 
   const errors: FieldErrors = state.status === "invalid" ? state.errors : {};
   const busy = submitting || preparing;
@@ -111,6 +120,7 @@ export function BookingForm({
     );
 
   const addRow = () => {
+    focusNew.current = true;
     setRows((rs) => {
       if (rs.length >= MAX_PARTICIPANTS) return rs;
       const nextCount = rs.length + 1;
@@ -351,16 +361,19 @@ export function BookingForm({
           const p = `p${i}_`;
           const options = servicesFor(row.experience);
           const dp = row.service ? DOWNPAYMENT[row.service as Service] : undefined;
+          // Intro includes mask, snorkel & plastic fins: just ask the size, unless they want upgrades.
+          const intro = row.service === INTRO_SERVICE;
+          const showGear = !intro || row.upgrade;
           return (
             <fieldset key={row.id} className={card}>
               <legend className="sr-only">Participant {i + 1}</legend>
               <div className="flex items-center justify-between gap-3">
-                <p aria-hidden="true" className="text-lg font-semibold text-white">
+                <p aria-hidden="true" className="whitespace-nowrap text-lg font-semibold text-white">
                   Participant {i + 1}
                 </p>
                 <div className="flex items-center gap-3">
                   {dp !== undefined ? (
-                    <span className="rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
+                    <span className="whitespace-nowrap rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
                       {dp ? `DP ${formatPeso(dp)}` : "No DP"}
                     </span>
                   ) : null}
@@ -435,51 +448,63 @@ export function BookingForm({
 
               <fieldset className="mt-5">
                 <legend className={label}>
-                  Gear rental <span className={optional}>(optional)</span>
+                  {intro ? "Gear" : <>Gear rental <span className={optional}>(optional)</span></>}
                 </legend>
-                <p className="mt-1 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
-                {row.service === INTRO_SERVICE ? (
+                {intro ? (
                   <p className="mt-2 rounded-xl border border-ocean/40 bg-ocean/10 px-4 py-2 text-sm text-ocean-light">
-                    Intro to Freediving already includes mask, snorkel &amp; plastic fins. Just tell us your size below.
+                    Mask, snorkel &amp; plastic fins are included in the Intro. Just tell us your size below.
                   </p>
                 ) : null}
+                {showGear ? (
+                  <>
+                    <p className="mt-2 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
 
-                <p className="mt-4 text-base font-medium text-slate-300">Fins</p>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {(["", ...FIN_TYPES] as const).map((key) => (
-                    <label key={key || "none"} className={tile}>
-                      <input type="radio" name={`${p}fins`} value={key} defaultChecked={key === ""} className={box} />
+                    <p className="mt-4 text-base font-medium text-slate-300">Fins</p>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {(["", ...FIN_TYPES] as const).map((key) => (
+                        <label key={key || "none"} className={tile}>
+                          <input type="radio" name={`${p}fins`} value={key} defaultChecked={key === ""} className={box} />
+                          <span>
+                            {key ? FIN_OPTIONS[key].label : "No fins"}
+                            {key ? <span className={optional}> · {formatPeso(FIN_OPTIONS[key].price)}</span> : null}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <p className="mt-4 text-base font-medium text-slate-300">Mask &amp; snorkel</p>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                      {(["", ...MASK_TYPES] as const).map((key) => (
+                        <label key={key || "none"} className={tile}>
+                          <input type="radio" name={`${p}mask`} value={key} defaultChecked={key === ""} className={box} />
+                          <span>
+                            {key ? (key === "graded" ? "Graded (prescription)" : "Standard") : "No mask"}
+                            {key ? <span className={optional}> · {formatPeso(MASK_OPTIONS[key].price)}</span> : null}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <label className={`${tile} mt-4 sm:max-w-sm`}>
+                      <input type="checkbox" name={`${p}weightBelt`} value="yes" className={box} />
                       <span>
-                        {key ? FIN_OPTIONS[key].label : "No fins"}
-                        {key ? <span className={optional}> · {formatPeso(FIN_OPTIONS[key].price)}</span> : null}
+                        {WEIGHT_BELT.label}
+                        <span className={optional}> · {formatPeso(WEIGHT_BELT.price)}</span>
                       </span>
                     </label>
-                  ))}
-                </div>
-
-                <p className="mt-4 text-base font-medium text-slate-300">Mask &amp; snorkel</p>
-                <div className="mt-2 grid gap-3 sm:grid-cols-3">
-                  {(["", ...MASK_TYPES] as const).map((key) => (
-                    <label key={key || "none"} className={tile}>
-                      <input type="radio" name={`${p}mask`} value={key} defaultChecked={key === ""} className={box} />
-                      <span>
-                        {key ? (key === "graded" ? "Graded (prescription)" : "Standard") : "No mask"}
-                        {key ? <span className={optional}> · {formatPeso(MASK_OPTIONS[key].price)}</span> : null}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                <label className={`${tile} mt-4 sm:max-w-sm`}>
-                  <input type="checkbox" name={`${p}weightBelt`} value="yes" className={box} />
-                  <span>
-                    {WEIGHT_BELT.label}
-                    <span className={optional}> · {formatPeso(WEIGHT_BELT.price)}</span>
-                  </span>
-                </label>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => updateRow(row.id, { upgrade: true })}
+                    className="mt-3 text-left text-sm font-semibold text-ocean-light underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                  >
+                    Upgrade gear (graded mask, better fins, weight belt)
+                  </button>
+                )}
 
                 <label htmlFor={`${p}finSize`} className={`${label} mt-4`}>
-                  Fin foot-pocket size <span className={optional}>(if renting fins)</span>
+                  Fin foot-pocket size {intro ? null : <span className={optional}>(if renting fins)</span>}
                 </label>
                 <p id={`${p}finSize-hint`} className="mt-1 text-sm text-slate-400">
                   Not sure? Enter your shoe size instead (e.g. EU 42 or US 9) and we’ll match the fins.
