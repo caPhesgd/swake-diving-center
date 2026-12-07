@@ -7,9 +7,10 @@ import {
   type BlockedDays,
   DOWNPAYMENT,
   downpaymentFor,
-  FUNDIVE_SERVICE,
-  nextDay,
+  defaultServiceOn,
+  NOT_JOINING,
   shortDate,
+  startedBefore,
   CONTACT_METHODS,
   TRANSPORT_KEYS,
   TRANSPORT_OPTIONS,
@@ -44,7 +45,7 @@ const tile =
   "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-base text-slate-200";
 
 // upgrade: an Intro participant asked to see the full gear options.
-type Row = { id: number; experience: string; service: string; upgrade?: boolean };
+type Row = { id: number; name: string; experience: string; service: string; upgrade?: boolean };
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -66,9 +67,10 @@ export function BookingForm({
   const [submitting, setSubmitting] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
-  const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
+  const [rows, setRows] = useState<Row[]>([{ id: 1, name: "", experience: "", service: defaultService }]);
   const [dates, setDates] = useState<string[]>([]); // chosen in the calendar, for per-service availability
-  const [fundiveNextDay, setFundiveNextDay] = useState(false);
+  // Services changed on a particular date: date → row id → service.
+  const [overrides, setOverrides] = useState<Record<string, Record<number, string>>>({});
   const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
   const [transport, setTransport] = useState<Transport>("none");
   const nextId = useRef(2);
@@ -95,16 +97,30 @@ export function BookingForm({
       return Object.keys(rest).length ? { status: "invalid", errors: rest } : { status: "idle" };
     });
 
-  const perDay = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
-  const introCount = rows.filter((r) => r.service === INTRO_SERVICE).length;
-  // "Fundive the day after the Intro": only with a single date.
-  const nextDayDate = dates.length === 1 ? nextDay(dates[0]) : "";
-  const withFundive = fundiveNextDay && !!nextDayDate && introCount > 0;
-  const fundiveBlocked = nextDayDate ? serviceBlockedMessage(FUNDIVE_SERVICE, nextDayDate, blockedDays) : null;
-  const total = perDay * Math.max(1, dates.length) + (withFundive ? introCount * DOWNPAYMENT[FUNDIVE_SERVICE] : 0);
+  // Everyone's service on each chosen date: their main service (from their
+  // card), unless changed for that date. Intro guests default to a Fundive
+  // on dates after their Intro.
+  const plan = dates.map((date) => ({ date, services: {} as Record<number, string> }));
+  rows.forEach((r) => {
+    let introBefore = false;
+    for (const d of plan) {
+      const v = overrides[d.date]?.[r.id] ?? defaultServiceOn(r.service, introBefore);
+      d.services[r.id] = v;
+      if (v === INTRO_SERVICE) introBefore = true;
+    }
+  });
+  const planDays = plan.map((d) => ({ date: d.date, services: rows.map((r) => d.services[r.id] ?? "") }));
+  const servicesOf = (r: Row) =>
+    plan.length ? plan.map((d) => d.services[r.id]).filter((v) => v && v !== NOT_JOINING) : r.service ? [r.service] : [];
+  const total = plan.length
+    ? plan.reduce((sum, d) => sum + downpaymentFor(rows.map((r) => ({ service: d.services[r.id] ?? "" }))), 0)
+    : downpaymentFor(rows.map((r) => ({ service: r.service })));
+  const personName = (r: Row) => r.name.trim() || `Participant ${rows.indexOf(r) + 1}`;
+  const setService = (date: string, id: number, service: string) =>
+    setOverrides((o) => ({ ...o, [date]: { ...o[date], [id]: service } }));
   // The first chosen date a service is blocked on, if any.
   const blockedReason = (service: string) =>
-    dates.map((d) => serviceBlockedMessage(service, d, blockedDays)).find(Boolean) ?? null;
+    dates.length === 1 ? serviceBlockedMessage(service, dates[0], blockedDays) : null;
   const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
 
   useEffect(() => {
@@ -142,7 +158,7 @@ export function BookingForm({
       }
       return [
         ...rs,
-        { id: nextId.current++, experience: "", service: rs[rs.length - 1]?.service ?? "" },
+        { id: nextId.current++, name: "", experience: "", service: rs[rs.length - 1]?.service ?? "" },
       ];
     });
   };
@@ -335,59 +351,6 @@ export function BookingForm({
             <input id="email" name="email" type="email" autoComplete="email" required className={input} {...field("email")} />
             <ErrorText id="email-error" message={errors.email} />
           </div>
-          <div className="sm:col-span-2 sm:max-w-md">
-            <p className={label} aria-hidden>Preferred date(s)</p>
-            <DatePicker
-              id="date"
-              name="date"
-              min={todayInManila()}
-              blocked={blockedDays}
-              invalid={!!errors.date}
-              describedBy={errors.date ? "date-error" : undefined}
-              onChange={(d) => {
-                clearError("date");
-                clearError("fundiveNextDay");
-                setDates(d);
-              }}
-            />
-            <ErrorText id="date-error" message={errors.date} />
-            {nextDayDate ? (
-              <div className="mt-3">
-                <label className={`${tile} items-start`}>
-                  <input
-                    type="checkbox"
-                    name="fundiveNextDay"
-                    value="yes"
-                    checked={fundiveNextDay}
-                    onChange={(e) => setFundiveNextDay(e.target.checked)}
-                    disabled={!!fundiveBlocked && !fundiveNextDay}
-                    className={`${box} mt-0.5`}
-                    {...field("fundiveNextDay")}
-                  />
-                  <span>
-                    Doing the Intro? Add a <strong className="text-white">Fundive with Guide</strong> the day after
-                    ({shortDate(nextDayDate)}) to try what you learned.
-                    <span className="block text-sm text-slate-400">
-                      For the Intro participants · DP {formatPeso(DOWNPAYMENT[FUNDIVE_SERVICE])} each
-                    </span>
-                  </span>
-                </label>
-                {fundiveBlocked ? <p className="mt-2 text-sm text-amber-300">{fundiveBlocked}</p> : null}
-                {fundiveNextDay && !introCount ? (
-                  <p className="mt-2 text-sm text-amber-300">
-                    Choose Intro to Freediving for at least one participant below to add the Fundive.
-                  </p>
-                ) : null}
-                <ErrorText id="fundiveNextDay-error" message={errors.fundiveNextDay} />
-              </div>
-            ) : null}
-          </div>
-          <div className="sm:col-span-2 sm:max-w-md">
-            <label htmlFor="time" className={label}>
-              Preferred time <span className={optional}>(optional)</span>
-            </label>
-            <input id="time" name="time" placeholder="e.g. 8AM, or flexible" className={input} />
-          </div>
         </div>
       </fieldset>
 
@@ -406,7 +369,9 @@ export function BookingForm({
           const options = servicesFor(row.experience);
           const dp = row.service ? DOWNPAYMENT[row.service as Service] : undefined;
           // Intro includes mask, snorkel & plastic fins: just ask the size, unless they want upgrades.
-          const intro = row.service === INTRO_SERVICE;
+          const mine = servicesOf(row);
+          const intro = mine.length > 0 && mine.every((v) => v === INTRO_SERVICE);
+          const someIntro = mine.includes(INTRO_SERVICE);
           const showGear = !intro || row.upgrade;
           return (
             <fieldset key={row.id} className={card}>
@@ -437,7 +402,15 @@ export function BookingForm({
               <div className="mt-4 grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor={`${p}name`} className={label}>Name</label>
-                  <input id={`${p}name`} name={`${p}name`} required className={input} {...field(`${p}name`)} />
+                  <input
+                    id={`${p}name`}
+                    name={`${p}name`}
+                    value={row.name}
+                    onChange={(e) => updateRow(row.id, { name: e.target.value })}
+                    required
+                    className={input}
+                    {...field(`${p}name`)}
+                  />
                   <ErrorText id={`${p}name-error`} message={errors[`${p}name`]} />
                 </div>
 
@@ -458,7 +431,7 @@ export function BookingForm({
                     {options.map((s) => (
                       <option key={s} value={s}>
                         {s}
-                        {blockedReason(s) ? ` (not available ${dates.length > 1 ? "on one of your dates" : "that day"})` : ""}
+                        {blockedReason(s) ? " (not available that day)" : ""}
                       </option>
                     ))}
                   </select>
@@ -494,9 +467,9 @@ export function BookingForm({
                 <legend className={label}>
                   {intro ? "Gear" : <>Gear rental <span className={optional}>(optional)</span></>}
                 </legend>
-                {intro ? (
+                {someIntro ? (
                   <p className="mt-2 rounded-xl border border-ocean/40 bg-ocean/10 px-4 py-2 text-sm text-ocean-light">
-                    Mask, snorkel &amp; plastic fins are included in the Intro. Just tell us your size below.
+                    Mask, snorkel &amp; plastic fins are included in the Intro{intro ? "" : " (on the Intro day)"}. Just tell us your size below.
                   </p>
                 ) : null}
                 {showGear ? (
@@ -576,6 +549,114 @@ export function BookingForm({
         ) : null}
       </section>
 
+      {/* Dates: calendar, and the chosen dates with everyone's service */}
+      <fieldset className={card}>
+        <legend className={`${legend} float-left w-full`}>{dates.length > 1 ? `Dates (${dates.length})` : "Date"}</legend>
+        <div className="clear-both grid gap-6 pt-4 lg:grid-cols-2">
+          <div>
+            <p className={label} aria-hidden>Preferred date(s)</p>
+            <DatePicker
+              id="date"
+              name="date"
+              min={todayInManila()}
+              blocked={blockedDays}
+              invalid={!!errors.date}
+              describedBy={errors.date ? "date-error" : undefined}
+              onChange={(d) => {
+                clearError("date");
+                setDates(d);
+              }}
+            />
+            <ErrorText id="date-error" message={errors.date} />
+          </div>
+
+          <div className="space-y-5">
+            <div>
+              <p className={label}>Your dates</p>
+              {!dates.length ? (
+                <p className="mt-2 text-base text-slate-400">
+                  Tap a date in the calendar. Diving more than one day? Tap each date, then choose what everyone
+                  does each day.
+                </p>
+              ) : (
+                <ul className="mt-2 space-y-3">
+                  {plan.map((d, j) => (
+                    <li key={d.date} className="rounded-2xl border border-ocean-800 bg-ocean-950/50 p-4">
+                      <p className="text-base font-semibold text-white">{shortDate(d.date)}</p>
+                      {dates.length === 1 ? (
+                        // One date: services come from the participant cards.
+                        <p className="mt-1 text-sm text-slate-400">
+                          {rows.some((r) => r.service)
+                            ? rows.filter((r) => r.service).map((r) => `${personName(r)}: ${r.service}`).join(" · ")
+                            : "Choose each participant’s service above."}
+                        </p>
+                      ) : (
+                        <div className="mt-2 space-y-2">
+                          {rows.map((r, i) => {
+                            const key = `d${j}_p${i}_service`;
+                            const value = d.services[r.id] ?? "";
+                            const allowed = servicesFor(r.experience, startedBefore(planDays, j, i));
+                            const options =
+                              value && value !== NOT_JOINING && !allowed.includes(value as Service)
+                                ? [...allowed, value as Service]
+                                : allowed;
+                            const note =
+                              errors[key] ??
+                              (value && value !== NOT_JOINING && !allowed.includes(value as Service)
+                                ? "First-timers start with the Intro or Wave 1 (on this date or an earlier one)."
+                                : value && value !== NOT_JOINING
+                                  ? serviceBlockedMessage(value, d.date, blockedDays) ?? undefined
+                                  : undefined);
+                            return (
+                              <div key={r.id}>
+                                <label htmlFor={key} className="flex items-center gap-3 text-sm text-slate-300">
+                                  <span className="w-20 shrink-0 truncate">{personName(r)}</span>
+                                  <select
+                                    id={key}
+                                    name={key}
+                                    value={value}
+                                    onChange={(e) => {
+                                      clearError(key);
+                                      setService(d.date, r.id, e.target.value);
+                                    }}
+                                    className="block w-full rounded-xl border border-ocean-800 bg-ocean-950/70 px-3 py-2 text-base text-white focus:border-ocean-light focus:outline-none focus:ring-2 focus:ring-ocean-light/40 aria-[invalid=true]:border-rose-400"
+                                    {...field(key)}
+                                    aria-describedby={note ? `${key}-error` : undefined}
+                                  >
+                                    <option value="" disabled>
+                                      Choose
+                                    </option>
+                                    {options.map((svc) => (
+                                      <option key={svc} value={svc}>
+                                        {svc.replace(" to Freediving", "").replace(" with Guide", "").replace("Molchanovs ", "")}
+                                        {serviceBlockedMessage(svc, d.date, blockedDays) ? " (full)" : ""}
+                                      </option>
+                                    ))}
+                                    {rows.length > 1 ? <option value={NOT_JOINING}>Not joining</option> : null}
+                                  </select>
+                                </label>
+                                <ErrorText id={`${key}-error`} message={note} />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="time" className={label}>
+                Preferred time <span className={optional}>(optional)</span>
+              </label>
+              <input id="time" name="time" placeholder="e.g. 8AM, or flexible" className={input} />
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
       {/* Transportation */}
       <fieldset className={card} {...field("transport")}>
         <legend className={`${legend} float-left w-full`}>Site-to-site transportation</legend>
@@ -644,32 +725,29 @@ export function BookingForm({
 
         {total > 0 ? (
           <>
-            <ul className="mt-3 space-y-1 text-base text-slate-400">
-              {rows
-                .filter((r) => r.service)
-                .map((r) => {
-                  const idx = rows.indexOf(r);
-                  const dp = DOWNPAYMENT[r.service as Service];
-                  return (
-                    <li key={r.id} className="flex justify-between gap-4">
-                      <span>
-                        Participant {idx + 1}: {r.service}
-                        {dates.length > 1 && dp ? ` × ${dates.length} days` : ""}
-                      </span>
-                      <span>{dp ? formatPeso(dp * Math.max(1, dates.length)) : "No DP"}</span>
-                    </li>
-                  );
-                })}
-              {withFundive ? (
-                <li className="flex justify-between gap-4">
-                  <span>
-                    Fundive on {shortDate(nextDayDate)}
-                    {introCount > 1 ? ` × ${introCount}` : ""}
-                  </span>
-                  <span>{formatPeso(introCount * DOWNPAYMENT[FUNDIVE_SERVICE])}</span>
-                </li>
-              ) : null}
-            </ul>
+            <div className="mt-3 space-y-3 text-base text-slate-400">
+              {(plan.length ? plan : [{ date: "", services: Object.fromEntries(rows.map((r) => [r.id, r.service])) }]).map((d) => {
+                const lines = rows.filter((r) => d.services[r.id] && d.services[r.id] !== NOT_JOINING);
+                if (!lines.length) return null;
+                return (
+                  <div key={d.date || "none"}>
+                    {plan.length > 1 ? <p className="font-semibold text-slate-300">{shortDate(d.date)}</p> : null}
+                    <ul className="space-y-1">
+                      {lines.map((r) => {
+                        const svc = d.services[r.id] as Service;
+                        const dp = DOWNPAYMENT[svc];
+                        return (
+                          <li key={r.id} className="flex justify-between gap-4">
+                            <span>{personName(r)}: {svc}</span>
+                            <span>{dp ? formatPeso(dp) : "No DP"}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
             <p className="mt-4 text-base text-slate-300">
               You can pay now and attach your receipt, or pay after we confirm availability.
             </p>

@@ -23,8 +23,10 @@ export const FIRST_TIMER_SERVICES: readonly Service[] = [
   "Molchanovs Wave 1",
 ];
 
-export function servicesFor(experience: string): readonly Service[] {
-  return experience === "1st time" ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
+// startedEarlier: the person has an Intro or Wave 1 on an earlier date of the
+// same booking, so a first-timer can go on to fundives or line training.
+export function servicesFor(experience: string, startedEarlier = false): readonly Service[] {
+  return experience === "1st time" && !startedEarlier ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
 }
 
 // Groups the shop can block separately in its "Swake blocking" calendar.
@@ -184,6 +186,20 @@ export function dayOrder(days: { date: string }[]): number[] {
     .sort((a, b) => (days[a].date || "9999").localeCompare(days[b].date || "9999") || a - b);
 }
 
+// Whether person i has an Intro or Wave 1 on a day before day j.
+export function startedBefore(days: { date: string; services: readonly string[] }[], j: number, i: number) {
+  const order = dayOrder(days);
+  return order
+    .slice(0, order.indexOf(j))
+    .some((k) => FIRST_TIMER_SERVICES.includes(days[k].services[i] as Service));
+}
+
+// The service a person starts with on a date: their main service, except
+// that someone doing the Intro on an earlier date goes on to a Fundive.
+export function defaultServiceOn(main: string, introEarlier: boolean): string {
+  return main === "Intro to Freediving" && introEarlier ? "Fundive with Guide" : main;
+}
+
 // The whole booking, one entry per day in date order, with the people diving that day.
 export function bookingDays(b: Booking): BookingRequest[] {
   const { people, days, ...rest } = b;
@@ -238,10 +254,8 @@ export function shortDate(date: string) {
     .format(new Date(`${date}T00:00:00Z`));
 }
 
-export const FUNDIVE_SERVICE: Service = "Fundive with Guide";
-
-// The form: one or more dates (same people and services every day), and
-// optionally a Fundive the day after the Intro for the Intro participants.
+// The form: participants with their main service, then one or more dates,
+// each listing everyone's service that date (starting from the main one).
 // blocked: days (and services) the shop has blocked in its calendar.
 export async function parseBooking(form: FormData, blocked: BlockedDays = {}): Promise<{
   data: Booking;
@@ -268,14 +282,13 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
       errors[`p${i}_experience`] = "Please choose an experience level.";
     if (!(SERVICE_OPTIONS as readonly string[]).includes(service))
       errors[`p${i}_service`] = "Please choose a service.";
-    else if (p.experience === "1st time" && !FIRST_TIMER_SERVICES.includes(service))
-      errors[`p${i}_service`] = "First-timers can book Intro to Freediving or Molchanovs Wave 1.";
     people.push(p);
     services.push(service);
   }
   if (count < 1) errors.participants = "Please add at least one participant.";
 
-  // Dates: "2026-12-14" or "2026-12-14,2026-12-15,…"
+  // Dates: "2026-12-14" or "2026-12-14,2026-12-15,…"; services per date as
+  // d0_p1_service (first date, second person).
   const dates = [...new Set(str(form.get("date"), 11 * MAX_DAYS).split(",").map((d) => d.trim()).filter(Boolean))]
     .slice(0, MAX_DAYS)
     .sort();
@@ -286,27 +299,32 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
   else if (dates.some((d) => isFullyBlocked(blocked[d]))) {
     const shut = dates.filter((d) => isFullyBlocked(blocked[d])).map(shortDate).join(", ");
     errors.date = `Sorry, we’re fully booked or closed on ${shut}. Please choose another date, or message us on WhatsApp.`;
-  } else
-    services.forEach((s, i) => {
-      const reason = dates.map((d) => serviceBlockedMessage(s, d, blocked)).find(Boolean);
-      if (reason && !errors[`p${i}_service`]) errors[`p${i}_service`] = reason;
-    });
-
-  const days: Day[] = dates.map((date) => ({ date, time, services: [...services] }));
-
-  // Ready-made option: the Intro participants join a Fundive the day after
-  // (only with a single date). Everyone else isn't part of that day.
-  const introIdx = services.flatMap((s, i) => (s === "Intro to Freediving" ? [i] : []));
-  if (form.get("fundiveNextDay") === "yes" && dates.length === 1 && introIdx.length && !errors.date) {
-    const date = nextDay(dates[0]);
-    const reason = serviceBlockedMessage(FUNDIVE_SERVICE, date, blocked);
-    if (reason) errors.fundiveNextDay = reason;
-    days.push({
-      date,
-      time: "",
-      services: services.map((_, i) => (introIdx.includes(i) ? FUNDIVE_SERVICE : NOT_JOINING)),
-    });
   }
+
+  const days: Day[] = dates.map((date, j) => ({
+    date,
+    time,
+    services: services.map((main, i) => (str(form.get(`d${j}_p${i}_service`), 60) || main) as Day["services"][number]),
+  }));
+  days.forEach((d, j) => {
+    d.services.forEach((s, i) => {
+      const key = dates.length === 1 ? `p${i}_service` : `d${j}_p${i}_service`;
+      if (errors[key]) return;
+      if (s === NOT_JOINING) {
+        if (people.length === 1) errors[key] = "Please choose a service.";
+        return;
+      }
+      if (!(SERVICE_OPTIONS as readonly string[]).includes(s)) errors[key] = "Please choose a service.";
+      else if (people[i].experience === "1st time" && !servicesFor("1st time", startedBefore(days, j, i)).includes(s))
+        errors[key] = "First-timers start with Intro to Freediving or Molchanovs Wave 1 (on this date or an earlier one).";
+      else if (!errors.date) {
+        const reason = serviceBlockedMessage(s, d.date, blocked);
+        if (reason) errors[key] = reason;
+      }
+    });
+    if (people.length > 1 && d.services.every((s) => s === NOT_JOINING))
+      errors[`d${j}_p0_service`] = "Please choose a service for at least one person on this date.";
+  });
 
   const data: Booking = {
     contactName: str(form.get("contactName"), 100),
