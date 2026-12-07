@@ -44,7 +44,8 @@ const legend = "text-base font-semibold uppercase tracking-[0.2em] text-ocean";
 const tile =
   "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-base text-slate-200";
 
-type Row = { id: number; name: string; experience: string };
+// upgrade: an Intro-only participant asked to see the gear options.
+type Row = { id: number; name: string; experience: string; upgrade?: boolean };
 // One day of the booking: services per person (by row id).
 type DayRow = { id: number; date: string; time: string; services: Record<number, string> };
 
@@ -89,6 +90,14 @@ export function BookingForm({
   const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setStartedAt(Date.now()), []);
+
+  // After "Add participant", put the cursor in the new person's name field.
+  const focusName = useRef<number | null>(null);
+  useEffect(() => {
+    if (focusName.current === null) return;
+    document.getElementById(`p${focusName.current}_name`)?.focus();
+    focusName.current = null;
+  }, [rows.length]);
 
   const errors: FieldErrors = state.status === "invalid" ? state.errors : {};
   const busy = submitting || preparing;
@@ -146,6 +155,7 @@ export function BookingForm({
     const id = nextId.current++;
     const prev = rows[rows.length - 1];
     setRows([...rows, { id, name: "", experience: "" }]);
+    focusName.current = rows.length;
     setDays((ds) => ds.map((d) => ({ ...d, services: { ...d.services, [id]: prev ? d.services[prev.id] ?? "" : "" } })));
   };
 
@@ -377,6 +387,10 @@ export function BookingForm({
         {rows.map((row, i) => {
           const p = `p${i}_`;
           const hasIntro = days.some((d) => d.services[row.id] === INTRO_SERVICE);
+          // Only Intro on every day they join: gear is included, so just ask the size.
+          const joined = days.map((d) => d.services[row.id]).filter((v) => v && v !== NOT_JOINING);
+          const introOnly = joined.length > 0 && joined.every((v) => v === INTRO_SERVICE);
+          const showGear = !introOnly || row.upgrade;
           return (
             <fieldset key={row.id} className={card}>
               <legend className="sr-only">Participant {i + 1}</legend>
@@ -435,52 +449,63 @@ export function BookingForm({
 
               <fieldset className="mt-5">
                 <legend className={label}>
-                  Gear rental <span className={optional}>(optional)</span>
+                  {introOnly ? "Gear" : <>Gear rental <span className={optional}>(optional)</span></>}
                 </legend>
-                <p className="mt-1 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
                 {hasIntro ? (
                   <p className="mt-2 rounded-xl border border-ocean/40 bg-ocean/10 px-4 py-2 text-sm text-ocean-light">
-                    Intro to Freediving already includes mask, snorkel &amp; plastic fins
-                    {days.length > 1 ? " on the Intro day" : ""}. Just tell us your size below.
+                    Mask, snorkel &amp; plastic fins are included in the Intro
+                    {days.length > 1 && !introOnly ? " (on the Intro day)" : ""}. Just tell us your size below.
                   </p>
                 ) : null}
+                {showGear ? (
+                  <>
+                    <p className="mt-2 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
+                    <p className="mt-4 text-base font-medium text-slate-300">Fins</p>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      {(["", ...FIN_TYPES] as const).map((key) => (
+                        <label key={key || "none"} className={tile}>
+                          <input type="radio" name={`${p}fins`} value={key} defaultChecked={key === ""} className={box} />
+                          <span>
+                            {key ? FIN_OPTIONS[key].label : "No fins"}
+                            {key ? <span className={optional}> · {formatPeso(FIN_OPTIONS[key].price)}</span> : null}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
 
-                <p className="mt-4 text-base font-medium text-slate-300">Fins</p>
-                <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {(["", ...FIN_TYPES] as const).map((key) => (
-                    <label key={key || "none"} className={tile}>
-                      <input type="radio" name={`${p}fins`} value={key} defaultChecked={key === ""} className={box} />
+                    <p className="mt-4 text-base font-medium text-slate-300">Mask &amp; snorkel</p>
+                    <div className="mt-2 grid gap-3 sm:grid-cols-3">
+                      {(["", ...MASK_TYPES] as const).map((key) => (
+                        <label key={key || "none"} className={tile}>
+                          <input type="radio" name={`${p}mask`} value={key} defaultChecked={key === ""} className={box} />
+                          <span>
+                            {key ? (key === "graded" ? "Graded (prescription)" : "Standard") : "No mask"}
+                            {key ? <span className={optional}> · {formatPeso(MASK_OPTIONS[key].price)}</span> : null}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+
+                    <label className={`${tile} mt-4 sm:max-w-sm`}>
+                      <input type="checkbox" name={`${p}weightBelt`} value="yes" className={box} />
                       <span>
-                        {key ? FIN_OPTIONS[key].label : "No fins"}
-                        {key ? <span className={optional}> · {formatPeso(FIN_OPTIONS[key].price)}</span> : null}
+                        {WEIGHT_BELT.label}
+                        <span className={optional}> · {formatPeso(WEIGHT_BELT.price)}</span>
                       </span>
                     </label>
-                  ))}
-                </div>
-
-                <p className="mt-4 text-base font-medium text-slate-300">Mask &amp; snorkel</p>
-                <div className="mt-2 grid gap-3 sm:grid-cols-3">
-                  {(["", ...MASK_TYPES] as const).map((key) => (
-                    <label key={key || "none"} className={tile}>
-                      <input type="radio" name={`${p}mask`} value={key} defaultChecked={key === ""} className={box} />
-                      <span>
-                        {key ? (key === "graded" ? "Graded (prescription)" : "Standard") : "No mask"}
-                        {key ? <span className={optional}> · {formatPeso(MASK_OPTIONS[key].price)}</span> : null}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-
-                <label className={`${tile} mt-4 sm:max-w-sm`}>
-                  <input type="checkbox" name={`${p}weightBelt`} value="yes" className={box} />
-                  <span>
-                    {WEIGHT_BELT.label}
-                    <span className={optional}> · {formatPeso(WEIGHT_BELT.price)}</span>
-                  </span>
-                </label>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => updateRow(row.id, { upgrade: true })}
+                    className="mt-3 text-sm font-semibold text-ocean-light underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                  >
+                    Upgrade gear (graded mask, better fins, weight belt)
+                  </button>
+                )}
 
                 <label htmlFor={`${p}finSize`} className={`${label} mt-4`}>
-                  Fin foot-pocket size <span className={optional}>(if renting fins)</span>
+                  Fin foot-pocket size <span className={optional}>{introOnly ? "" : "(if renting fins)"}</span>
                 </label>
                 <p id={`${p}finSize-hint`} className="mt-1 text-sm text-slate-400">
                   Not sure? Enter your shoe size instead (e.g. EU 42 or US 9) and we’ll match the fins.
