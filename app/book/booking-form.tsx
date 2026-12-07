@@ -116,36 +116,9 @@ export function BookingForm({
   const hasCourse = days.some((d) => rows.some((r) => (d.services[r.id] ?? "").startsWith("Molchanovs")));
   const personName = (r: Row) => r.name.trim() || `Participant ${rows.indexOf(r) + 1}`;
 
-  // Services that are no longer allowed (e.g. a first-timer without an Intro
-  // before that day) are cleared, so the guest picks again.
-  const tidy = (ds: DayRow[], rs: Row[]) =>
-    ds.map((d, j) => {
-      const services = { ...d.services };
-      rs.forEach((r, i) => {
-        const s = services[r.id];
-        if (s && s !== NOT_JOINING && !servicesFor(r.experience, startedBefore(plain(ds, rs), j, i)).includes(s as Service))
-          services[r.id] = "";
-      });
-      return { ...d, services };
-    });
-
-  useEffect(() => {
-    if (state.status === "invalid") {
-      const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-      const target = first?.matches("fieldset")
-        ? first.querySelector<HTMLElement>('input:not([type="hidden"]), select, button[tabindex="0"]')
-        : first;
-      target?.focus();
-    } else if (state.status === "sent" || state.status === "error") {
-      resultRef.current?.focus();
-      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [state]);
-
   const updateRow = (id: number, patch: Partial<Row>) => {
     const next = rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
     setRows(next);
-    if (patch.experience !== undefined) setDays((ds) => tidy(ds, next));
   };
 
   // A new participant gets the same service as the one above, on every day.
@@ -162,11 +135,10 @@ export function BookingForm({
   const removeRow = (id: number) => {
     const next = rows.filter((r) => r.id !== id);
     setRows(next);
-    setDays((ds) => tidy(ds, next));
   };
 
   const updateDay = (id: number, patch: Partial<DayRow>) =>
-    setDays((ds) => tidy(ds.map((d) => (d.id === id ? { ...d, ...patch } : d)), rows));
+    setDays((ds) => ds.map((d) => (d.id === id ? { ...d, ...patch } : d)));
 
   // A new day copies the day before (same people, services and time) and
   // starts on the following date, so a repeat booking is one click.
@@ -182,7 +154,7 @@ export function BookingForm({
     setDays([...days, { id: nextDayId.current++, date, time: last.time, services: { ...last.services } }]);
   };
 
-  const removeDay = (id: number) => setDays((ds) => tidy(ds.filter((d) => d.id !== id), rows));
+  const removeDay = (id: number) => setDays((ds) => ds.filter((d) => d.id !== id));
 
   if (state.status === "sent") {
     const owesPayment = state.downpayment > 0 && !state.receiptSent;
@@ -374,13 +346,159 @@ export function BookingForm({
         </div>
       </fieldset>
 
+      {/* Days: date, time and service per person */}
+      <section aria-labelledby="days-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <h2 id="days-heading" className={legend}>
+            {days.length === 1 ? "Date & service" : `Dates & services (${days.length} days)`}
+          </h2>
+          <p className="text-sm text-slate-400">Coming as a group? Add everyone under Participants below.</p>
+        </div>
+        <ErrorText id="days-error" message={errors.days} />
+
+        {days.map((day, j) => {
+          const d = `d${j}_`;
+          const all = plain(days, rows);
+          const dp = dayTotal(day);
+          const chosen = rows.some((r) => day.services[r.id] && day.services[r.id] !== NOT_JOINING);
+          // Dates picked for the other days, shaded in this day's calendar.
+          const taken = Object.fromEntries(
+            days.flatMap((o, k) => (k !== j && o.date ? [[o.date, `Day ${k + 1}`]] : []))
+          );
+          return (
+            <fieldset key={day.id} className={card}>
+              <legend className="sr-only">Day {j + 1}</legend>
+              <div className="flex items-center justify-between gap-3">
+                <p aria-hidden="true" className="text-lg font-semibold text-white">
+                  {days.length > 1 ? `Day ${j + 1}` : "Your session"}
+                  {day.date ? <span className="block text-base font-normal text-slate-400">{shortDay(day.date)}</span> : null}
+                </p>
+                <div className="flex items-center gap-3">
+                  {chosen ? (
+                    <span className="whitespace-nowrap rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
+                      {dp ? `DP ${formatPeso(dp)}` : "No DP"}
+                    </span>
+                  ) : null}
+                  {days.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeDay(day.id)}
+                      className="flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                      aria-label={`Remove day ${j + 1}`}
+                    >
+                      <Trash2 aria-hidden="true" className="h-4 w-4" /> Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                <div className="sm:max-w-md">
+                  <p className={label} aria-hidden>Preferred date</p>
+                  <DatePicker
+                    id={`${d}date`}
+                    name={`${d}date`}
+                    min={todayInManila()}
+                    blocked={blockedDays}
+                    defaultValue={day.date}
+                    taken={taken}
+                    invalid={!!errors[`${d}date`]}
+                    describedBy={errors[`${d}date`] ? `${d}date-error` : undefined}
+                    onChange={(date) => {
+                      clearError(`${d}date`);
+                      updateDay(day.id, { date });
+                    }}
+                  />
+                  <ErrorText id={`${d}date-error`} message={errors[`${d}date`]} />
+                </div>
+
+                <div className="space-y-5">
+                  <div>
+                    <label htmlFor={`${d}time`} className={label}>
+                      Preferred time <span className={optional}>(optional)</span>
+                    </label>
+                    <input
+                      id={`${d}time`}
+                      name={`${d}time`}
+                      value={day.time}
+                      onChange={(e) => updateDay(day.id, { time: e.target.value })}
+                      placeholder="e.g. 8AM, or flexible"
+                      className={input}
+                    />
+                  </div>
+
+                  {rows.map((row, i) => {
+                    const key = `${d}p${i}_service`;
+                    const value = day.services[row.id] ?? "";
+                    const allowed = servicesFor(row.experience, startedBefore(all, j, i));
+                    // Keep a choice that's no longer allowed visible, with a note, rather than clearing it.
+                    const options = value && value !== NOT_JOINING && !allowed.includes(value as Service) ? [...allowed, value as Service] : allowed;
+                    const firstTimerNote =
+                      value && value !== NOT_JOINING && !allowed.includes(value as Service)
+                        ? "First-timers start with Intro to Freediving or Molchanovs Wave 1 (on this day or an earlier one)."
+                        : undefined;
+                    const blockedReason = (svc: string) => (day.date ? serviceBlockedMessage(svc, day.date, blockedDays) : null);
+                    return (
+                      <div key={row.id}>
+                        <label htmlFor={key} className={label}>
+                          {rows.length > 1 ? `${personName(row)}: service` : "Service"}
+                        </label>
+                        <select
+                          id={key}
+                          name={key}
+                          value={value}
+                          onChange={(e) => updateDay(day.id, { services: { ...day.services, [row.id]: e.target.value } })}
+                          required
+                          className={input}
+                          {...field(key)}
+                        >
+                          <option value="" disabled>
+                            Choose a service
+                          </option>
+                          {options.map((svc) => (
+                            <option key={svc} value={svc}>
+                              {svc}
+                              {blockedReason(svc) ? " (not available that day)" : ""}
+                            </option>
+                          ))}
+                          {rows.length > 1 ? <option value={NOT_JOINING}>Not joining this day</option> : null}
+                        </select>
+                        <ErrorText
+                          id={`${key}-error`}
+                          message={errors[key] ?? firstTimerNote ?? (value && value !== NOT_JOINING ? blockedReason(value) ?? undefined : undefined)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </fieldset>
+          );
+        })}
+
+        {days.length < MAX_DAYS ? (
+          <div>
+            <button
+              type="button"
+              onClick={addDay}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+            >
+              <Plus aria-hidden="true" className="h-4 w-4" /> Add another day
+            </button>
+            <p className="mt-2 px-1 text-sm text-slate-400">
+              Diving more than one day? The new day copies the one above; just change what&rsquo;s different.
+            </p>
+          </div>
+        ) : null}
+      </section>
+
       {/* Participants */}
       <section aria-labelledby="participants-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2 px-1">
           <h2 id="participants-heading" className={legend}>
             Participants ({rows.length})
           </h2>
-          <p className="text-sm text-slate-400">You&rsquo;ll choose dates and services below.</p>
+          <p className="text-sm text-slate-400">Each new person gets the same service as the one above.</p>
         </div>
         <ErrorText id="participants-error" message={errors.participants} />
 
@@ -397,6 +515,11 @@ export function BookingForm({
               <div className="flex items-center justify-between gap-3">
                 <p aria-hidden="true" className="text-lg font-semibold text-white">
                   Participant {i + 1}
+                  {joined.length ? (
+                    <span className="block text-base font-normal text-slate-400">
+                      {[...new Set(joined)].join(" + ")}
+                    </span>
+                  ) : null}
                 </p>
                 <div className="flex items-center gap-3">
                   {rows.length > 1 ? (
@@ -498,7 +621,7 @@ export function BookingForm({
                   <button
                     type="button"
                     onClick={() => updateRow(row.id, { upgrade: true })}
-                    className="mt-3 text-sm font-semibold text-ocean-light underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                    className="mt-3 text-left text-sm font-semibold text-ocean-light underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
                   >
                     Upgrade gear (graded mask, better fins, weight belt)
                   </button>
@@ -530,146 +653,6 @@ export function BookingForm({
           >
             <Plus aria-hidden="true" className="h-4 w-4" /> Add participant
           </button>
-        ) : null}
-      </section>
-
-      {/* Days: date, time and service per person */}
-      <section aria-labelledby="days-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
-          <h2 id="days-heading" className={legend}>
-            {days.length === 1 ? "Date & service" : `Dates & services (${days.length} days)`}
-          </h2>
-          <p className="text-sm text-slate-400">First-timers start with the Intro or Molchanovs Wave 1.</p>
-        </div>
-        <ErrorText id="days-error" message={errors.days} />
-
-        {days.map((day, j) => {
-          const d = `d${j}_`;
-          const all = plain(days, rows);
-          const dp = dayTotal(day);
-          const chosen = rows.some((r) => day.services[r.id] && day.services[r.id] !== NOT_JOINING);
-          // Dates picked for the other days, shaded in this day's calendar.
-          const taken = Object.fromEntries(
-            days.flatMap((o, k) => (k !== j && o.date ? [[o.date, `Day ${k + 1}`]] : []))
-          );
-          return (
-            <fieldset key={day.id} className={card}>
-              <legend className="sr-only">Day {j + 1}</legend>
-              <div className="flex items-center justify-between gap-3">
-                <p aria-hidden="true" className="text-lg font-semibold text-white">
-                  {days.length > 1 ? `Day ${j + 1}` : "Your session"}
-                  {day.date ? <span className="block text-base font-normal text-slate-400">{shortDay(day.date)}</span> : null}
-                </p>
-                <div className="flex items-center gap-3">
-                  {chosen ? (
-                    <span className="whitespace-nowrap rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
-                      {dp ? `DP ${formatPeso(dp)}` : "No DP"}
-                    </span>
-                  ) : null}
-                  {days.length > 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => removeDay(day.id)}
-                      className="flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
-                      aria-label={`Remove day ${j + 1}`}
-                    >
-                      <Trash2 aria-hidden="true" className="h-4 w-4" /> Remove
-                    </button>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="mt-4 grid gap-5 lg:grid-cols-2">
-                <div className="sm:max-w-md">
-                  <p className={label} aria-hidden>Preferred date</p>
-                  <DatePicker
-                    id={`${d}date`}
-                    name={`${d}date`}
-                    min={todayInManila()}
-                    blocked={blockedDays}
-                    defaultValue={day.date}
-                    taken={taken}
-                    invalid={!!errors[`${d}date`]}
-                    describedBy={errors[`${d}date`] ? `${d}date-error` : undefined}
-                    onChange={(date) => {
-                      clearError(`${d}date`);
-                      updateDay(day.id, { date });
-                    }}
-                  />
-                  <ErrorText id={`${d}date-error`} message={errors[`${d}date`]} />
-                </div>
-
-                <div className="space-y-5">
-                  <div>
-                    <label htmlFor={`${d}time`} className={label}>
-                      Preferred time <span className={optional}>(optional)</span>
-                    </label>
-                    <input
-                      id={`${d}time`}
-                      name={`${d}time`}
-                      value={day.time}
-                      onChange={(e) => updateDay(day.id, { time: e.target.value })}
-                      placeholder="e.g. 8AM, or flexible"
-                      className={input}
-                    />
-                  </div>
-
-                  {rows.map((row, i) => {
-                    const key = `${d}p${i}_service`;
-                    const value = day.services[row.id] ?? "";
-                    const options = servicesFor(row.experience, startedBefore(all, j, i));
-                    const blockedReason = (svc: string) => (day.date ? serviceBlockedMessage(svc, day.date, blockedDays) : null);
-                    return (
-                      <div key={row.id}>
-                        <label htmlFor={key} className={label}>
-                          {rows.length > 1 ? `${personName(row)}: service` : "Service"}
-                        </label>
-                        <select
-                          id={key}
-                          name={key}
-                          value={value}
-                          onChange={(e) => updateDay(day.id, { services: { ...day.services, [row.id]: e.target.value } })}
-                          required
-                          className={input}
-                          {...field(key)}
-                        >
-                          <option value="" disabled>
-                            Choose a service
-                          </option>
-                          {options.map((svc) => (
-                            <option key={svc} value={svc}>
-                              {svc}
-                              {blockedReason(svc) ? " (not available that day)" : ""}
-                            </option>
-                          ))}
-                          {rows.length > 1 ? <option value={NOT_JOINING}>Not joining this day</option> : null}
-                        </select>
-                        <ErrorText
-                          id={`${key}-error`}
-                          message={errors[key] ?? (value && value !== NOT_JOINING ? blockedReason(value) ?? undefined : undefined)}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </fieldset>
-          );
-        })}
-
-        {days.length < MAX_DAYS ? (
-          <div>
-            <button
-              type="button"
-              onClick={addDay}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
-            >
-              <Plus aria-hidden="true" className="h-4 w-4" /> Add another day
-            </button>
-            <p className="mt-2 px-1 text-sm text-slate-400">
-              Diving more than one day? The new day copies the one above; just change what&rsquo;s different.
-            </p>
-          </div>
         ) : null}
       </section>
 
