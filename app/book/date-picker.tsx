@@ -30,19 +30,21 @@ type Props = {
   name: string;
   min: string; // first day that can be chosen, YYYY-MM-DD
   blocked: BlockedDays;
+  defaultValue?: string; // pre-chosen day, YYYY-MM-DD
+  taken?: Record<string, string>; // days chosen elsewhere in the booking → label, e.g. "Day 1"
   invalid?: boolean;
   describedBy?: string;
   onChange?: (date: string) => void;
 };
 
-export function DatePicker({ id, name, min, blocked, invalid, describedBy, onChange }: Props) {
+export function DatePicker({ id, name, min, blocked, defaultValue = "", taken = {}, invalid, describedBy, onChange }: Props) {
   const minDay = toDay(min);
   const firstMonth = monthKey(minDay);
   const lastMonth = addMonths(firstMonth, MONTHS_AHEAD);
 
-  const [value, setValue] = useState("");
-  const [month, setMonth] = useState(firstMonth);
-  const [focusDay, setFocusDay] = useState(minDay);
+  const [value, setValue] = useState(defaultValue);
+  const [month, setMonth] = useState(defaultValue ? monthKey(toDay(defaultValue)) : firstMonth);
+  const [focusDay, setFocusDay] = useState(defaultValue ? toDay(defaultValue) : minDay);
   const grid = useRef<HTMLDivElement>(null);
 
   const isBlocked = (day: number) => isFullyBlocked(blocked[fromDay(day)]);
@@ -134,9 +136,10 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
           const shut = !past && isBlocked(day);
           const selected = value === fromDay(day);
           const some = !past && !shut ? partly(day) : undefined;
+          const other = !selected ? taken[fromDay(day)] : undefined; // chosen for another day of the booking
           const label = `${fmt(day, { weekday: "long", month: "long", day: "numeric" })}${
             shut ? ", unavailable" : some ? `, no ${some.map((g) => BLOCK_GROUP_LABEL[g]).join(" or ")}` : ""
-          }`;
+          }${other ? `, already chosen for ${other}` : ""}`;
           return (
             <button
               key={day}
@@ -156,7 +159,9 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
                     ? "cursor-not-allowed bg-ocean-900/40 text-slate-500 line-through decoration-rose-400/70"
                     : past
                       ? "cursor-not-allowed text-slate-700"
-                      : "text-slate-100 hover:bg-ocean-800"
+                      : other
+                        ? "bg-ocean-800/70 text-ocean-light hover:bg-ocean-800"
+                        : "text-slate-100 hover:bg-ocean-800"
               } ${day === minDay && !selected ? "ring-1 ring-inset ring-ocean/50" : ""}`}
             >
               <span className="leading-none">{new Date(day * DAY_MS).getUTCDate()}</span>
@@ -176,6 +181,12 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
             <span aria-hidden className="mr-1.5 text-slate-500 line-through decoration-rose-400/70">12</span>
             Crossed-out days are fully booked or closed.
           </p>
+          {Object.keys(taken).length ? (
+            <p>
+              <span aria-hidden className="mr-2 inline-block h-3 w-3 -translate-y-px rounded bg-ocean-800" />
+              Shaded: your other booking days.
+            </p>
+          ) : null}
           {Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
             <p>
               <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />

@@ -1,6 +1,6 @@
 "use server";
 
-import { downpaymentFor, type FieldErrors, parseBooking } from "@/lib/booking-request";
+import { bookingDownpayment, type FieldErrors, parseBooking } from "@/lib/booking-request";
 import { getBlockedDays } from "@/lib/blocked-dates";
 import { notifyBooking } from "@/lib/notify";
 
@@ -32,7 +32,7 @@ export async function submitBooking(
   return {
     status: "sent",
     name: data.contactName,
-    downpayment: downpaymentFor(data.participants),
+    downpayment: bookingDownpayment(data),
     receiptSent: Boolean(data.receipt),
   };
 }

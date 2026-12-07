@@ -15,13 +15,14 @@
 //                             "Add to Google Calendar" event (lib/calendar.ts)
 
 import {
-  type BookingRequest,
+  type Booking,
+  bookingDays,
+  bookingDownpayment,
   bookingSubject,
-  downpaymentFor,
   formatBooking,
   type Receipt,
 } from "@/lib/booking-request";
-import { googleCalendarLink } from "@/lib/calendar";
+import { dayButtonLabel, googleCalendarLink } from "@/lib/calendar";
 import { chatConfirmation, confirmationMessage, emailConfirmationLink, whatsappConfirmationLink } from "@/lib/confirmation";
 import { formatPeso, paymentInstructionsText } from "@/lib/payment";
 
@@ -45,8 +46,10 @@ const step = (title: string, hint: string) =>
 // After confirming: 1) save the calendar event (sends the invite), 2) send the client the confirmation.
 const CHANNEL_COLOR: Record<string, string> = { WhatsApp: "#25D366", Instagram: "#E4405F", Messenger: "#1877F2" };
 
+type CalendarLink = { label: string; url: string };
+
 const actionsHtml = (a: {
-  calendar: string;
+  calendar: CalendarLink[];
   method: string;
   handle: string;
   chat: { label: string; url: string | null; prefilled: boolean };
@@ -54,8 +57,11 @@ const actionsHtml = (a: {
   email: string;
   message: string;
 }) =>
-  step("1. Add to Google Calendar", "After confirming the booking: check the pre-filled event, then Save and send the invite.") +
-  `<p style="margin:0">${button(a.calendar, "📅 Add to Google Calendar", "#F15A24")}</p>` +
+  step(
+    a.calendar.length === 1 ? "1. Add to Google Calendar" : `1. Add to Google Calendar (one event per day, ${a.calendar.length} days)`,
+    "After confirming the booking: check the pre-filled event, then Save and send the invite."
+  ) +
+  `<p style="margin:0">${a.calendar.map((c) => button(c.url, `📅 ${escapeHtml(c.label)}`, "#F15A24")).join("")}</p>` +
   step(
     `2. Send the client their confirmation (prefers ${escapeHtml(a.method)}${a.handle ? `: ${escapeHtml(a.handle)}` : ""})`,
     a.chat.prefilled
@@ -167,8 +173,8 @@ async function sendTelegram(text: string, receipt?: Receipt, wanted: TelegramBut
   }
 }
 
-function guestConfirmationText(b: BookingRequest, summary: string) {
-  const total = downpaymentFor(b.participants);
+function guestConfirmationText(b: Booking, summary: string) {
+  const total = bookingDownpayment(b);
   const payment = !total
     ? "No downpayment is needed for certification courses. We'll send you the rate and schedule."
     : b.receipt
@@ -195,9 +201,14 @@ function guestConfirmationText(b: BookingRequest, summary: string) {
  * Notify the shop by email and Telegram in parallel. Succeeds if at least one
  * admin channel delivered, so a Telegram outage doesn't lose the booking.
  */
-export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }> {
+export async function notifyBooking(b: Booking): Promise<{ ok: boolean }> {
   const summary = formatBooking(b);
-  const calendarUrl = googleCalendarLink(b);
+  const days = bookingDays(b);
+  const bookedAt = new Date();
+  const calendar: CalendarLink[] = days.map((d) => ({
+    label: days.length === 1 ? "Add to Google Calendar" : dayButtonLabel(d),
+    url: googleCalendarLink(d, bookedAt),
+  }));
   const whatsappUrl = whatsappConfirmationLink(b);
   const chat = chatConfirmation(b);
   const method = b.contactMethod ?? "WhatsApp";
@@ -214,7 +225,7 @@ export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }>
         shopText,
         "",
         "1. Add to Google Calendar (after confirming):",
-        calendarUrl,
+        ...calendar.map((c) => (days.length === 1 ? c.url : `${c.label}: ${c.url}`)),
         "",
         `2. Send the client their confirmation (prefers ${method}${handle ? `: ${handle}` : ""}):`,
         chat.url ? `${method}: ${chat.url}` : `${method}: ${handle || "(no link, copy the message below)"}`,
@@ -224,12 +235,12 @@ export async function notifyBooking(b: BookingRequest): Promise<{ ok: boolean }>
         "Confirmation message to copy:",
         message,
       ].join("\n"),
-      html: textToHtml(shopText) + actionsHtml({ calendar: calendarUrl, method, handle, chat, whatsapp: whatsappUrl, email: emailUrl, message }),
+      html: textToHtml(shopText) + actionsHtml({ calendar, method, handle, chat, whatsapp: whatsappUrl, email: emailUrl, message }),
       replyTo: b.email,
       attachment: b.receipt,
     }),
     sendTelegram(`📩 ${bookingSubject(b)}\n\n${summary}`, b.receipt, [
-      { text: "📅 Add to Google Calendar", url: calendarUrl },
+      ...calendar.map((c) => ({ text: `📅 ${c.label}`, url: c.url })),
       { text: method === "WhatsApp" ? "💬 Send confirmation on WhatsApp" : `💬 Open ${method} chat (paste confirmation)`, url: chat.url },
     ]),
   ]);

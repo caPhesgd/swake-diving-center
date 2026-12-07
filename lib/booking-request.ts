@@ -23,8 +23,10 @@ export const FIRST_TIMER_SERVICES: readonly Service[] = [
   "Molchanovs Wave 1",
 ];
 
-export function servicesFor(experience: string): readonly Service[] {
-  return experience === "1st time" ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
+// startedEarlier: the person has an Intro or Wave 1 on an earlier day of the
+// same booking, so a first-timer can go on to fundives or line training.
+export function servicesFor(experience: string, startedEarlier = false): readonly Service[] {
+  return experience === "1st time" && !startedEarlier ? FIRST_TIMER_SERVICES : SERVICE_OPTIONS;
 }
 
 // Groups the shop can block separately in its "Swake blocking" calendar.
@@ -90,6 +92,9 @@ export type Transport = keyof typeof TRANSPORT_OPTIONS;
 export const TRANSPORT_KEYS = Object.keys(TRANSPORT_OPTIONS) as Transport[];
 
 export const MAX_PARTICIPANTS = 20;
+export const MAX_DAYS = 14;
+// Service value for "not joining this day" (groups where not everyone dives every day).
+export const NOT_JOINING = "none";
 export const MAX_RECEIPT_BYTES = 4 * 1024 * 1024; // must fit Vercel's 4.5 MB request limit
 
 // Service pre-selected for the first participant, e.g. /book?service=intro
@@ -112,19 +117,27 @@ export function serviceForParam(param: string | undefined): Service | "" {
   return topicService[PARAM_TOPIC[param]] ?? "";
 }
 
-export type Participant = {
+// A person in the group. Gear is chosen once and used on every day they dive.
+export type Person = {
   name: string;
   experience: Experience;
-  service: Service;
   fins: FinType | ""; // "" = no fins rented
   finSize: string;
   mask: MaskType | ""; // "" = no mask rented
   weightBelt: boolean;
 };
+// A person on one day, with that day's service.
+export type Participant = Person & { service: Service };
+
+// One day of a booking. services[i] is person i's service that day,
+// or NOT_JOINING.
+export type Day = { date: string; time: string; services: (Service | typeof NOT_JOINING)[] };
 
 export type Receipt = { filename: string; type: string; data: Uint8Array };
 
-export type BookingRequest = {
+// What the guest sends: the group, and one or more days, each with its own
+// date, time and service per person.
+export type Booking = {
   contactName: string;
   phone: string;
   email: string;
@@ -132,15 +145,26 @@ export type BookingRequest = {
   contactHandle?: string; // Messenger name/profile link or Instagram username
   transport?: Transport; // default "none"
   pickupLocation?: string; // required when transport isn't "none"
-  date: string; // YYYY-MM-DD
-  time: string;
-  participants: Participant[];
+  people: Person[];
+  days: Day[];
   notes: string;
   receipt?: Receipt;
 };
 
+// One day of a booking, with only the people diving that day
+// (used for that day's calendar event).
+export type BookingRequest = Omit<Booking, "people" | "days"> & {
+  date: string; // YYYY-MM-DD
+  time: string;
+  participants: Participant[];
+  dayNumber: number; // 1-based, in date order
+  dayCount: number;
+  bookingDownpayment: number; // for the whole booking, all days
+};
+
 // Error keys: contact fields, "participants", "consent", "receipt",
-// and per-participant fields as "p0_name", "p1_service", ...
+// per-person fields as "p0_name", "p1_experience", and per-day fields as
+// "d0_date", "d1_p0_service" (day 2, person 1's service).
 export type FieldErrors = Record<string, string>;
 
 const str = (v: FormDataEntryValue | null, max = 200) =>
@@ -151,8 +175,44 @@ export function todayInManila(now = new Date()) {
   return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
 }
 
-export function downpaymentFor(participants: Pick<Participant, "service">[]) {
+export function downpaymentFor(participants: { service: string }[]) {
   return participants.reduce((sum, p) => sum + (DOWNPAYMENT[p.service as Service] ?? 0), 0);
+}
+
+// Days in date order (days without a date last, in the order added).
+export function dayOrder(days: { date: string }[]): number[] {
+  return days
+    .map((_, j) => j)
+    .sort((a, b) => (days[a].date || "9999").localeCompare(days[b].date || "9999") || a - b);
+}
+
+// Whether person i has an Intro or Wave 1 on a day before day j.
+export function startedBefore(days: { date: string; services: readonly string[] }[], j: number, i: number) {
+  const order = dayOrder(days);
+  return order
+    .slice(0, order.indexOf(j))
+    .some((k) => FIRST_TIMER_SERVICES.includes(days[k].services[i] as Service));
+}
+
+// The whole booking, one entry per day in date order, with the people diving that day.
+export function bookingDays(b: Booking): BookingRequest[] {
+  const { people, days, ...rest } = b;
+  const total = bookingDownpayment(b);
+  return dayOrder(days).map((j, n) => ({
+    ...rest,
+    date: days[j].date,
+    time: days[j].time,
+    participants: people.flatMap((p, i) =>
+      days[j].services[i] && days[j].services[i] !== NOT_JOINING ? [{ ...p, service: days[j].services[i] as Service }] : []),
+    dayNumber: n + 1,
+    dayCount: days.length,
+    bookingDownpayment: total,
+  }));
+}
+
+// 20% of every session: each person, each day.
+export function bookingDownpayment(b: Pick<Booking, "days">) {
+  return b.days.reduce((sum, d) => sum + downpaymentFor(d.services.map((service) => ({ service }))), 0);
 }
 
 // Identify the receipt by its contents, not its name or claimed type.
@@ -177,19 +237,18 @@ const EXTENSION: Record<string, string> = {
 
 // blocked: days (and services) the shop has blocked in its calendar.
 export async function parseBooking(form: FormData, blocked: BlockedDays = {}): Promise<{
-  data: BookingRequest;
+  data: Booking;
   errors: FieldErrors;
 }> {
   const errors: FieldErrors = {};
 
   const count = Math.min(Number(str(form.get("participantCount"), 3)) || 0, MAX_PARTICIPANTS);
-  const participants: Participant[] = [];
+  const people: Person[] = [];
   for (let i = 0; i < count; i++) {
     const f = (k: string, max?: number) => str(form.get(`p${i}_${k}`), max);
-    const p: Participant = {
+    const p: Person = {
       name: f("name", 100),
       experience: f("experience", 20) as Experience,
-      service: f("service", 60) as Service,
       fins: (FIN_TYPES as string[]).includes(f("fins")) ? (f("fins") as FinType) : "",
       finSize: f("finSize", 40),
       mask: (MASK_TYPES as string[]).includes(f("mask")) ? (f("mask") as MaskType) : "",
@@ -198,15 +257,56 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
     if (!p.name) errors[`p${i}_name`] = "Please enter this participant’s name.";
     if (!(EXPERIENCE_OPTIONS as readonly string[]).includes(p.experience))
       errors[`p${i}_experience`] = "Please choose an experience level.";
-    if (!(SERVICE_OPTIONS as readonly string[]).includes(p.service))
-      errors[`p${i}_service`] = "Please choose a service.";
-    else if (p.experience === "1st time" && !FIRST_TIMER_SERVICES.includes(p.service))
-      errors[`p${i}_service`] = "First-timers can book Intro to Freediving or Molchanovs Wave 1.";
-    participants.push(p);
+    people.push(p);
   }
   if (count < 1) errors.participants = "Please add at least one participant.";
 
-  const data: BookingRequest = {
+  const dayCount = Math.min(Number(str(form.get("dayCount"), 3)) || 0, MAX_DAYS);
+  const days: Day[] = [];
+  for (let j = 0; j < dayCount; j++) {
+    days.push({
+      date: str(form.get(`d${j}_date`), 10),
+      time: str(form.get(`d${j}_time`), 60),
+      services: people.map((_, i) => str(form.get(`d${j}_p${i}_service`), 60) as Day["services"][number]),
+    });
+  }
+  if (count >= 1 && dayCount < 1) errors.days = "Please add at least one day.";
+
+  const today = todayInManila();
+  days.forEach((d, j) => {
+    const key = `d${j}_date`;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.date)) errors[key] = "Please choose a date.";
+    else if (d.date < today) errors[key] = "Please choose today or a later date.";
+    else if (isFullyBlocked(blocked[d.date]))
+      errors[key] = "Sorry, we’re fully booked or closed that day. Please choose another date, or message us on WhatsApp.";
+    else if (days.findIndex((other) => other.date === d.date) < j)
+      errors[key] = `You already chose this date for Day ${days.findIndex((other) => other.date === d.date) + 1}. Please choose another date.`;
+
+    d.services.forEach((s, i) => {
+      const key = `d${j}_p${i}_service`;
+      if (s === NOT_JOINING) {
+        if (people.length === 1) errors[key] = "Please choose a service.";
+        return;
+      }
+      if (!(SERVICE_OPTIONS as readonly string[]).includes(s)) errors[key] = "Please choose a service.";
+      else if (people[i].experience === "1st time" && !servicesFor("1st time", startedBefore(days, j, i)).includes(s))
+        errors[key] = "First-timers start with Intro to Freediving or Molchanovs Wave 1 (on this day or an earlier one).";
+      else if (!errors[`d${j}_date`]) {
+        const reason = serviceBlockedMessage(s, d.date, blocked);
+        if (reason) errors[key] = reason;
+      }
+    });
+    if (people.length > 1 && d.services.every((s) => s === NOT_JOINING))
+      errors[`d${j}_p0_service`] = "Please choose a service for at least one person on this day.";
+  });
+  if (days.length > 1)
+    people.forEach((p, i) => {
+      const key = `d0_p${i}_service`;
+      if (days.every((d) => d.services[i] === NOT_JOINING) && !errors[key])
+        errors[key] = `${p.name || `Participant ${i + 1}`} isn’t joining any day. Choose a service, or remove this participant.`;
+    });
+
+  const data: Booking = {
     contactName: str(form.get("contactName"), 100),
     phone: str(form.get("phone"), 40),
     email: str(form.get("email"), 120),
@@ -218,9 +318,8 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
       ? str(form.get("transport"), 20)
       : "none") as Transport,
     pickupLocation: str(form.get("pickupLocation"), 200),
-    date: str(form.get("date"), 10),
-    time: str(form.get("time"), 60),
-    participants,
+    people,
+    days,
     notes: str(form.get("notes"), 2000),
   };
 
@@ -242,18 +341,9 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
     data.pickupLocation = "";
   } else {
     if (!data.pickupLocation) errors.pickupLocation = "Please tell us where to pick you up (your accommodation or location).";
-    if (data.transport === "motorbike" && participants.length > 1)
+    if (data.transport === "motorbike" && people.length > 1)
       errors.transport = "The motorbike is for solo freedivers. For groups, please choose the cab.";
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.date = "Please choose a date.";
-  else if (data.date < todayInManila()) errors.date = "Please choose today or a later date.";
-  else if (isFullyBlocked(blocked[data.date]))
-    errors.date = "Sorry, we’re fully booked or closed that day. Please choose another date, or message us on WhatsApp.";
-  else
-    participants.forEach((p, i) => {
-      const reason = serviceBlockedMessage(p.service, data.date, blocked);
-      if (reason && !errors[`p${i}_service`]) errors[`p${i}_service`] = reason;
-    });
   if (form.get("consent") !== "yes")
     errors.consent = "Please agree to the terms, conditions and policy to continue.";
 
@@ -277,7 +367,7 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
 }
 
 // "Rent: Mask & snorkel, Plastic fins (size EU 42) ≈ ₱500/day"
-export function rentalText(p: Participant) {
+export function rentalText(p: Person & { service?: string }) {
   const items = gearItems(p);
   if (items.length === 0) return "no rental";
   const names = items.map(
@@ -302,21 +392,51 @@ export function contactLabel(b: Pick<BookingRequest, "contactMethod" | "contactH
   return `${method} – ${method === "Instagram" ? "@" : ""}${b.contactHandle}`;
 }
 
-export function formatBooking(b: BookingRequest): string {
-  const total = downpaymentFor(b.participants);
-  return [
+// "Mon, Dec 14 2026"
+function dayLabel(date: string) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" })
+    .formatToParts(new Date(`${date}T00:00:00Z`));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("weekday")}, ${get("month")} ${get("day")} ${get("year")}`;
+}
+
+export function formatBooking(b: Booking): string {
+  const total = bookingDownpayment(b);
+  const days = bookingDays(b);
+  const dp = (s: Service) => (DOWNPAYMENT[s] ? `DP ${formatPeso(DOWNPAYMENT[s])}` : "no DP");
+  const head = [
     `Contact: ${b.contactName}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
     `Preferred Contact: ${contactLabel(b)}`,
-    `Preferred Date & Time: ${b.date}${b.time ? `, ${b.time}` : ""}`,
-    `Transportation: ${transportLabel(b)}`,
-    "",
-    `Participants (${b.participants.length}):`,
-    ...b.participants.map((p, i) => {
-      const dp = DOWNPAYMENT[p.service];
-      return `${i + 1}. ${p.name} – ${p.experience} – ${p.service} – ${rentalText(p)} – ${dp ? `DP ${formatPeso(dp)}` : "no DP"}`;
-    }),
+  ];
+  const body =
+    days.length === 1
+      ? [
+          // One day: the familiar layout.
+          `Preferred Date & Time: ${days[0].date}${days[0].time ? `, ${days[0].time}` : ""}`,
+          `Transportation: ${transportLabel(b)}`,
+          "",
+          `Participants (${days[0].participants.length}):`,
+          ...days[0].participants.map(
+            (p, i) => `${i + 1}. ${p.name} – ${p.experience} – ${p.service} – ${rentalText(p)} – ${dp(p.service)}`,
+          ),
+        ]
+      : [
+          `Transportation: ${transportLabel(b)}${b.transport && b.transport !== "none" ? " (each day)" : ""}`,
+          "",
+          `Participants (${b.people.length}):`,
+          ...b.people.map((p, i) => `${i + 1}. ${p.name} – ${p.experience} – ${rentalText(p)}`),
+          "",
+          `Schedule (${days.length} days):`,
+          ...days.flatMap((d) => [
+            `Day ${d.dayNumber} – ${dayLabel(d.date)}${d.time ? `, ${d.time}` : ""}`,
+            ...d.participants.map((p) => `   • ${p.name} – ${p.service} – ${dp(p.service)}`),
+          ]),
+        ];
+  return [
+    ...head,
+    ...body,
     "",
     `Downpayment (${DOWNPAYMENT_PERCENT}%): ${total ? formatPeso(total) : "none required"}`,
     total ? `Receipt: ${b.receipt ? `attached (${b.receipt.filename})` : "not sent yet"}` : "",
@@ -327,11 +447,13 @@ export function formatBooking(b: BookingRequest): string {
     .join("\n");
 }
 
-export function bookingSubject(b: BookingRequest) {
-  const total = downpaymentFor(b.participants);
-  const pax = b.participants.length;
+export function bookingSubject(b: Booking) {
+  const total = bookingDownpayment(b);
+  const days = bookingDays(b);
+  const pax = b.people.length;
   const dp = total
     ? ` · DP ${formatPeso(total)}${b.receipt ? " · receipt attached" : " · no receipt yet"}`
     : "";
-  return `New booking: ${pax} pax on ${b.date}${dp}`;
+  const when = days.length === 1 ? `on ${days[0].date}` : `· ${days.length} days from ${days[0].date}`;
+  return `New booking: ${pax} pax ${when}${dp}`;
 }

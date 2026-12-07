@@ -14,12 +14,16 @@ import {
   type ContactMethod,
   EXPERIENCE_OPTIONS,
   type FieldErrors,
+  isFullyBlocked,
+  MAX_DAYS,
   MAX_PARTICIPANTS,
   MAX_RECEIPT_BYTES,
+  NOT_JOINING,
   parseBooking,
   type Service,
   serviceBlockedMessage,
   servicesFor,
+  startedBefore,
   todayInManila,
 } from "@/lib/booking-request";
 import { FIN_OPTIONS, FIN_TYPES, INTRO_SERVICE, MASK_OPTIONS, MASK_TYPES, WEIGHT_BELT } from "@/lib/gear";
@@ -40,7 +44,20 @@ const legend = "text-base font-semibold uppercase tracking-[0.2em] text-ocean";
 const tile =
   "flex items-center gap-3 rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3 text-base text-slate-200";
 
-type Row = { id: number; experience: string; service: string };
+type Row = { id: number; name: string; experience: string };
+// One day of the booking: services per person (by row id).
+type DayRow = { id: number; date: string; time: string; services: Record<number, string> };
+
+const nextDate = (date: string) => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+};
+// "Mon, Dec 14"
+const shortDay = (date: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(
+    new Date(`${date}T00:00:00Z`)
+  );
 
 function ErrorText({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -62,11 +79,12 @@ export function BookingForm({
   const [submitting, setSubmitting] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
-  const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
-  const [date, setDate] = useState(""); // chosen in the calendar, for per-service availability
+  const [rows, setRows] = useState<Row[]>([{ id: 1, name: "", experience: "" }]);
+  const [days, setDays] = useState<DayRow[]>([{ id: 1, date: "", time: "", services: { 1: defaultService } }]);
   const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
   const [transport, setTransport] = useState<Transport>("none");
   const nextId = useRef(2);
+  const nextDayId = useRef(2);
   const formRef = useRef<HTMLFormElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -82,8 +100,25 @@ export function BookingForm({
       return Object.keys(rest).length ? { status: "invalid", errors: rest } : { status: "idle" };
     });
 
-  const total = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
-  const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
+  // Days as the shared helpers see them: services in participant order.
+  const plain = (ds: DayRow[], rs: Row[]) => ds.map((d) => ({ date: d.date, services: rs.map((r) => d.services[r.id] ?? "") }));
+  const dayTotal = (d: DayRow) => downpaymentFor(rows.map((r) => ({ service: d.services[r.id] ?? "" })));
+  const total = days.reduce((sum, d) => sum + dayTotal(d), 0);
+  const hasCourse = days.some((d) => rows.some((r) => (d.services[r.id] ?? "").startsWith("Molchanovs")));
+  const personName = (r: Row) => r.name.trim() || `Participant ${rows.indexOf(r) + 1}`;
+
+  // Services that are no longer allowed (e.g. a first-timer without an Intro
+  // before that day) are cleared, so the guest picks again.
+  const tidy = (ds: DayRow[], rs: Row[]) =>
+    ds.map((d, j) => {
+      const services = { ...d.services };
+      rs.forEach((r, i) => {
+        const s = services[r.id];
+        if (s && s !== NOT_JOINING && !servicesFor(r.experience, startedBefore(plain(ds, rs), j, i)).includes(s as Service))
+          services[r.id] = "";
+      });
+      return { ...d, services };
+    });
 
   useEffect(() => {
     if (state.status === "invalid") {
@@ -98,33 +133,46 @@ export function BookingForm({
     }
   }, [state]);
 
-  const updateRow = (id: number, patch: Partial<Row>) =>
-    setRows((rs) =>
-      rs.map((r) => {
-        if (r.id !== id) return r;
-        const next = { ...r, ...patch };
-        if (next.service && !servicesFor(next.experience).includes(next.service as Service)) {
-          next.service = "";
-        }
-        return next;
-      })
-    );
-
-  const addRow = () => {
-    setRows((rs) => {
-      if (rs.length >= MAX_PARTICIPANTS) return rs;
-      const nextCount = rs.length + 1;
-      if (nextCount > 1 && transport === "motorbike") {
-        setTransport("none");
-      }
-      return [
-        ...rs,
-        { id: nextId.current++, experience: "", service: rs[rs.length - 1]?.service ?? "" },
-      ];
-    });
+  const updateRow = (id: number, patch: Partial<Row>) => {
+    const next = rows.map((r) => (r.id === id ? { ...r, ...patch } : r));
+    setRows(next);
+    if (patch.experience !== undefined) setDays((ds) => tidy(ds, next));
   };
 
-  const removeRow = (id: number) => setRows((rs) => rs.filter((r) => r.id !== id));
+  // A new participant gets the same service as the one above, on every day.
+  const addRow = () => {
+    if (rows.length >= MAX_PARTICIPANTS) return;
+    if (transport === "motorbike") setTransport("none");
+    const id = nextId.current++;
+    const prev = rows[rows.length - 1];
+    setRows([...rows, { id, name: "", experience: "" }]);
+    setDays((ds) => ds.map((d) => ({ ...d, services: { ...d.services, [id]: prev ? d.services[prev.id] ?? "" : "" } })));
+  };
+
+  const removeRow = (id: number) => {
+    const next = rows.filter((r) => r.id !== id);
+    setRows(next);
+    setDays((ds) => tidy(ds, next));
+  };
+
+  const updateDay = (id: number, patch: Partial<DayRow>) =>
+    setDays((ds) => tidy(ds.map((d) => (d.id === id ? { ...d, ...patch } : d)), rows));
+
+  // A new day copies the day before (same people, services and time) and
+  // starts on the following date, so a repeat booking is one click.
+  const addDay = () => {
+    if (days.length >= MAX_DAYS) return;
+    const last = days[days.length - 1];
+    let date = "";
+    if (last.date) {
+      date = nextDate(last.date);
+      const chosen = new Set(days.map((d) => d.date));
+      while (chosen.has(date) || isFullyBlocked(blockedDays[date])) date = nextDate(date);
+    }
+    setDays([...days, { id: nextDayId.current++, date, time: last.time, services: { ...last.services } }]);
+  };
+
+  const removeDay = (id: number) => setDays((ds) => tidy(ds.filter((d) => d.id !== id), rows));
 
   if (state.status === "sent") {
     const owesPayment = state.downpayment > 0 && !state.receiptSent;
@@ -257,6 +305,7 @@ export function BookingForm({
       </div>
       <input type="hidden" name="startedAt" value={startedAt} />
       <input type="hidden" name="participantCount" value={rows.length} />
+      <input type="hidden" name="dayCount" value={days.length} />
 
       {/* Contact person */}
       <fieldset className={card}>
@@ -312,28 +361,6 @@ export function BookingForm({
             <input id="email" name="email" type="email" autoComplete="email" required className={input} {...field("email")} />
             <ErrorText id="email-error" message={errors.email} />
           </div>
-          <div className="sm:col-span-2 sm:max-w-md">
-            <p className={label} aria-hidden>Preferred date</p>
-            <DatePicker
-              id="date"
-              name="date"
-              min={todayInManila()}
-              blocked={blockedDays}
-              invalid={!!errors.date}
-              describedBy={errors.date ? "date-error" : undefined}
-              onChange={(d) => {
-                clearError("date");
-                setDate(d);
-              }}
-            />
-            <ErrorText id="date-error" message={errors.date} />
-          </div>
-          <div className="sm:col-span-2 sm:max-w-md">
-            <label htmlFor="time" className={label}>
-              Preferred time <span className={optional}>(optional)</span>
-            </label>
-            <input id="time" name="time" placeholder="e.g. 8AM, or flexible" className={input} />
-          </div>
         </div>
       </fieldset>
 
@@ -343,14 +370,13 @@ export function BookingForm({
           <h2 id="participants-heading" className={legend}>
             Participants ({rows.length})
           </h2>
-          <p className="text-sm text-slate-400">First-timers can book the Intro or Molchanovs Wave 1.</p>
+          <p className="text-sm text-slate-400">You&rsquo;ll choose dates and services below.</p>
         </div>
         <ErrorText id="participants-error" message={errors.participants} />
 
         {rows.map((row, i) => {
           const p = `p${i}_`;
-          const options = servicesFor(row.experience);
-          const dp = row.service ? DOWNPAYMENT[row.service as Service] : undefined;
+          const hasIntro = days.some((d) => d.services[row.id] === INTRO_SERVICE);
           return (
             <fieldset key={row.id} className={card}>
               <legend className="sr-only">Participant {i + 1}</legend>
@@ -359,11 +385,6 @@ export function BookingForm({
                   Participant {i + 1}
                 </p>
                 <div className="flex items-center gap-3">
-                  {dp !== undefined ? (
-                    <span className="rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
-                      {dp ? `DP ${formatPeso(dp)}` : "No DP"}
-                    </span>
-                  ) : null}
                   {rows.length > 1 ? (
                     <button
                       type="button"
@@ -377,39 +398,18 @@ export function BookingForm({
                 </div>
               </div>
 
-              <div className="mt-4 grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor={`${p}name`} className={label}>Name</label>
-                  <input id={`${p}name`} name={`${p}name`} required className={input} {...field(`${p}name`)} />
-                  <ErrorText id={`${p}name-error`} message={errors[`${p}name`]} />
-                </div>
-
-                <div>
-                  <label htmlFor={`${p}service`} className={label}>Service</label>
-                  <select
-                    id={`${p}service`}
-                    name={`${p}service`}
-                    value={row.service}
-                    onChange={(e) => updateRow(row.id, { service: e.target.value })}
-                    required
-                    className={input}
-                    {...field(`${p}service`)}
-                  >
-                    <option value="" disabled>
-                      Choose a service
-                    </option>
-                    {options.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                        {date && serviceBlockedMessage(s, date, blockedDays) ? " (not available that day)" : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <ErrorText
-                    id={`${p}service-error`}
-                    message={errors[`${p}service`] ?? (date && row.service ? serviceBlockedMessage(row.service, date, blockedDays) ?? undefined : undefined)}
-                  />
-                </div>
+              <div className="mt-4 sm:max-w-md">
+                <label htmlFor={`${p}name`} className={label}>Name</label>
+                <input
+                  id={`${p}name`}
+                  name={`${p}name`}
+                  value={row.name}
+                  onChange={(e) => updateRow(row.id, { name: e.target.value })}
+                  required
+                  className={input}
+                  {...field(`${p}name`)}
+                />
+                <ErrorText id={`${p}name-error`} message={errors[`${p}name`]} />
               </div>
 
               <fieldset className="mt-5" {...field(`${p}experience`)}>
@@ -438,9 +438,10 @@ export function BookingForm({
                   Gear rental <span className={optional}>(optional)</span>
                 </legend>
                 <p className="mt-1 text-sm text-slate-400">Rates are per day, paid at the shop.</p>
-                {row.service === INTRO_SERVICE ? (
+                {hasIntro ? (
                   <p className="mt-2 rounded-xl border border-ocean/40 bg-ocean/10 px-4 py-2 text-sm text-ocean-light">
-                    Intro to Freediving already includes mask, snorkel &amp; plastic fins. Just tell us your size below.
+                    Intro to Freediving already includes mask, snorkel &amp; plastic fins
+                    {days.length > 1 ? " on the Intro day" : ""}. Just tell us your size below.
                   </p>
                 ) : null}
 
@@ -504,6 +505,146 @@ export function BookingForm({
           >
             <Plus aria-hidden="true" className="h-4 w-4" /> Add participant
           </button>
+        ) : null}
+      </section>
+
+      {/* Days: date, time and service per person */}
+      <section aria-labelledby="days-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+          <h2 id="days-heading" className={legend}>
+            {days.length === 1 ? "Date & service" : `Dates & services (${days.length} days)`}
+          </h2>
+          <p className="text-sm text-slate-400">First-timers start with the Intro or Molchanovs Wave 1.</p>
+        </div>
+        <ErrorText id="days-error" message={errors.days} />
+
+        {days.map((day, j) => {
+          const d = `d${j}_`;
+          const all = plain(days, rows);
+          const dp = dayTotal(day);
+          const chosen = rows.some((r) => day.services[r.id] && day.services[r.id] !== NOT_JOINING);
+          // Dates picked for the other days, shaded in this day's calendar.
+          const taken = Object.fromEntries(
+            days.flatMap((o, k) => (k !== j && o.date ? [[o.date, `Day ${k + 1}`]] : []))
+          );
+          return (
+            <fieldset key={day.id} className={card}>
+              <legend className="sr-only">Day {j + 1}</legend>
+              <div className="flex items-center justify-between gap-3">
+                <p aria-hidden="true" className="text-lg font-semibold text-white">
+                  {days.length > 1 ? `Day ${j + 1}` : "Your session"}
+                  {day.date ? <span className="block text-base font-normal text-slate-400">{shortDay(day.date)}</span> : null}
+                </p>
+                <div className="flex items-center gap-3">
+                  {chosen ? (
+                    <span className="whitespace-nowrap rounded-full bg-ocean-950/60 px-3 py-1 text-sm font-semibold text-ocean-light">
+                      {dp ? `DP ${formatPeso(dp)}` : "No DP"}
+                    </span>
+                  ) : null}
+                  {days.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeDay(day.id)}
+                      className="flex items-center gap-1 rounded-full px-2 py-1 text-sm font-semibold text-slate-400 transition hover:text-rose-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+                      aria-label={`Remove day ${j + 1}`}
+                    >
+                      <Trash2 aria-hidden="true" className="h-4 w-4" /> Remove
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                <div className="sm:max-w-md">
+                  <p className={label} aria-hidden>Preferred date</p>
+                  <DatePicker
+                    id={`${d}date`}
+                    name={`${d}date`}
+                    min={todayInManila()}
+                    blocked={blockedDays}
+                    defaultValue={day.date}
+                    taken={taken}
+                    invalid={!!errors[`${d}date`]}
+                    describedBy={errors[`${d}date`] ? `${d}date-error` : undefined}
+                    onChange={(date) => {
+                      clearError(`${d}date`);
+                      updateDay(day.id, { date });
+                    }}
+                  />
+                  <ErrorText id={`${d}date-error`} message={errors[`${d}date`]} />
+                </div>
+
+                <div className="space-y-5">
+                  <div>
+                    <label htmlFor={`${d}time`} className={label}>
+                      Preferred time <span className={optional}>(optional)</span>
+                    </label>
+                    <input
+                      id={`${d}time`}
+                      name={`${d}time`}
+                      value={day.time}
+                      onChange={(e) => updateDay(day.id, { time: e.target.value })}
+                      placeholder="e.g. 8AM, or flexible"
+                      className={input}
+                    />
+                  </div>
+
+                  {rows.map((row, i) => {
+                    const key = `${d}p${i}_service`;
+                    const value = day.services[row.id] ?? "";
+                    const options = servicesFor(row.experience, startedBefore(all, j, i));
+                    const blockedReason = (svc: string) => (day.date ? serviceBlockedMessage(svc, day.date, blockedDays) : null);
+                    return (
+                      <div key={row.id}>
+                        <label htmlFor={key} className={label}>
+                          {rows.length > 1 ? `${personName(row)}: service` : "Service"}
+                        </label>
+                        <select
+                          id={key}
+                          name={key}
+                          value={value}
+                          onChange={(e) => updateDay(day.id, { services: { ...day.services, [row.id]: e.target.value } })}
+                          required
+                          className={input}
+                          {...field(key)}
+                        >
+                          <option value="" disabled>
+                            Choose a service
+                          </option>
+                          {options.map((svc) => (
+                            <option key={svc} value={svc}>
+                              {svc}
+                              {blockedReason(svc) ? " (not available that day)" : ""}
+                            </option>
+                          ))}
+                          {rows.length > 1 ? <option value={NOT_JOINING}>Not joining this day</option> : null}
+                        </select>
+                        <ErrorText
+                          id={`${key}-error`}
+                          message={errors[key] ?? (value && value !== NOT_JOINING ? blockedReason(value) ?? undefined : undefined)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </fieldset>
+          );
+        })}
+
+        {days.length < MAX_DAYS ? (
+          <div>
+            <button
+              type="button"
+              onClick={addDay}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-ocean/50 px-4 py-4 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+            >
+              <Plus aria-hidden="true" className="h-4 w-4" /> Add another day
+            </button>
+            <p className="mt-2 px-1 text-sm text-slate-400">
+              Diving more than one day? The new day copies the one above; just change what&rsquo;s different.
+            </p>
+          </div>
         ) : null}
       </section>
 
@@ -575,20 +716,34 @@ export function BookingForm({
 
         {total > 0 ? (
           <>
-            <ul className="mt-3 space-y-1 text-base text-slate-400">
-              {rows
-                .filter((r) => r.service)
-                .map((r) => {
-                  const idx = rows.indexOf(r);
-                  const dp = DOWNPAYMENT[r.service as Service];
-                  return (
-                    <li key={r.id} className="flex justify-between gap-4">
-                      <span>Participant {idx + 1}: {r.service}</span>
-                      <span>{dp ? formatPeso(dp) : "No DP"}</span>
-                    </li>
-                  );
-                })}
-            </ul>
+            <div className="mt-3 space-y-3 text-base text-slate-400">
+              {days.map((day, j) => {
+                const lines = rows.filter((r) => day.services[r.id] && day.services[r.id] !== NOT_JOINING);
+                if (!lines.length) return null;
+                return (
+                  <div key={day.id}>
+                    {days.length > 1 ? (
+                      <p className="font-semibold text-slate-300">
+                        Day {j + 1}
+                        {day.date ? ` · ${shortDay(day.date)}` : ""}
+                      </p>
+                    ) : null}
+                    <ul className="space-y-1">
+                      {lines.map((r) => {
+                        const svc = day.services[r.id] as Service;
+                        const dp = DOWNPAYMENT[svc];
+                        return (
+                          <li key={r.id} className="flex justify-between gap-4">
+                            <span>{personName(r)}: {svc}</span>
+                            <span>{dp ? formatPeso(dp) : "No DP"}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
             <p className="mt-4 text-base text-slate-300">
               You can pay now and attach your receipt, or pay after we confirm availability.
             </p>
