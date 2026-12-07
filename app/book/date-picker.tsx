@@ -2,11 +2,13 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, useState } from "react";
-import { BLOCK_GROUP_LABEL, type BlockedDays, isFullyBlocked } from "@/lib/booking-request";
+import { BLOCK_GROUP_LABEL, type BlockedDays, isFullyBlocked, MAX_DAYS } from "@/lib/booking-request";
 
-// Month calendar for the booking date. Days before `min` and days the shop
-// has fully blocked can't be picked; days with only some services blocked
-// get a dot. The chosen day is sent as a hidden input.
+// Month calendar for the booking dates. Tap a day to choose it, tap more
+// days to book several, tap again to remove. Days before `min` and days the
+// shop has fully blocked can't be picked; days with only some services
+// blocked get a dot. The chosen days are sent as a hidden input
+// ("2026-12-14,2026-12-15").
 // Keyboard: arrows move by day/week, Home/End to week start/end,
 // Page Up/Down change month, Enter/Space choose.
 
@@ -32,7 +34,7 @@ type Props = {
   blocked: BlockedDays;
   invalid?: boolean;
   describedBy?: string;
-  onChange?: (date: string) => void;
+  onChange?: (dates: string[]) => void; // sorted
 };
 
 export function DatePicker({ id, name, min, blocked, invalid, describedBy, onChange }: Props) {
@@ -40,7 +42,8 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
   const firstMonth = monthKey(minDay);
   const lastMonth = addMonths(firstMonth, MONTHS_AHEAD);
 
-  const [value, setValue] = useState("");
+  const [values, setValues] = useState<string[]>([]);
+  const value = values[0] ?? "";
   const [month, setMonth] = useState(firstMonth);
   const [focusDay, setFocusDay] = useState(minDay);
   const grid = useRef<HTMLDivElement>(null);
@@ -76,9 +79,12 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
   const choose = (day: number) => {
     if (isPast(day) || isBlocked(day)) return;
     const date = fromDay(day);
-    setValue(date);
+    const next = values.includes(date)
+      ? values.filter((v) => v !== date)
+      : values.length < MAX_DAYS ? [...values, date].sort() : values;
+    setValues(next);
     setFocusDay(day);
-    onChange?.(date);
+    onChange?.(next);
   };
 
   const onKeyDown = (e: React.KeyboardEvent, day: number) => {
@@ -109,7 +115,7 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
       className={`mt-2 rounded-2xl border bg-ocean-950/70 p-3 sm:p-4 ${invalid ? "border-rose-400" : "border-ocean-800"}`}
     >
       <legend className="sr-only">Preferred date</legend>
-      <input type="hidden" name={name} value={value} />
+      <input type="hidden" name={name} value={values.join(",")} />
 
       <div className="flex items-center justify-between">
         <button type="button" className={navBtn} onClick={() => setMonth(addMonths(month, -1))} disabled={month <= firstMonth} aria-label="Previous month">
@@ -132,7 +138,7 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
         {days.map((day) => {
           const past = isPast(day);
           const shut = !past && isBlocked(day);
-          const selected = value === fromDay(day);
+          const selected = values.includes(fromDay(day));
           const some = !past && !shut ? partly(day) : undefined;
           const label = `${fmt(day, { weekday: "long", month: "long", day: "numeric" })}${
             shut ? ", unavailable" : some ? `, no ${some.map((g) => BLOCK_GROUP_LABEL[g]).join(" or ")}` : ""
@@ -170,12 +176,13 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
         })}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-2 text-sm">
+      <div className="mt-3 flex flex-col-reverse gap-2 text-sm">
         <div className="space-y-1 text-slate-400">
           <p>
             <span aria-hidden className="mr-1.5 text-slate-500 line-through decoration-rose-400/70">12</span>
             Crossed-out days are fully booked or closed.
           </p>
+          <p>Diving more than one day? Tap each date.</p>
           {Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
             <p>
               <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
@@ -183,16 +190,23 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
             </p>
           ) : null}
         </div>
-        <p aria-live="polite" className="text-right">
-          <span className="font-semibold text-ocean-light">
-            {value ? fmt(toDay(value), { weekday: "short", month: "short", day: "numeric", year: "numeric" }) : ""}
-          </span>
-          {value && blocked[value]?.length ? (
-            <span className="block text-amber-300">
-              Full that day: {blocked[value].map((g) => BLOCK_GROUP_LABEL[g]).join(", ")}
-            </span>
+        <div aria-live="polite">
+          {values.length ? (
+            <p className="font-semibold text-ocean-light">
+              {values.length > 1 ? `${values.length} days: ` : ""}
+              {values.map((v) => fmt(toDay(v), { weekday: "short", month: "short", day: "numeric" })).join(" · ")}
+              {values.length === 1 ? `, ${value.slice(0, 4)}` : ""}
+            </p>
           ) : null}
-        </p>
+          {values.map((v) =>
+            blocked[v]?.length ? (
+              <p key={v} className="text-amber-300">
+                {values.length > 1 ? `${fmt(toDay(v), { month: "short", day: "numeric" })} full: ` : "Full that day: "}
+                {blocked[v].map((g) => BLOCK_GROUP_LABEL[g]).join(", ")}
+              </p>
+            ) : null
+          )}
+        </div>
       </div>
     </fieldset>
   );

@@ -7,6 +7,9 @@ import {
   type BlockedDays,
   DOWNPAYMENT,
   downpaymentFor,
+  FUNDIVE_SERVICE,
+  nextDay,
+  shortDate,
   CONTACT_METHODS,
   TRANSPORT_KEYS,
   TRANSPORT_OPTIONS,
@@ -64,7 +67,8 @@ export function BookingForm({
   const [preparing, setPreparing] = useState(false);
   const [startedAt, setStartedAt] = useState(0);
   const [rows, setRows] = useState<Row[]>([{ id: 1, experience: "", service: defaultService }]);
-  const [date, setDate] = useState(""); // chosen in the calendar, for per-service availability
+  const [dates, setDates] = useState<string[]>([]); // chosen in the calendar, for per-service availability
+  const [fundiveNextDay, setFundiveNextDay] = useState(false);
   const [contactMethod, setContactMethod] = useState<ContactMethod>("WhatsApp");
   const [transport, setTransport] = useState<Transport>("none");
   const nextId = useRef(2);
@@ -91,7 +95,16 @@ export function BookingForm({
       return Object.keys(rest).length ? { status: "invalid", errors: rest } : { status: "idle" };
     });
 
-  const total = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
+  const perDay = downpaymentFor(rows.map((r) => ({ service: r.service as Service })));
+  const introCount = rows.filter((r) => r.service === INTRO_SERVICE).length;
+  // "Fundive the day after the Intro": only with a single date.
+  const nextDayDate = dates.length === 1 ? nextDay(dates[0]) : "";
+  const withFundive = fundiveNextDay && !!nextDayDate && introCount > 0;
+  const fundiveBlocked = nextDayDate ? serviceBlockedMessage(FUNDIVE_SERVICE, nextDayDate, blockedDays) : null;
+  const total = perDay * Math.max(1, dates.length) + (withFundive ? introCount * DOWNPAYMENT[FUNDIVE_SERVICE] : 0);
+  // The first chosen date a service is blocked on, if any.
+  const blockedReason = (service: string) =>
+    dates.map((d) => serviceBlockedMessage(service, d, blockedDays)).find(Boolean) ?? null;
   const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
 
   useEffect(() => {
@@ -323,7 +336,7 @@ export function BookingForm({
             <ErrorText id="email-error" message={errors.email} />
           </div>
           <div className="sm:col-span-2 sm:max-w-md">
-            <p className={label} aria-hidden>Preferred date</p>
+            <p className={label} aria-hidden>Preferred date(s)</p>
             <DatePicker
               id="date"
               name="date"
@@ -333,10 +346,41 @@ export function BookingForm({
               describedBy={errors.date ? "date-error" : undefined}
               onChange={(d) => {
                 clearError("date");
-                setDate(d);
+                clearError("fundiveNextDay");
+                setDates(d);
               }}
             />
             <ErrorText id="date-error" message={errors.date} />
+            {nextDayDate ? (
+              <div className="mt-3">
+                <label className={`${tile} items-start`}>
+                  <input
+                    type="checkbox"
+                    name="fundiveNextDay"
+                    value="yes"
+                    checked={fundiveNextDay}
+                    onChange={(e) => setFundiveNextDay(e.target.checked)}
+                    disabled={!!fundiveBlocked && !fundiveNextDay}
+                    className={`${box} mt-0.5`}
+                    {...field("fundiveNextDay")}
+                  />
+                  <span>
+                    Doing the Intro? Add a <strong className="text-white">Fundive with Guide</strong> the day after
+                    ({shortDate(nextDayDate)}) to try what you learned.
+                    <span className="block text-sm text-slate-400">
+                      For the Intro participants · DP {formatPeso(DOWNPAYMENT[FUNDIVE_SERVICE])} each
+                    </span>
+                  </span>
+                </label>
+                {fundiveBlocked ? <p className="mt-2 text-sm text-amber-300">{fundiveBlocked}</p> : null}
+                {fundiveNextDay && !introCount ? (
+                  <p className="mt-2 text-sm text-amber-300">
+                    Choose Intro to Freediving for at least one participant below to add the Fundive.
+                  </p>
+                ) : null}
+                <ErrorText id="fundiveNextDay-error" message={errors.fundiveNextDay} />
+              </div>
+            ) : null}
           </div>
           <div className="sm:col-span-2 sm:max-w-md">
             <label htmlFor="time" className={label}>
@@ -414,13 +458,13 @@ export function BookingForm({
                     {options.map((s) => (
                       <option key={s} value={s}>
                         {s}
-                        {date && serviceBlockedMessage(s, date, blockedDays) ? " (not available that day)" : ""}
+                        {blockedReason(s) ? ` (not available ${dates.length > 1 ? "on one of your dates" : "that day"})` : ""}
                       </option>
                     ))}
                   </select>
                   <ErrorText
                     id={`${p}service-error`}
-                    message={errors[`${p}service`] ?? (date && row.service ? serviceBlockedMessage(row.service, date, blockedDays) ?? undefined : undefined)}
+                    message={errors[`${p}service`] ?? (row.service ? blockedReason(row.service) ?? undefined : undefined)}
                   />
                 </div>
               </div>
@@ -608,11 +652,23 @@ export function BookingForm({
                   const dp = DOWNPAYMENT[r.service as Service];
                   return (
                     <li key={r.id} className="flex justify-between gap-4">
-                      <span>Participant {idx + 1}: {r.service}</span>
-                      <span>{dp ? formatPeso(dp) : "No DP"}</span>
+                      <span>
+                        Participant {idx + 1}: {r.service}
+                        {dates.length > 1 && dp ? ` × ${dates.length} days` : ""}
+                      </span>
+                      <span>{dp ? formatPeso(dp * Math.max(1, dates.length)) : "No DP"}</span>
                     </li>
                   );
                 })}
+              {withFundive ? (
+                <li className="flex justify-between gap-4">
+                  <span>
+                    Fundive on {shortDate(nextDayDate)}
+                    {introCount > 1 ? ` × ${introCount}` : ""}
+                  </span>
+                  <span>{formatPeso(introCount * DOWNPAYMENT[FUNDIVE_SERVICE])}</span>
+                </li>
+              ) : null}
             </ul>
             <p className="mt-4 text-base text-slate-300">
               You can pay now and attach your receipt, or pay after we confirm availability.

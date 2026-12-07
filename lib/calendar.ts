@@ -5,6 +5,7 @@
 // Title: colour dot per service, service first, then the contact name, e.g.
 //   🔵 1pax FUNDIVE – Celia Santos (time TBC)
 //   🟠🔵🟢 1pax INTRO + 2pax FUNDIVE + 1pax LINE TRAINING – Ana Cruz
+// Multi-day bookings get one event per day, titled "… (day 2/3)".
 // Description follows the shop's own format:
 //   DP: 300 (paid) / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
 // The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
@@ -151,7 +152,8 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
     .join(" + ");
   const fundiveTimeUnclear =
     kinds.includes("Fundive with Guide") && !wantsAfternoon(b.time) && !wantsMorning(b.time);
-  const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}`;
+  const dayTag = b.dayCount > 1 ? ` (day ${b.dayNumber}/${b.dayCount})` : "";
+  const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}${dayTag}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
   const slot = sessionSlot(b);
@@ -163,14 +165,20 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   const notes = b.notes.length > 500 ? `${b.notes.slice(0, 500)}…` : b.notes;
   const gear = perPerson(b, rental, "\n");
 
+  // Multi-day: this day's DP, then the whole booking's (paid once for all days).
+  const dpLine =
+    b.dayCount > 1
+      ? `DP: ${dp} this day, ${b.bookingDownpayment} for all ${b.dayCount} days (${b.bookingDownpayment ? (b.receipt ? "paid" : "unpaid") : "none"})`
+      : dp ? `DP: ${dp} (${b.receipt ? "paid" : "unpaid"})` : "DP: 0";
+
   const details = [
-    dp ? `DP: ${dp} (${b.receipt ? "paid" : "unpaid"})` : "DP: 0",
+    dpLine,
     `Booking date: ${shortDate(bookedAt)}`,
     "Booked thru: website",
     "",
     `Name: ${b.contactName}`,
     `No. of Participants: ${b.participants.length}`,
-    `Preferred Date & Time: ${longDate(b.date)}${b.time ? `, ${b.time}` : ""}`,
+    `Preferred Date & Time: ${longDate(b.date)}${b.time ? `, ${b.time}` : ""}${b.dayCount > 1 ? ` (day ${b.dayNumber} of ${b.dayCount})` : ""}`,
     `Transportation: ${transportLabel(b)}`,
     ...(b.transport && b.transport !== "none" ? [`Pickup time: ${timeLabel(pickupMinutes(b))}`] : []),
     `Selected Service(s): ${perPerson(b, (p) => p.service)}`,
@@ -200,6 +208,13 @@ export function staffGuests(env = process.env.BOOKING_CALENDAR_GUESTS ?? "") {
 
 // Event location: the shop's Google Maps listing (Google Calendar shows it as a link).
 export const CALENDAR_LOCATION = "https://maps.app.goo.gl/AyL8UoQzAsuWVVoZ7";
+
+// "Day 2 · Tue, Dec 15" (button labels for multi-day bookings)
+export function dayButtonLabel(b: BookingRequest) {
+  const d = new Date(`${b.date}T12:00:00+08:00`);
+  const when = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", weekday: "short", month: "short", day: "numeric" }).format(d);
+  return `Day ${b.dayNumber} · ${when}`;
+}
 
 export function googleCalendarLink(b: BookingRequest, bookedAt: Date = new Date()) {
   const e = calendarEvent(b, bookedAt);
