@@ -24,7 +24,7 @@ import {
   type Service,
   serviceBlockedMessage,
   servicesFor,
-  todayInManila,
+  firstBookableDate,
 } from "@/lib/booking-request";
 import { FIN_OPTIONS, FIN_TYPES, INTRO_SERVICE, MASK_OPTIONS, MASK_TYPES, WEIGHT_BELT } from "@/lib/gear";
 import { DOWNPAYMENT_PERCENT, formatPeso, POLICY_URL } from "@/lib/payment";
@@ -558,7 +558,7 @@ export function BookingForm({
             <DatePicker
               id="date"
               name="date"
-              min={todayInManila()}
+              min={firstBookableDate()}
               blocked={blockedDays}
               invalid={!!errors.date}
               describedBy={errors.date ? "date-error" : undefined}
@@ -568,6 +568,18 @@ export function BookingForm({
               }}
             />
             <ErrorText id="date-error" message={errors.date} />
+            <p className="mt-2 text-sm text-slate-400">
+              Bookings are for tomorrow onwards. Hoping to dive today?{" "}
+              <a
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-ocean-light underline underline-offset-4"
+              >
+                Message us on WhatsApp
+              </a>
+              .
+            </p>
           </div>
 
           <div className="space-y-5">
