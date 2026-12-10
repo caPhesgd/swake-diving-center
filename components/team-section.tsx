@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { InstagramLink } from "@/components/instagram-link";
 import { focusRing } from "@/components/lightbox";
 import { type TeamMember, teamSlug } from "@/lib/site-data";
 
@@ -69,6 +70,10 @@ export function TeamSection({ members }: TeamSectionProps) {
               <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
                 {member.certification}
               </p>
+            ) : null}
+
+            {member.instagram ? (
+              <InstagramLink handle={member.instagram} className="mt-2 text-sm" />
             ) : null}
 
             <p className="mt-4 text-base leading-7 text-slate-300">
@@ -143,6 +148,10 @@ export function TeamSection({ members }: TeamSectionProps) {
               <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
                 {member.certification}
               </p>
+            ) : null}
+
+            {member.instagram ? (
+              <InstagramLink handle={member.instagram} className="mt-2 justify-center text-sm" />
             ) : null}
 
             <div className="mt-auto w-full pt-4">

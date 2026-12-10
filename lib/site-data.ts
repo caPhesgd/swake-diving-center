@@ -18,6 +18,8 @@ export type TeamMember = {
   // Short name used on their page and in its address: "KC" → /team/kc
   nickname: string;
   takesBookings?: boolean;
+  // Instagram username without the @, shown on their page and About card.
+  instagram?: string;
   role: string;
   certification?: string;
   bio: string;
@@ -445,6 +447,7 @@ export const team: TeamMember[] = [
   {
     name: "Jether Serino",
     nickname: "Jether",
+    instagram: "jether.serino",
     role: "Freediving Instructor",
     certification: "Molchanovs W3 Instructor",
     bio: "Jether is a freediving instructor, competitive freediver, and visual artist based in Siquijor, and a member of AIDA Philippines. He leads Swake's courses, from intro sessions to Molchanovs Wave 3 certification. Outside the water, he works in fine art, and his work has appeared in Philippine art competitions, including the Jose T. Joya Awards. You'll see both sides in how he teaches: technical, patient, and attentive to detail.",
@@ -454,6 +457,7 @@ export const team: TeamMember[] = [
   {
     name: "Kalvin Klien Matas",
     nickname: "KC",
+    instagram: "_kalvinkleinmatas",
     role: "Master Freediver/Assistant Instructor",
     certification: "Molchanovs W3",
     bio: "KC has been diving the waters in Siquijor with Swake since 2019, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace.",
@@ -488,6 +492,7 @@ export const team: TeamMember[] = [
   {
     name: "Rexon Bongat",
     nickname: "Rexon",
+    instagram: "xonertangob",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
     bio: "Rexon began freediving in 2015 after joining as a guide at the sanctuary — about 10 years of diving experience. He serves as fundive guide, training safety, and Swake's videographer. His background as a fisherman gives him sharp instincts for reading currents and depth underwater. He dives with safety at the front of his mind, for himself and for guests.",
@@ -504,6 +509,7 @@ export const team: TeamMember[] = [
   {
     name: "John Lloyd Payla",
     nickname: "Lloyd",
+    instagram: "johnlloyd_payla",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
     bio: "Lloyd started out just tagging along on dives at Tulapos Marine Sanctuary since 2020. Also guides at Tulapos Marine Sanctuary. Outside diving: outdoor camping, basketball, and frisbee.",
@@ -512,6 +518,7 @@ export const team: TeamMember[] = [
   {
     name: "Soyinx Lazarte",
     nickname: "Soysoy",
+    instagram: "so_yinx",
     role: "Community President & Fundive Guide",
     certification: "Molchanovs W1",
     bio: "Soysoy started freediving in 2021, during the pandemic, with Swake's OGs. He serves as public servant to farmers and fishermen in San Juan outside diving. Known for patience, and reading sea conditions — he believes freediving is rare and amazing, since only 1 in 1000 people do it.",
@@ -530,6 +537,7 @@ export const team: TeamMember[] = [
   {
     name: "Sul Dahunan",
     nickname: "Sul",
+    instagram: "islandtour_dad",
     role: "Snorkeling guide",
     certification: "Candidate Molchanovs W1",
     bio: "Sul has been diving for 3 years since. He works as a DA-NIR staff and part-time guide/fundive videographer during weekends - playfully explore angles for a great shot.",

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookButton } from "@/components/book-button";
+import { InstagramLink } from "@/components/instagram-link";
 import { findTeamMember, site, team, teamSlug, type TeamMember } from "@/lib/site-data";
 
 // One page per team member, e.g. /team/kc — the link for their social bios.
@@ -109,6 +110,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
             {certification ? (
               <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">{certification}</p>
             ) : null}
+            {member.instagram ? <InstagramLink handle={member.instagram} className="mt-3 text-base" /> : null}
 
             <p className="mt-6 text-left text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{member.bio}</p>
 
