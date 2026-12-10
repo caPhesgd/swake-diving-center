@@ -15,6 +15,9 @@ export type ServiceSummary = {
 
 export type TeamMember = {
   name: string;
+  // Short name used on their page and in its address: "KC" → /team/kc
+  nickname: string;
+  takesBookings?: boolean;
   role: string;
   certification?: string;
   bio: string;
@@ -441,6 +444,7 @@ export const lineTrainingDetails: LineTrainingDetails = {
 export const team: TeamMember[] = [
   {
     name: "Jether Serino",
+    nickname: "Jether",
     role: "Freediving Instructor",
     certification: "Molchanovs W3 Instructor",
     bio: "Jether is a freediving instructor, competitive freediver, and visual artist based in Siquijor, and a member of AIDA Philippines. He leads Swake's courses, from intro sessions to Molchanovs Wave 3 certification. Outside the water, he works in fine art, and his work has appeared in Philippine art competitions, including the Jose T. Joya Awards. You'll see both sides in how he teaches: technical, patient, and attentive to detail.",
@@ -449,13 +453,15 @@ export const team: TeamMember[] = [
   },
   {
     name: "Kalvin Klien Matas",
+    nickname: "KC",
     role: "Master Freediver/Assistant Instructor",
     certification: "Molchanovs W3",
-    bio: "KC has been diving the waters in Siquijor wth Swake since 2019, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace.",
+    bio: "KC has been diving the waters in Siquijor with Swake since 2019, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace.",
     image: "/images/team/kc.webp",
   },
   {
     name: "Glee Joshua Bunado",
+    nickname: "Buds",
     role: "Master Freediver/Assistant Instructor",
     certification: "Molchanovs W3",
     bio: "Buds started freediving since childhood, exploring tide pools on weekends and holidays. He started training seriously in 2020 and earned his first certification in 2021. He assists in intro class for beginners and coaches line training for students refining form and depth technique. A chemical engineer now working as a software engineer, and active in various other sports in his free time. He teaches with patience above all, focusing on comfort and mastering equalization without rushing, and prefers dedicated line training over casual fundives, valuing the precision and deeper awareness.",
@@ -463,6 +469,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Bernard Serino",
+    nickname: "Bernard",
     role: "Co-founder & Master Freediver",
     certification: "Molchanovs W3",
     bio: "He loves freediving as much as learning, and it is something he will always go back to.",
@@ -470,6 +477,9 @@ export const team: TeamMember[] = [
   },
   {
     name: "Charisse Nicole Espinosa",
+    nickname: "Charisse",
+    // Admin: no "Book with …" button on their page.
+    takesBookings: false,
     role: "Co-founder & Admin Officer",
     certification: " ",
     bio: "A Certified Public Accountant whose career is mainly in the accounting and financial sectors. Alongside her profession, she has an immense dedication to Siquijor's freediving community.",
@@ -477,6 +487,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Rexon Bongat",
+    nickname: "Rexon",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
     bio: "Rexon began freediving in 2015 after joining as a guide at the sanctuary — about 10 years of diving experience. He serves as fundive guide, training safety, and Swake's videographer. His background as a fisherman gives him sharp instincts for reading currents and depth underwater. He dives with safety at the front of his mind, for himself and for guests.",
@@ -484,13 +495,15 @@ export const team: TeamMember[] = [
   },
   {
     name: "Jayson Abas",
+    nickname: "Jayson",
     role: "Fundive Guide/Content Creator",
     certification: "Molchanovs W2",
-    bio: "Jason started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
+    bio: "Jayson started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
     image: "/images/team/jayson.webp",
   },
   {
     name: "John Lloyd Payla",
+    nickname: "Lloyd",
     role: "Fundive Guide",
     certification: "Molchanovs W2",
     bio: "Lloyd started out just tagging along on dives at Tulapos Marine Sanctuary since 2020. Also guides at Tulapos Marine Sanctuary. Outside diving: outdoor camping, basketball, and frisbee.",
@@ -498,6 +511,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Soyinx Lazarte",
+    nickname: "Soysoy",
     role: "Community President & Fundive Guide",
     certification: "Molchanovs W1",
     bio: "Soysoy started freediving in 2021, during the pandemic, with Swake's OGs. He serves as public servant to farmers and fishermen in San Juan outside diving. Known for patience, and reading sea conditions — he believes freediving is rare and amazing, since only 1 in 1000 people do it.",
@@ -505,6 +519,9 @@ export const team: TeamMember[] = [
   },
   {
     name: "Reyida Keith Ocao",
+    nickname: "Keith",
+    // Admin: no "Book with …" button on their page.
+    takesBookings: false,
     role: "Admin Officer",
     certification: "Molchanovs W1",
     bio: "Keith started freediving in 2024 after encouragement from KC. She handles Swake's financial records and enjoys pickleball and nature trips. She is known to be patient, calm, and focused underwater, and is always chasing a bit more depth.",
@@ -512,6 +529,7 @@ export const team: TeamMember[] = [
   },
   {
     name: "Sul Dahunan",
+    nickname: "Sul",
     role: "Snorkeling guide",
     certification: "Candidate Molchanovs W1",
     bio: "Sul has been diving for 3 years since. He works as a DA-NIR staff and part-time guide/fundive videographer during weekends - playfully explore angles for a great shot.",
@@ -598,4 +616,12 @@ export function withAlts(images: string[]): GalleryImage[] {
     src,
     alt: imageAlts[src] ?? `Photo ${index + 1}`,
   }));
+}
+
+export function teamSlug(member: TeamMember) {
+  return member.nickname.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+export function findTeamMember(slug: string | undefined) {
+  return slug ? team.find((member) => teamSlug(member) === slug.toLowerCase()) : undefined;
 }
