@@ -455,7 +455,7 @@ export const team: TeamMember[] = [
     featured: true,
   },
   {
-    name: "Kalvin Klien Matas",
+    name: "Kalvin Klein Matas",
     nickname: "KC",
     instagram: "_kalvinkleinmatas",
     role: "Master Freediver/Assistant Instructor",
@@ -466,6 +466,7 @@ export const team: TeamMember[] = [
   {
     name: "Glee Joshua Bunado",
     nickname: "Buds",
+    instagram: "gleejoshuabunado",
     role: "Master Freediver/Assistant Instructor",
     certification: "Molchanovs W3",
     bio: "Buds started freediving since childhood, exploring tide pools on weekends and holidays. He started training seriously in 2020 and earned his first certification in 2021. He assists in intro class for beginners and coaches line training for students refining form and depth technique. A chemical engineer now working as a software engineer, and active in various other sports in his free time. He teaches with patience above all, focusing on comfort and mastering equalization without rushing, and prefers dedicated line training over casual fundives, valuing the precision and deeper awareness.",
@@ -501,6 +502,7 @@ export const team: TeamMember[] = [
   {
     name: "Jayson Abas",
     nickname: "Jayson",
+    instagram: "ur_islandpapi",
     role: "Fundive Guide/Content Creator",
     certification: "Molchanovs W2",
     bio: "Jayson started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
