@@ -814,7 +814,15 @@ export function BookingForm({
               view full policy
             </a>
             ), and to Swake using these details, including any health information I share, only
-            to arrange and run my booking.
+            to arrange and run my booking (
+            <a
+              href="/privacy"
+              target="_blank"
+              className="font-semibold text-ocean-light underline underline-offset-4"
+            >
+              privacy notice
+            </a>
+            ).
           </span>
         </label>
         <ErrorText id="consent-error" message={errors.consent} />
