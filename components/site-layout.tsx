@@ -119,6 +119,9 @@ export function SiteLayout({ children }: SiteLayoutProps) {
               {site.contact.email}
             </a>
             <p className="text-slate-400">{site.location.area}</p>
+            <Link href="/privacy" className="text-slate-400 transition hover:text-ocean">
+              Privacy notice
+            </Link>
           </div>
         </div>
       </footer>
