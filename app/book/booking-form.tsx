@@ -569,7 +569,7 @@ export function BookingForm({
             />
             <ErrorText id="date-error" message={errors.date} />
             <p className="mt-2 text-sm text-slate-400">
-              Bookings are for tomorrow onwards. Hoping to dive today?{" "}
+              Book by 11 PM the night before. Hoping to dive today or tomorrow morning?{" "}
               <a
                 href={whatsappLink}
                 target="_blank"
