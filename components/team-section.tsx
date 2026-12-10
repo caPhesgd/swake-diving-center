@@ -1,11 +1,9 @@
-
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import Link from "next/link";
 import { focusRing } from "@/components/lightbox";
-import { TeamBioModal } from "@/components/team-bio-modal";
-import type { TeamMember } from "@/lib/site-data";
+import { type TeamMember, teamSlug } from "@/lib/site-data";
 
 type TeamSectionProps = {
   members: TeamMember[];
@@ -21,15 +19,13 @@ function initials(name: string) {
 }
 
 export function TeamSection({ members }: TeamSectionProps) {
-  const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
-
   if (members.length === 0) return null;
 
   const featured = members.filter((member) => member.featured);
   const others = members.filter((member) => !member.featured);
 
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-14 lg:px-8">
+    <section id="team" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-14 lg:px-8">
       <h2 className="text-xl font-semibold text-white">
         Meet the team
       </h2>
@@ -78,6 +74,13 @@ export function TeamSection({ members }: TeamSectionProps) {
             <p className="mt-4 text-base leading-7 text-slate-300">
               {member.bio}
             </p>
+
+            <Link
+              href={`/team/${teamSlug(member)}`}
+              className={`mt-4 inline-block rounded text-xs font-semibold uppercase tracking-[0.12em] text-ocean transition hover:text-ocean-light ${focusRing}`}
+            >
+              View profile
+            </Link>
           </div>
         </div>
       ))}
@@ -147,26 +150,17 @@ export function TeamSection({ members }: TeamSectionProps) {
                 {member.bio}
               </p>
 
-              <button
-                type="button"
-                onClick={() => setSelectedMember(member)}
-                aria-haspopup="dialog"
-                className={`mt-2 rounded text-xs font-semibold uppercase tracking-[0.12em] text-ocean transition hover:text-ocean-light ${focusRing}`}
+              <Link
+                href={`/team/${teamSlug(member)}`}
+                aria-label={`Read more about ${member.name}`}
+                className={`mt-2 inline-block rounded text-xs font-semibold uppercase tracking-[0.12em] text-ocean transition hover:text-ocean-light ${focusRing}`}
               >
                 Read more
-              </button>
+              </Link>
             </div>
           </div>
         ))}
       </div>
-
-      {selectedMember !== null ? (
-        <TeamBioModal
-          member={selectedMember}
-          initials={initials(selectedMember.name)}
-          onClose={() => setSelectedMember(null)}
-        />
-      ) : null}
     </section>
   );
 }

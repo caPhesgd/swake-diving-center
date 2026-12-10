@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site-data";
+import { site, team, teamSlug } from "@/lib/site-data";
 
 // Date each page's content last changed (YYYY-MM-DD). Update a page's date
 // when you change its text, prices, or photos — search engines use this to
@@ -18,6 +18,8 @@ const routes: Record<string, string> = {
   "/locations/siquijor": "2026-11-18",
   "/dive-sites": "2026-11-29",
   "/privacy": "2026-12-10",
+  // Team pages (/team/kc …): update this date when a bio or photo changes.
+  ...Object.fromEntries(team.map((member) => [`/team/${teamSlug(member)}`, "2026-12-10"])),
 };
 
 export default function sitemap(): MetadataRoute.Sitemap {

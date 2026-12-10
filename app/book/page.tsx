@@ -3,6 +3,7 @@ import { PageHero } from "@/components/page-hero";
 import { getBlockedDays } from "@/lib/blocked-dates";
 import { whatsappLink } from "@/lib/booking";
 import { serviceForParam } from "@/lib/booking-request";
+import { findTeamMember } from "@/lib/site-data";
 import { BookingForm } from "./booking-form";
 
 export const metadata: Metadata = {
@@ -15,11 +16,15 @@ export const metadata: Metadata = {
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: { service?: string | string[] };
+  searchParams: { service?: string | string[]; guide?: string | string[] };
 }) {
   const param = Array.isArray(searchParams.service)
     ? searchParams.service[0]
     : searchParams.service;
+  // From a team member's page: /book?guide=kc
+  const guide = findTeamMember(
+    Array.isArray(searchParams.guide) ? searchParams.guide[0] : searchParams.guide,
+  );
   const blockedDays = await getBlockedDays();
 
   return (
@@ -33,7 +38,11 @@ export default async function BookPage({
 
       <section className="mx-auto max-w-3xl px-6 pb-12 lg:px-8">
         <div className="w-full">
-          <BookingForm defaultService={serviceForParam(param)} blockedDays={blockedDays} />
+          <BookingForm
+            defaultService={serviceForParam(param)}
+            defaultNotes={guide && guide.takesBookings !== false ? `Requested guide: ${guide.nickname}\n` : ""}
+            blockedDays={blockedDays}
+          />
         </div>
 
         <p className="mt-10 text-base text-slate-400">

@@ -58,9 +58,11 @@ function ErrorText({ id, message }: { id: string; message?: string }) {
 
 export function BookingForm({
   defaultService,
+  defaultNotes = "",
   blockedDays = {},
 }: {
   defaultService: string;
+  defaultNotes?: string;
   blockedDays?: BlockedDays;
 }) {
   const [state, setState] = useState<BookingState>({ status: "idle" });
@@ -797,7 +799,7 @@ export function BookingForm({
           <label htmlFor="notes" className={label}>
             Additional notes for us <span className={optional}>(optional)</span>
           </label>
-          <textarea id="notes" name="notes" rows={4} placeholder="e.g. health concerns, special requests, local or foreign diver (for course rates)" className={input} />
+          <textarea id="notes" name="notes" rows={4} defaultValue={defaultNotes} placeholder="e.g. health concerns, special requests, local or foreign diver (for course rates)" className={input} />
         </div>
 
         <label className="mt-6 flex items-start gap-3 text-base leading-7 text-slate-300">
