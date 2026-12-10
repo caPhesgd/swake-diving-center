@@ -175,6 +175,15 @@ export function todayInManila(now = new Date()) {
   return new Date(now.getTime() + 8 * 3600_000).toISOString().slice(0, 10);
 }
 
+// No same-day bookings, and bookings for tomorrow close at 11 PM tonight
+// (Philippine time), so the team has time to prepare.
+export const BOOKING_CUTOFF_HOUR = 23;
+export function firstBookableDate(now = new Date()) {
+  const tomorrow = nextDay(todayInManila(now));
+  const manilaHour = new Date(now.getTime() + 8 * 3600_000).getUTCHours();
+  return manilaHour >= BOOKING_CUTOFF_HOUR ? nextDay(tomorrow) : tomorrow;
+}
+
 export function downpaymentFor(participants: { service: string }[]) {
   return participants.reduce((sum, p) => sum + (DOWNPAYMENT[p.service as Service] ?? 0), 0);
 }
@@ -293,9 +302,11 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
     .slice(0, MAX_DAYS)
     .sort();
   const time = str(form.get("time"), 60);
-  const today = todayInManila();
+  const earliest = firstBookableDate();
   if (!dates.length || dates.some((d) => !/^\d{4}-\d{2}-\d{2}$/.test(d))) errors.date = "Please choose a date.";
-  else if (dates[0] < today) errors.date = "Please choose today or a later date.";
+  else if (dates[0] < earliest)
+    errors.date =
+      "Online bookings close at 11 PM the day before, and we don’t take same-day bookings online. Please choose a later date, or message us on WhatsApp.";
   else if (dates.some((d) => isFullyBlocked(blocked[d]))) {
     const shut = dates.filter((d) => isFullyBlocked(blocked[d])).map(shortDate).join(", ");
     errors.date = `Sorry, we’re fully booked or closed on ${shut}. Please choose another date, or message us on WhatsApp.`;
