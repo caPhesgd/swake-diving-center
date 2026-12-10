@@ -456,7 +456,7 @@ export const team: TeamMember[] = [
     nickname: "KC",
     role: "Master Freediver/Assistant Instructor",
     certification: "Molchanovs W3",
-    bio: "KC has been diving the waters in Siquijor wth Swake since 2019, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace.",
+    bio: "KC has been diving the waters in Siquijor with Swake since 2019, and for part of that time he was also working as a plane mechanic. He was the first to receive a client booking for a fundive as a Wave 1 certified diver. He has since become an official instructor assistant and now combines teaching with underwater videography and content creation. On land, he is a dominant pickleball player and also plays ultimate frisbee and surfs and skates, all at an easy pace.",
     image: "/images/team/kc.webp",
   },
   {
@@ -498,7 +498,7 @@ export const team: TeamMember[] = [
     nickname: "Jayson",
     role: "Fundive Guide/Content Creator",
     certification: "Molchanovs W2",
-    bio: "Jason started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
+    bio: "Jayson started freediving in October 2023, talked into it by his friend Pipay for the self-challenge — 3 years in now. He handles our media content, team training safety, and fundive guiding. Outside diving: surfskating, coffee, Dota, and tour guiding at waterfalls and island tours. Always checks water conditions and temperature first to dial in camera settings for smoother edits. He describes the feeling underwater as being one with the sea creatures, respectfully.",
     image: "/images/team/jayson.webp",
   },
   {
