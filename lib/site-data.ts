@@ -88,6 +88,7 @@ const contact = {
   facebook: "https://www.messenger.com/t/115348667850263",
   // Google Business Profile (share link from Google Maps)
   googleMaps: "https://maps.app.goo.gl/pJjqGGs3pJNucwXn9",
+  googleReview: "https://g.page/r/CdXooKCIaR5pEAE/review",
 };
 
 // Public profile pages (for search engines; the links above open chats).
