@@ -4,7 +4,7 @@ import { PageHero } from "@/components/page-hero";
 import { type MosaicPhoto, PhotoMosaic } from "@/components/photo-mosaic";
 import { TeamSection } from "@/components/team-section";
 import { ZoomableImage } from "@/components/zoomable-image";
-import { team } from "@/lib/site-data";
+import { profiles, team } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "About",
@@ -33,7 +33,7 @@ const photo = (n: number, width: number, height: number, alt: string): MosaicPho
 type Chapter = {
   years?: string;
   title: string;
-  paragraphs: string[];
+  paragraphs: React.ReactNode[];
   photos: MosaicPhoto[];
 };
 
@@ -76,7 +76,13 @@ const chapters: Chapter[] = [
   {
     title: "Swake today",
     paragraphs: [
-      "Today, Swake is a local freediving center in Siquijor offering Molchanovs Wave 1–3 certification, intro classes, fundive adventures, and regular training sessions.",
+      <>
+        Today, Swake is a local freediving center in Siquijor and an{" "}
+        <a href={profiles.molchanovsSchool} target="_blank" rel="noopener noreferrer" className="font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white">
+          official Molchanovs freediving school
+        </a>
+        , offering Molchanovs Wave 1–3 certification, intro classes, fundive adventures, and regular training sessions.
+      </>,
       "Growing as a group taught us that nothing in the ocean exists on its own, and that idea is at the heart of how we teach. We promote sustainable freediving and share our passion for mindfulness, marine conservation, community, and personal growth through self-challenge.",
       "We’re in these waters most days. We know how the sites change with the season, tide, current, light, and waves, and we plan every session around those conditions: personal and paced.",
     ],

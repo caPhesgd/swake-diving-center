@@ -1,4 +1,4 @@
-import { site } from "@/lib/site-data";
+import { profiles, site } from "@/lib/site-data";
 
 export function LocalBusinessJsonLd() {
   const jsonLd = {
@@ -17,7 +17,9 @@ export function LocalBusinessJsonLd() {
       addressRegion: "Siquijor",
       addressCountry: "PH",
     },
-    sameAs: [site.contact.instagram, site.contact.facebook],
+    geo: { "@type": "GeoCoordinates", ...site.location.geo },
+    hasMap: site.contact.googleMaps,
+    sameAs: [profiles.instagram, profiles.facebook, profiles.molchanovsSchool, site.contact.googleMaps],
   };
 
   return (

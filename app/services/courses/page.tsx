@@ -6,7 +6,7 @@ import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
 import { bookingPageFor, bookingPageForCourse } from "@/lib/booking";
-import { courseCards, withAlts } from "@/lib/site-data";
+import { courseCards, profiles, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Molchanovs Courses",
@@ -92,6 +92,14 @@ export default function CoursesPage() {
             </div>
           ))}
         </div>
+
+        <p className="mt-8 text-base leading-7 text-slate-300">
+          Swake is an official Molchanovs freediving school.{" "}
+          <a href={profiles.molchanovsSchool} target="_blank" rel="noopener noreferrer" className="font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white">
+            See our school on Molchanovs
+          </a>
+          .
+        </p>
       </section>
 
       <CtaStrip

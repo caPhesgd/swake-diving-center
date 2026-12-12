@@ -87,6 +87,26 @@ export default function ContactPage() {
             <p className="mt-4 text-base leading-7 text-slate-300">
               {site.location.note}
             </p>
+            <a
+              href={site.contact.googleMaps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 block font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white"
+            >
+              Find us on Google Maps
+            </a>
+            <p className="mt-6 text-base leading-7 text-slate-300">
+              Dived with us?{" "}
+              <a
+                href={site.contact.googleReview}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white"
+              >
+                Leave us a Google review
+              </a>
+              . It helps other divers find us.
+            </p>
             <p className="mt-4 text-sm text-slate-400">
               Registered business: {site.legalName}
             </p>

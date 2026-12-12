@@ -20,6 +20,8 @@ export type TeamMember = {
   takesBookings?: boolean;
   // Instagram username without the @, shown on their page and About card.
   instagram?: string;
+  // Official profiles (Molchanovs, AIDA…), shown as links on their page.
+  links?: { label: string; href: string }[];
   role: string;
   certification?: string;
   bio: string;
@@ -84,6 +86,17 @@ const contact = {
   whatsapp: whatsappLink,
   instagram: "https://ig.me/m/swakefreedivers_siquijor",
   facebook: "https://www.messenger.com/t/115348667850263",
+  // Google Business Profile (share link from Google Maps)
+  googleMaps: "https://maps.app.goo.gl/pJjqGGs3pJNucwXn9",
+  googleReview: "https://g.page/r/CdXooKCIaR5pEAE/review",
+};
+
+// Public profile pages (for search engines; the links above open chats).
+export const profiles = {
+  instagram: "https://www.instagram.com/swakefreedivers_siquijor/",
+  facebook: "https://www.facebook.com/SwakeFreediversSiquijor",
+  // Swake's official school page on Molchanovs Movement
+  molchanovsSchool: "https://move.molchanovs.com/freediving_school/swak%C4%93-freediving?tab=About",
 };
 
 const contactColors: Record<string, string> = {
@@ -116,6 +129,8 @@ export const site = {
   ],
   location: {
     area: "Sitio Sawang, Brgy. Tubod, San Juan, Siquijor",
+    // Sawang Point pin on our Google Business Profile
+    geo: { latitude: 9.1378097, longitude: 123.5190615 },
     province: "Siquijor, Philippines",
     note: "Exact dive sites depend on conditions for the day.",
   },
@@ -453,6 +468,16 @@ export const team: TeamMember[] = [
     name: "Jether Serino",
     nickname: "Jether",
     instagram: "jether.serino",
+    links: [
+      {
+        label: "Verified Molchanovs",
+        href: "https://move.molchanovs.com/user_profile/1672734975891x237889615665651800?tab=About%20me",
+      },
+      {
+        label: "AIDA athlete",
+        href: "https://www.aidainternational.org/Athletes/Profile-75021b96-d9e6-413b-a556-ed073450e350",
+      },
+    ],
     role: "Freediving Instructor",
     certification: "Molchanovs W3 Instructor",
     bio: "Jether is a freediving instructor, competitive freediver, and visual artist based in Siquijor, and a member of AIDA Philippines. He leads Swake's courses, from intro sessions to Molchanovs Wave 3 certification. Outside the water, he works in fine art, and his work has appeared in Philippine art competitions, including the Jose T. Joya Awards. You'll see both sides in how he teaches: technical, patient, and attentive to detail.",
@@ -480,6 +505,12 @@ export const team: TeamMember[] = [
   {
     name: "Bernard Serino",
     nickname: "Bernard",
+    links: [
+      {
+        label: "AIDA athlete",
+        href: "https://www.aidainternational.org/Athletes/Profile-b1c86ae4-2f38-4deb-b2a1-a6959d3d59c5",
+      },
+    ],
     role: "Co-founder & Master Freediver",
     certification: "Molchanovs W3",
     bio: "He loves freediving as much as learning, and it is something he will always go back to.",
