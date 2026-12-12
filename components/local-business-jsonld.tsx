@@ -7,7 +7,7 @@ export function LocalBusinessJsonLd() {
     name: site.name,
     alternateName: site.legalName,
     url: site.baseUrl,
-    description: site.description,
+    description: site.searchDescription,
     telephone: site.contact.phone,
     email: site.contact.email,
     address: {
