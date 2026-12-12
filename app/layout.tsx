@@ -7,10 +7,10 @@ import { site } from "@/lib/site-data";
 export const metadata: Metadata = {
   metadataBase: new URL(site.baseUrl),
   title: {
-    default: "Swake Freedivers Siquijor",
+    default: site.searchTitle,
     template: "%s | Swake Freedivers Siquijor",
   },
-  description: site.description,
+  description: site.searchDescription,
   keywords: [
     "freediving Siquijor",
     "freediving Philippines",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     type: "website",
     url: site.baseUrl,
     siteName: site.name,
-    title: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
+    title: site.searchTitle,
     description: site.tagline,
     locale: "en_PH",
     images: [
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
+    title: site.searchTitle,
     description: site.tagline,
     images: ["/og-image.jpg"],
   },

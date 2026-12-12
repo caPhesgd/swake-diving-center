@@ -97,6 +97,11 @@ export const site = {
   name: "Swake Freedivers Siquijor",
   description:
     "Freediving in Siquijor for first-timers and experienced divers.",
+  // Homepage title and description in Google results (keep the description
+  // under ~155 characters so it isn't cut off).
+  searchTitle: "Freediving in Siquijor – Lessons, Fundives & Courses | Swake Freedivers",
+  searchDescription:
+    "Learn to freedive in Siquijor with a local team: beginner intro sessions, guided fundives, line training and Molchanovs Wave 1–3 courses. Book online.",
   // Shown in link previews (Facebook, WhatsApp, Messenger…)
   tagline:
     "A Molchanovs-certified instructor, Wave 3 assistant instructors, depth athletes and guides. Small groups and a local team who’ll know you by name.",
