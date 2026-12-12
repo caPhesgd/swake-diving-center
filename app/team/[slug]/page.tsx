@@ -111,6 +111,18 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
               <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">{certification}</p>
             ) : null}
             {member.instagram ? <InstagramLink handle={member.instagram} className="mt-3 text-base" /> : null}
+            {member.molchanovsProfile ? (
+              <p className="mt-2">
+                <a
+                  href={member.molchanovsProfile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-base font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white"
+                >
+                  Verified Molchanovs instructor profile
+                </a>
+              </p>
+            ) : null}
 
             <p className="mt-6 text-left text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{member.bio}</p>
 

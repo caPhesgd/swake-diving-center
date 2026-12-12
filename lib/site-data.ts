@@ -20,6 +20,8 @@ export type TeamMember = {
   takesBookings?: boolean;
   // Instagram username without the @, shown on their page and About card.
   instagram?: string;
+  // Official Molchanovs instructor profile, shown on their page.
+  molchanovsProfile?: string;
   role: string;
   certification?: string;
   bio: string;
@@ -463,6 +465,7 @@ export const team: TeamMember[] = [
     name: "Jether Serino",
     nickname: "Jether",
     instagram: "jether.serino",
+    molchanovsProfile: "https://move.molchanovs.com/user_profile/1672734975891x237889615665651800?tab=About%20me",
     role: "Freediving Instructor",
     certification: "Molchanovs W3 Instructor",
     bio: "Jether is a freediving instructor, competitive freediver, and visual artist based in Siquijor, and a member of AIDA Philippines. He leads Swake's courses, from intro sessions to Molchanovs Wave 3 certification. Outside the water, he works in fine art, and his work has appeared in Philippine art competitions, including the Jose T. Joya Awards. You'll see both sides in how he teaches: technical, patient, and attentive to detail.",
