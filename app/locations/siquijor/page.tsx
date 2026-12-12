@@ -24,7 +24,15 @@ export default function SiquijorLocationPage() {
 
             <ul className="mt-5 space-y-3 text-base leading-7 text-slate-300">
               <li>
-                Our meeting point is in Sawang, Brgy. Tubod, San Juan during Amihan, and in Dumanhog, Siquijor during Habagat.
+                Our meeting point is in Sawang, Brgy. Tubod, San Juan during Amihan, and in Dumanhog, Siquijor during Habagat.{" "}
+                <a
+                  href={site.contact.googleMaps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white"
+                >
+                  See Sawang Point on Google Maps
+                </a>
               </li>
               <li>
                 Once your session is confirmed, we’ll send the exact location pin, arrival time, and what to bring.

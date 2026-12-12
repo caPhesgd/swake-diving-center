@@ -84,6 +84,14 @@ const contact = {
   whatsapp: whatsappLink,
   instagram: "https://ig.me/m/swakefreedivers_siquijor",
   facebook: "https://www.messenger.com/t/115348667850263",
+  // Google Business Profile (share link from Google Maps)
+  googleMaps: "https://maps.app.goo.gl/pJjqGGs3pJNucwXn9",
+};
+
+// Public profile pages (for search engines; the links above open chats).
+export const profiles = {
+  instagram: "https://www.instagram.com/swakefreedivers_siquijor/",
+  facebook: "https://www.facebook.com/SwakeFreediversSiquijor",
 };
 
 const contactColors: Record<string, string> = {
@@ -116,6 +124,8 @@ export const site = {
   ],
   location: {
     area: "Sitio Sawang, Brgy. Tubod, San Juan, Siquijor",
+    // Sawang Point pin on our Google Business Profile
+    geo: { latitude: 9.1378097, longitude: 123.5190615 },
     province: "Siquijor, Philippines",
     note: "Exact dive sites depend on conditions for the day.",
   },

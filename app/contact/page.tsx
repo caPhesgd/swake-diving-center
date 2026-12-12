@@ -87,6 +87,14 @@ export default function ContactPage() {
             <p className="mt-4 text-base leading-7 text-slate-300">
               {site.location.note}
             </p>
+            <a
+              href={site.contact.googleMaps}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-block font-semibold text-ocean-light underline underline-offset-4 transition hover:text-white"
+            >
+              Find us on Google Maps
+            </a>
             <p className="mt-4 text-sm text-slate-400">
               Registered business: {site.legalName}
             </p>
