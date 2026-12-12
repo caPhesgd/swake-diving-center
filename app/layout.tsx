@@ -33,6 +33,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  // Google Search Console ownership check (HTML tag method). Keep this, or
+  // Search Console loses access to the site.
+  verification: {
+    google: "TBcHRDZZh04Kl4jePBarTt90ri1DlEC5I-4Ab1Xqo0w",
+  },
   openGraph: {
     type: "website",
     url: site.baseUrl,
