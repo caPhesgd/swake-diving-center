@@ -95,6 +95,8 @@ const contact = {
 export const profiles = {
   instagram: "https://www.instagram.com/swakefreedivers_siquijor/",
   facebook: "https://www.facebook.com/SwakeFreediversSiquijor",
+  // Swake's official school page on Molchanovs Movement
+  molchanovsSchool: "https://move.molchanovs.com/freediving_school/swak%C4%93-freediving?tab=About",
 };
 
 const contactColors: Record<string, string> = {
@@ -504,10 +506,6 @@ export const team: TeamMember[] = [
     name: "Bernard Serino",
     nickname: "Bernard",
     links: [
-      {
-        label: "Molchanovs profile",
-        href: "https://move.molchanovs.com/profile/1671981772299x277541445420363740?tab=General",
-      },
       {
         label: "AIDA athlete profile",
         href: "https://www.aidainternational.org/Athletes/Profile-b1c86ae4-2f38-4deb-b2a1-a6959d3d59c5",

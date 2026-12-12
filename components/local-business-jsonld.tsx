@@ -19,7 +19,7 @@ export function LocalBusinessJsonLd() {
     },
     geo: { "@type": "GeoCoordinates", ...site.location.geo },
     hasMap: site.contact.googleMaps,
-    sameAs: [profiles.instagram, profiles.facebook, site.contact.googleMaps],
+    sameAs: [profiles.instagram, profiles.facebook, profiles.molchanovsSchool, site.contact.googleMaps],
   };
 
   return (
