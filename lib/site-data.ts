@@ -470,11 +470,11 @@ export const team: TeamMember[] = [
     instagram: "jether.serino",
     links: [
       {
-        label: "Verified Molchanovs instructor profile",
+        label: "Verified Molchanovs",
         href: "https://move.molchanovs.com/user_profile/1672734975891x237889615665651800?tab=About%20me",
       },
       {
-        label: "AIDA athlete profile",
+        label: "AIDA athlete",
         href: "https://www.aidainternational.org/Athletes/Profile-75021b96-d9e6-413b-a556-ed073450e350",
       },
     ],
@@ -507,7 +507,7 @@ export const team: TeamMember[] = [
     nickname: "Bernard",
     links: [
       {
-        label: "AIDA athlete profile",
+        label: "AIDA athlete",
         href: "https://www.aidainternational.org/Athletes/Profile-b1c86ae4-2f38-4deb-b2a1-a6959d3d59c5",
       },
     ],
