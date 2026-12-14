@@ -24,6 +24,8 @@ succeeds if at least one of the two is delivered. Code: `app/book/`,
 | `BOOKING_GUEST_CONFIRMATION` | after domain verification: `true` (emails the guest a copy) |
 | `BOOKING_CALENDAR_GUESTS` | staff emails, comma-separated, pre-invited on every "Add to Google Calendar" event (kept out of the code because this repo is public) |
 | `BOOKING_BLOCK_CALENDAR_ICS` | private iCal address of the "Swake blocking" Google Calendar (see below) |
+| `BOOKING_SCHEDULE_CALENDAR_ICS` | private iCal address of the shared Swake **bookings** calendar, used to count people booked per day (see Daily limits) |
+| `BOOKING_DAILY_LIMITS` | optional: usual people per day, e.g. `intro=6, fundive=10, line=6, courses=4` (these are the defaults if unset) |
 
 ### Blocking dates
 
@@ -54,6 +56,37 @@ Settings → *Integrate calendar* → copy **Secret address in iCal format** →
 paste it into `BOOKING_BLOCK_CALENDAR_ICS` in Vercel, then redeploy.
 Keep that address private. If it is missing or can't be read, no dates
 are blocked and bookings work as before.
+
+### Daily limits (max people per service per day)
+
+Each service has a limit of people per day: Intro 6, Fundive 10, Line
+Training 6, Molchanovs courses 4 (all courses together). When a service
+reaches its limit on a day it shows as full, exactly like `Intro full` on
+the blocking calendar. A guest asking for more people than the spots left
+sees "Only 2 spots left for Fundive with Guide on Mon, Dec 21…", and nearly
+full services show "(2 left)" in the service lists.
+
+**Who counts:** events on the shared **bookings calendar**. The site reads
+`Npax SERVICE` in each event title, which is how the "Add to Google
+Calendar" buttons in booking emails write them
+(`🟠🔵 2pax INTRO + 3pax FUNDIVE – Ana Cruz`). So a booking takes spots once
+staff add it to that calendar; deleting or cancelling the event frees them
+again (within 5 minutes). Bookings made by WhatsApp or walk-ins: add an
+event the same way, e.g. `2pax FUNDIVE – Walk-in`.
+
+**Changing limits:**
+- Usual limits: set `BOOKING_DAILY_LIMITS` in Vercel
+  (`intro=8, fundive=12, line=6, courses=4`), then redeploy.
+- One day only: add an event to the **blocking** calendar titled
+  `Fundive limit 15` (or `Intro limit 3`, or `Limit 4` for every service).
+  It changes that day's limit and doesn't block anything.
+
+Setup: in the shared bookings calendar's Settings → *Integrate calendar* →
+copy **Secret address in iCal format** → paste it into
+`BOOKING_SCHEDULE_CALENDAR_ICS` in Vercel, then redeploy. When staff click
+"Add to Google Calendar", they choose this calendar in the event's calendar
+dropdown. Without the address nothing is counted, and only the per-request
+limit applies. Code: `getAvailability()` in `lib/blocked-dates.ts`.
 
 ## Dive sites (`/dive-sites`)
 
