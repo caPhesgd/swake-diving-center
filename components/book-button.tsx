@@ -35,6 +35,8 @@ export function BookButton({
 }: BookButtonProps) {
   const padding = variant === "secondary" ? (size === "lg" ? "py-3.5 text-lg" : "py-2.5 text-base") : sizes[size];
   const classes = `${base} ${variants[variant]} ${padding} ${className}`;
+  // Lets the phone "Book online" bar hide while this button is on screen.
+  const marker = variant === "primary" ? { "data-book-button": "" } : {};
   const icon =
     variant === "primary" ? (
       <CalendarCheck aria-hidden="true" className={size === "lg" ? "h-6 w-6" : "h-5 w-5"} />
@@ -42,7 +44,7 @@ export function BookButton({
 
   if (href.startsWith("http")) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes} {...marker}>
         {icon}
         {children}
       </a>
@@ -50,7 +52,7 @@ export function BookButton({
   }
 
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} className={classes} {...marker}>
       {icon}
       {children}
       {variant === "secondary" ? <span aria-hidden="true">→</span> : null}

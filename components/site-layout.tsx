@@ -91,7 +91,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
           </nav>
 
           <div className="grid content-start gap-2.5 text-base">
-            <Link href="/book" className="font-semibold text-action transition hover:text-action-hover">
+            <Link href="/book" className="font-semibold text-white transition hover:text-ocean-light">
               Book online
             </Link>
             <a href={site.contact.whatsapp} target="_blank" rel="noopener noreferrer" className="text-slate-300 transition hover:text-white">
