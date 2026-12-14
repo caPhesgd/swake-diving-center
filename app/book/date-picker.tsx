@@ -205,7 +205,9 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
           <p>Diving more than one day? Tap each date.</p>
           {spotsFor ? (
             <p>Number under each date: spots left for your session that day.</p>
-          ) : null}
+          ) : (
+            <p>Pick a service above to see spots left on each date.</p>
+          )}
           {!spotsFor && Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
             <p>
               <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
