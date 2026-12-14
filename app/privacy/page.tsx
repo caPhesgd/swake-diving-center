@@ -144,13 +144,13 @@ const sections: { heading: string; body: React.ReactNode }[] = [
 export default function PrivacyPage() {
   return (
     <>
-      <PageHero eyebrow="Privacy" title="How we use your details" description={`Last updated ${LAST_UPDATED}`} narrow />
+      <PageHero title="How we use your details" description={`Last updated ${LAST_UPDATED}`} narrow />
 
       <section className="mx-auto max-w-3xl space-y-5 px-6 py-12 lg:px-8">
         {sections.map((s) => (
           <article
             key={s.heading}
-            className="rounded-3xl border border-ocean-800 bg-ocean-900 p-6 text-base leading-7 text-slate-300 [&_a]:font-semibold [&_a]:text-ocean-light [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1 [&_p+p]:mt-3 [&_p+ul]:mt-2 [&_ul+p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
+            className="border-b border-white/5 pb-8 text-base leading-7 text-slate-300 [&_a]:font-semibold [&_a]:text-ocean-light [&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1 [&_p+p]:mt-3 [&_p+ul]:mt-2 [&_ul+p]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
           >
             <h2 className="mb-3 text-xl font-semibold text-white">{s.heading}</h2>
             {s.body}

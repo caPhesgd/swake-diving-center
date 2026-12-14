@@ -7,6 +7,22 @@ import { ServiceCard } from "@/components/service-card";
 import { bookingPageFor } from "@/lib/booking";
 import { services, site } from "@/lib/site-data";
 
+// Three short reasons, shown under the sessions.
+const whySwake = [
+  {
+    title: "Local, from the start",
+    text: "Swake began as a Saturday freediving group of Siquijor locals. We dive these waters most days and know how they change.",
+  },
+  {
+    title: "Certified instruction",
+    text: "A Molchanovs instructor leads our courses, with Wave 3 assistant instructors, depth athletes and guides.",
+  },
+  {
+    title: "Small, unhurried groups",
+    text: "Every session is planned around the day’s sea conditions and your level, at a pace that feels right.",
+  },
+];
+
 export default function HomePage() {
   return (
     <>
@@ -40,94 +56,36 @@ export default function HomePage() {
         }
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="rounded-[2rem] border border-ocean-800 bg-ocean-900 p-8">
-            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
-              What we offer
-            </p>
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
-              {site.trustPoints?.map((point) => (
-                <div
-                  key={point}
-                  className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-4 text-base text-slate-300"
-                >
-                  {point}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-[2rem] border border-ocean-800 bg-gradient-to-br from-ocean/15 to-ocean-900 p-8">
-            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
-              Location
-            </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
-              {site.location.area}
-            </h2>
-            <p className="mt-4 text-base leading-7 font-medium text-ocean-light tracking-wide">
-              {site.location.note}
-            </p>
-            <div className="mt-2 space-y-3 text-base text-slate-200">
-              <p>Community: {site.name}</p>
-              <p>Registered name: {site.legalName}</p>
-              <p>Phone: {site.contact.phone}</p>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <BookButton href="/book">Book online</BookButton>
-              <Link
-                href="/locations/siquijor"
-                className="rounded-full border border-ocean-800 px-4 py-2 text-base font-semibold text-white"
-              >
-                View Location Page
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-6 py-6 lg:px-8 lg:py-10">
+      <section className="mx-auto max-w-6xl px-6 pb-8 pt-20 lg:px-8">
         <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
-              Services
-            </p>
-          </div>
-          <Link
-            href="/services"
-            className="hidden text-base font-semibold text-ocean md:block"
-          >
-            View all services
+          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Sessions</h2>
+          <Link href="/services" className="hidden text-base text-slate-300 transition hover:text-white md:block">
+            All sessions →
           </Link>
         </div>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
+        <div className="mt-10 grid gap-8 md:grid-cols-2">
           {services.map((service) => (
             <ServiceCard key={service.slug} service={service} />
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-6 py-10">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Link
-            href="/about"
-            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
-          >
-            <h3 className="text-lg font-semibold text-white">About Us</h3>
-          </Link>
-          <Link
-            href="/faq"
-            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
-          >
-            <h3 className="text-lg font-semibold text-white">FAQ</h3>
-          </Link>
-          <Link
-            href="/contact"
-            className="rounded-2xl border border-ocean-800 bg-ocean-900 p-4 text-center transition hover:bg-ocean-800"
-          >
-            <h3 className="text-lg font-semibold text-white">Contact Us</h3>
-          </Link>
+      <section className="mx-auto max-w-6xl px-6 pt-20 lg:px-8">
+        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Why Swake</h2>
+        <div className="mt-10 grid gap-10 md:grid-cols-3">
+          {whySwake.map((point) => (
+            <div key={point.title}>
+              <h3 className="text-xl font-semibold text-white">{point.title}</h3>
+              <p className="mt-3 text-base leading-7 text-slate-400">{point.text}</p>
+            </div>
+          ))}
         </div>
+        <p className="mt-10 text-base text-slate-400">
+          Based at {site.location.area}.{" "}
+          <Link href="/about" className="text-slate-200 transition hover:text-white">
+            Our story →
+          </Link>
+        </p>
       </section>
 
       <CtaStrip />

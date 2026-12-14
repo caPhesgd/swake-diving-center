@@ -44,7 +44,7 @@ export function PhotoMosaic({
               onClick={() => setOpenAt(index)}
               aria-haspopup="dialog"
               aria-label={`View larger: ${photo.alt}`}
-              className={`group block h-full cursor-zoom-in overflow-hidden rounded-2xl border border-ocean-800 bg-ocean-900 sm:h-auto sm:w-full ${focusRing}`}
+              className={`group block h-full cursor-zoom-in overflow-hidden rounded-2xl bg-ocean-900 sm:h-auto sm:w-full ${focusRing}`}
             >
               <Image
                 src={photo.src}

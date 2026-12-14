@@ -17,7 +17,7 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
       : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
-    <nav className="hidden items-center gap-5 xl:flex">
+    <nav className="hidden items-center gap-8 md:flex">
       {navItems.map((item) => {
         const active = isActive(item.href);
         return (
@@ -27,8 +27,8 @@ export function DesktopNav({ navItems }: { navItems: NavItem[] }) {
             aria-current={active ? "page" : undefined}
             className={
               active
-                ? "text-base font-semibold text-action transition hover:text-action-hover"
-                : "text-base text-slate-300 transition hover:text-ocean"
+                ? "text-base font-medium text-white"
+                : "text-base text-slate-400 transition hover:text-white"
             }
           >
             {item.label}

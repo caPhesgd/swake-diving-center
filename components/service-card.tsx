@@ -8,23 +8,23 @@ type ServiceCardProps = {
 
 export function ServiceCard({ service }: ServiceCardProps) {
   return (
-    <article className="overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 transition hover:border-ocean/40">
-      <div className="relative aspect-[16/10]">
+    <article className="group relative overflow-hidden rounded-3xl bg-ocean-900/60">
+      <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={service.image}
           alt={service.imageAlt}
           fill
           sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover"
+          className="object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
         />
       </div>
 
-      <div className="p-6">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ocean">
+      <div className="p-7">
+        <p className="text-base text-ocean-light">
           {service.priceLabel}
         </p>
 
-        <h2 className="mt-2 text-2xl font-semibold text-white">
+        <h2 className="mt-1 text-2xl font-semibold text-white">
           {service.title}
         </h2>
 
@@ -32,14 +32,13 @@ export function ServiceCard({ service }: ServiceCardProps) {
           {service.summary}
         </p>
 
-        <div className="mt-5">
-          <Link
-            href={service.href}
-            className="inline-flex rounded-full border border-ocean/50 px-5 py-2.5 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light focus-visible:ring-offset-2 focus-visible:ring-offset-ocean-950"
-          >
-            {service.ctaLabel}
-          </Link>
-        </div>
+        <Link
+          href={service.href}
+          className="mt-5 inline-flex items-center gap-2 rounded text-base font-semibold text-white after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+        >
+          {service.ctaLabel}
+          <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span>
+        </Link>
       </div>
     </article>
   );

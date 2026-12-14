@@ -24,7 +24,7 @@ export function DiveSiteCard({ site }: { site: DiveSite }) {
   const underwaterStart = site.land.length;
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900">
+    <article className="flex flex-col overflow-hidden rounded-3xl bg-ocean-900/60">
       {cover ? (
         <button
           type="button"
@@ -56,7 +56,7 @@ export function DiveSiteCard({ site }: { site: DiveSite }) {
 
         {site.underwater.length ? (
           <div className="mt-5">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ocean">Underwater</p>
+            <p className="text-base font-medium text-slate-300">Underwater</p>
             <div className="mt-3 grid grid-cols-4 gap-2">
               {site.underwater.slice(0, 4).map((f, i) => {
                 const index = underwaterStart + i;
@@ -68,7 +68,7 @@ export function DiveSiteCard({ site }: { site: DiveSite }) {
                     onClick={() => setOpenAt(index)}
                     aria-haspopup="dialog"
                     aria-label={`View larger: ${photos[index].alt}${more ? ` (and ${more} more)` : ""}`}
-                    className={`relative aspect-square cursor-zoom-in overflow-hidden rounded-xl border border-ocean-800 ${focusRing}`}
+                    className={`relative aspect-square cursor-zoom-in overflow-hidden rounded-xl ${focusRing}`}
                   >
                     <Image src={photos[index].src} alt={photos[index].alt} fill sizes="9rem" className="object-cover" />
                     {more ? (
@@ -88,7 +88,7 @@ export function DiveSiteCard({ site }: { site: DiveSite }) {
             href={site.maps}
             target="_blank"
             rel="noopener noreferrer"
-            className={`inline-flex items-center gap-2 rounded-full border border-ocean/50 px-5 py-2.5 text-base font-semibold text-ocean-light transition hover:border-ocean hover:bg-ocean-800 ${focusRing}`}
+            className={`inline-flex items-center gap-2 rounded text-base font-semibold text-white transition hover:text-ocean-light ${focusRing}`}
           >
             <MapPin aria-hidden="true" className="h-5 w-5" />
             Open in Google Maps

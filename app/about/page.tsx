@@ -111,14 +111,13 @@ export default function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About"
         title="A personal, mindful, safety-first approach to freediving in Siquijor"
         description="Swake (swa-kēh) is a community built around freediving, the ocean, and the people who share it."
       />
 
       {/* Main photo */}
       <section className="mx-auto max-w-6xl px-6 pt-12 lg:px-8">
-        <figure className="overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900">
+        <figure className="overflow-hidden rounded-3xl bg-ocean-900">
           <ZoomableImage
             src="/images/about/01.webp"
             alt="The Swake Freedivers community gathered under the Swake banner in an open-air bamboo hall"
@@ -149,7 +148,7 @@ export default function AboutPage() {
                 {block.chapters.map((chapter) => (
                   <div key={chapter.title}>
                     {chapter.years ? (
-                      <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+                      <p className="text-base font-medium text-ocean-light">
                         {chapter.years}
                       </p>
                     ) : null}

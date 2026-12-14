@@ -23,11 +23,11 @@ export function MobileNav({ navItems }: MobileNavProps) {
   }, [open]);
 
   return (
-    <div className="xl:hidden">
+    <div className="md:hidden">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-ocean-800"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full"
         aria-label={open ? "Close menu" : "Open menu"}
         aria-expanded={open}
         aria-controls="mobile-nav-panel"
@@ -54,7 +54,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
       {open ? (
         <div
           id="mobile-nav-panel"
-          className="fixed inset-x-0 top-[calc(100%+1px)] z-40 border-b border-ocean-800 bg-ocean-950"
+          className="fixed inset-x-0 top-[calc(100%+1px)] z-40 border-b border-white/5 bg-ocean-950"
         >
           <nav className="flex flex-col px-6 py-4">
             {navItems.map((item) => (
@@ -62,11 +62,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className={`border-b border-ocean-800/60 py-3 text-lg font-medium transition ${
-                  item.href === "/book"
-                    ? "font-semibold text-action hover:text-action-hover"
-                    : "text-slate-200 hover:text-ocean"
-                }`}
+                className="py-3 text-lg font-medium text-slate-200 transition hover:text-white"
               >
                 {item.label}
               </Link>
@@ -77,7 +73,7 @@ export function MobileNav({ navItems }: MobileNavProps) {
               onClick={() => setOpen(false)}
               className="mt-4 rounded-full bg-action px-4 py-3 text-center text-base font-semibold text-black transition hover:bg-action-hover"
             >
-              Book Now
+              Book online
             </Link>
           </nav>
         </div>

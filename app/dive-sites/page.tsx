@@ -18,7 +18,6 @@ export default function DiveSitesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Dive sites"
         title="Where we dive around Siquijor"
         description="We pick the site each day around the season, wind, current, and visibility, so it's calm and comfortable for your level."
         kicker={site.location.note}
@@ -26,7 +25,7 @@ export default function DiveSitesPage() {
 
       {OVERVIEW_MAP_EMBED ? (
         <section className="mx-auto max-w-6xl px-6 pt-12 lg:px-8">
-          <div className="overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900">
+          <div className="overflow-hidden rounded-3xl bg-ocean-900/60">
             <iframe
               src={OVERVIEW_MAP_EMBED}
               title="Map of Swake dive sites around Siquijor"
@@ -44,7 +43,7 @@ export default function DiveSitesPage() {
         const info = seasons[season];
         return (
           <section key={season} aria-labelledby={`${season}-heading`} className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">{info.months}</p>
+            <p className="text-base font-medium text-ocean-light">{info.months}</p>
             <h2 id={`${season}-heading`} className="mt-2 text-3xl font-bold tracking-tight text-white">
               {info.title}
             </h2>

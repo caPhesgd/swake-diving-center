@@ -13,13 +13,12 @@ export default function SiquijorLocationPage() {
   return (
     <>
       <PageHero
-        eyebrow="Location"
         title="Sawang Point, Brgy. Tubod, San Juan, Siquijor"
       />
 
       <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
         <div className="grid gap-6">
-          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
+          <div className="max-w-3xl">
             <h2 className="text-2xl font-semibold text-white">Notes</h2>
 
             <ul className="mt-5 space-y-3 text-base leading-7 text-slate-300">

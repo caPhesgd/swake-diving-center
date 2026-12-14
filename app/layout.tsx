@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter, Montserrat } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { SiteLayout } from "@/components/site-layout";
@@ -62,13 +63,17 @@ export const metadata: Metadata = {
   },
 };
 
+// Montserrat for headings (matches the logo), Inter for body text.
+const display = Montserrat({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
+const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
+
 export default function RootLayout({
   children,
 }: {
   children: ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body className="bg-ocean-950">
         <SiteLayout>{children}</SiteLayout>
       </body>

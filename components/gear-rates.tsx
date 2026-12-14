@@ -4,14 +4,14 @@ import { formatPeso } from "@/lib/payment";
 // Gear rental price list (from lib/gear.ts).
 export function GearRates({ className = "" }: { className?: string }) {
   return (
-    <section className={`rounded-3xl border border-ocean-800 bg-ocean-900 p-6 ${className}`}>
-      <h2 className="text-base font-semibold uppercase tracking-[0.2em] text-ocean">
+    <section className={className}>
+      <h2 className="text-xl font-semibold text-white">
         Gear rental
       </h2>
       <p className="mt-2 text-base text-slate-400">
         Per day. Bring your own if you have it; tick what you need on the booking form.
       </p>
-      <ul className="mt-4 divide-y divide-ocean-800">
+      <ul className="mt-4 divide-y divide-white/5">
         {GEAR_RATES.map((item) => (
           <li key={item.label} className="flex items-baseline justify-between gap-4 py-2.5 text-base">
             <span className="text-slate-200">
