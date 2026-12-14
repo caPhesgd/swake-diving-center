@@ -15,8 +15,8 @@ export default function HomePage() {
       <PageHero
         title={
           <>
-            <span className="font-bold text-white">World-class freediving,{" "}</span>
-            <span className="font-bold text-ocean-light">rooted in Siquijor</span>
+            <span className="font-bold text-white">Freediving in{" "}</span>
+            <span className="font-bold text-ocean-light">Siquijor</span>
           </>
         }
         description="A Molchanovs-certified instructor, Wave 3 assistant instructors, depth athletes and guides. Small groups and a local team who’ll know you by name, for first-timers and experienced divers alike."

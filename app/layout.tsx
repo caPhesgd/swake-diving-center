@@ -50,7 +50,7 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Swake Freedivers Siquijor – World-class freediving, rooted in Siquijor",
+        alt: "Swake Freedivers Siquijor – Freediving in Siquijor",
       },
     ],
   },
