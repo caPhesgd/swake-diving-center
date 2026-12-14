@@ -23,6 +23,8 @@ import {
   parseBooking,
   type Service,
   serviceBlockedMessage,
+  blockGroupFor,
+  type BlockGroup,
   type DailyLimits,
   type SpotsLeft,
   spotsLeftLabel,
@@ -131,6 +133,13 @@ export function BookingForm({
   const blockedReason = (service: string) =>
     dates.length === 1 ? serviceBlockedMessage(service, dates[0], blockedDays) : null;
   const hasCourse = rows.some((r) => r.service.startsWith("Molchanovs"));
+  // Spots left on a date for the services chosen on the participant cards
+  // (the tightest one when they differ), shown under each calendar date.
+  const chosenGroups = [...new Set(rows.map((r) => blockGroupFor(r.service)).filter((g): g is BlockGroup => !!g))];
+  const spotsFor = (date: string) =>
+    Math.min(
+      ...chosenGroups.map((g) => (blockedDays[date]?.includes(g) ? 0 : spotsLeft[date]?.[g] ?? limits[g] ?? 99)),
+    );
 
   useEffect(() => {
     if (state.status === "invalid") {
@@ -575,6 +584,8 @@ export function BookingForm({
                 clearError("date");
                 setDates(d);
               }}
+              spotsFor={chosenGroups.length ? spotsFor : undefined}
+              people={rows.length}
             />
             <ErrorText id="date-error" message={errors.date} />
             <p className="mt-2 text-sm text-slate-400">
