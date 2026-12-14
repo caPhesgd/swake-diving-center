@@ -16,19 +16,16 @@ export function CtaStrip({
   description = "Send us a booking request online with your preferred date and group size. We’ll confirm availability and help you choose the right session for your level, goals, and the day’s conditions in Siquijor.",
 }: CtaStripProps) {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
-      <div className="rounded-[2rem] border border-ocean-800 bg-ocean-900 p-8">
-        <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
-          Book with Swake
-        </p>
-        <h2 className="mt-3 text-3xl font-bold tracking-tight text-white">
+    <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+      <div className="rounded-[2rem] bg-gradient-to-br from-ocean-900 to-ocean-900/40 px-8 py-12 sm:px-12">
+        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           {title}
         </h2>
-        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
+        <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-300">
           {description}
         </p>
 
-        <div className="mt-6">
+        <div className="mt-8">
           <BookButton href={bookingPageFor(topic)} size="lg">
             Book online
           </BookButton>

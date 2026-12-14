@@ -34,16 +34,16 @@ export default function FundiveWithGuidePage() {
         <Gallery images={withAlts(fundiveDetails.gallery)} />
       )}
 
-      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="grid gap-6">
+      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="grid gap-12">
             <DetailList title="What’s included" items={fundiveDetails.inclusions} />
             <DetailList title="Not included" items={fundiveDetails.exclusions} />
           </div>
 
-          <div className="space-y-6 rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
+          <div className="space-y-10">
             <div>
-              <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
+              <p className="text-xl font-semibold text-white">
                 Transport add-ons (Optional)
               </p>
               <ul className="mt-4 space-y-3 text-base leading-7 text-slate-300">
@@ -53,8 +53,8 @@ export default function FundiveWithGuidePage() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-ocean-800 bg-ocean-950/60 p-5 text-base leading-7 text-slate-300">
-              <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
+            <div className="text-base leading-7 text-slate-300">
+              <p className="text-xl font-semibold text-white">
                 Good to know
               </p>
               <ul className="mt-3 space-y-2">
@@ -74,7 +74,7 @@ export default function FundiveWithGuidePage() {
           </div>
         </div>
 
-        <GearRates className="mt-6" />
+        <GearRates className="mt-16 max-w-2xl" />
       </section>
 
       <CtaStrip topic="fundive" />

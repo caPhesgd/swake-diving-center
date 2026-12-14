@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookButton } from "@/components/book-button";
 import { PageHero } from "@/components/page-hero";
 import { site } from "@/lib/site-data";
 
@@ -15,27 +14,19 @@ export default function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title={
-          <>
-            Message us via{" "}
-            <span className="text-[#25D366]">WhatsApp</span>,{" "}
-            <span className="text-[#E4405F]">Instagram</span>, or{" "}
-            <span className="text-[#1877F2]">Facebook</span>{" "}
-            to book a session or ask about availability.
-          </>
-        }
+        title="Get in touch"
+        description="Message us on WhatsApp, Instagram or Facebook to book a session or ask about availability."
       />
 
       <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
         <div className="grid gap-6 md:grid-cols-2 md:items-start">
-          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
+          <div>
             <h2 className="text-2xl font-semibold text-white">Direct channels</h2>
 
             <div className="mt-5 grid gap-4 text-base text-slate-300">
               <Link
                 href="/book"
-                className="rounded-2xl border border-action/40 bg-action/10 p-4 transition hover:border-action hover:bg-action/20"
+                className="rounded-2xl bg-action/10 p-4 transition hover:bg-action/20"
               >
                 <span className="font-semibold text-action">Book online:</span>{" "}
                 send a booking request form
@@ -45,7 +36,7 @@ export default function ContactPage() {
                 href={site.contact.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-2xl border border-ocean-800 bg-ocean-950/70 p-4 transition hover:border-ocean hover:bg-ocean-950"
+                className="rounded-2xl bg-ocean-900/60 p-4 transition hover:bg-ocean-900"
               >
                 <span className="text-[#25D366]">WhatsApp:</span> {site.contact.phone}
               </a>
@@ -54,7 +45,7 @@ export default function ContactPage() {
                 href={site.contact.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-2xl border border-ocean-800 bg-ocean-950/70 p-4 transition hover:border-ocean hover:bg-[#E4405F]/20"
+                className="rounded-2xl bg-ocean-900/60 p-4 transition hover:bg-ocean-900"
               >
                 <span className="text-[#E4405F]">Instagram:</span> @swakefreedivers_siquijor
               </a>
@@ -63,22 +54,22 @@ export default function ContactPage() {
                 href={site.contact.facebook}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-2xl border border-ocean-800 bg-ocean-950/70 p-4 transition hover:border-ocean hover:bg-[#1877F2]/20"
+                className="rounded-2xl bg-ocean-900/60 p-4 transition hover:bg-ocean-900"
               >
                 <span className="text-[#1877F2]">Facebook:</span> @SwakeFreediversSiquijor
               </a>
 
               <a
                 href={`mailto:${site.contact.email}`}
-                className="rounded-2xl border border-ocean-800 bg-ocean-950/70 p-4 transition hover:border-ocean hover:bg-[#1877F2]/20"
+                className="rounded-2xl bg-ocean-900/60 p-4 transition hover:bg-ocean-900"
               >
                 {site.contact.email}
               </a>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-ocean">
+          <div className="rounded-3xl bg-ocean-900/60 p-8">
+            <p className="text-base font-medium text-ocean-light">
               Planning your visit
             </p>
             <h2 className="mt-2 text-2xl font-semibold text-white">
@@ -111,13 +102,12 @@ export default function ContactPage() {
               Registered business: {site.legalName}
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
-              <BookButton href="/book">Book online</BookButton>
-              <Link
-                href="/locations/siquijor"
-                className="inline-flex items-center rounded-full border border-ocean-800 px-5 py-2.5 text-base font-semibold text-white transition hover:border-ocean hover:bg-ocean-800/60"
-              >
-                Location details
+            <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-base">
+              <Link href="/locations/siquijor" className="text-slate-200 transition hover:text-white">
+                Location details →
+              </Link>
+              <Link href="/faq" className="text-slate-200 transition hover:text-white">
+                Common questions →
               </Link>
             </div>
           </div>

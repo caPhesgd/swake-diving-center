@@ -16,8 +16,9 @@ const base =
 const variants = {
   // The one action we want people to take: Book online.
   primary:
-    "bg-action text-black shadow-lg shadow-action/25 hover:bg-action-hover hover:shadow-action/40",
-  secondary: "border border-white/20 text-white hover:border-white/40 hover:bg-ocean-800/60",
+    "bg-action text-black hover:bg-action-hover",
+  // Quiet text link for second choices ("See all sessions →").
+  secondary: "text-slate-200 underline-offset-8 hover:text-white hover:underline",
 };
 
 const sizes = {
@@ -32,7 +33,8 @@ export function BookButton({
   size = "md",
   className = "",
 }: BookButtonProps) {
-  const classes = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+  const padding = variant === "secondary" ? (size === "lg" ? "py-3.5 text-lg" : "py-2.5 text-base") : sizes[size];
+  const classes = `${base} ${variants[variant]} ${padding} ${className}`;
   const icon =
     variant === "primary" ? (
       <CalendarCheck aria-hidden="true" className={size === "lg" ? "h-6 w-6" : "h-5 w-5"} />
@@ -51,6 +53,7 @@ export function BookButton({
     <Link href={href} className={classes}>
       {icon}
       {children}
+      {variant === "secondary" ? <span aria-hidden="true">→</span> : null}
     </Link>
   );
 }

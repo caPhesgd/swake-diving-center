@@ -29,7 +29,7 @@ export function PageHero({
 }: PageHeroProps) {
   if (image || slides?.length) {
     return (
-      <section className="relative overflow-hidden border-b border-ocean-800 bg-ocean-950">
+      <section className="relative overflow-hidden bg-ocean-950">
         <div className="absolute inset-0">
           {slides?.length ? (
             <HeroSlideshow slides={slides} />
@@ -43,31 +43,31 @@ export function PageHero({
               sizes="100vw"
             />
           ) : null}
-          <div className="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/70 to-ocean-950/30" />
-          <div className="absolute inset-0 bg-gradient-to-r from-ocean-950/60 via-ocean-950/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ocean-950 via-ocean-950/40 to-ocean-950/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ocean-950/70 via-ocean-950/20 to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-6 py-24 lg:px-8 lg:py-36">
+        <div className="relative mx-auto max-w-6xl px-6 py-28 lg:px-8 lg:py-44">
           {eyebrow ? (
-            <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
+            <p className="text-base font-medium text-ocean-light">
               {eyebrow}
             </p>
           ) : null}
 
-          <h1 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
+          <h1 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
             {title}
           </h1>
 
-          <p className="mt-5 max-w-2xl text-lg leading-7 text-slate-200">
+          <p className="mt-6 max-w-xl text-lg leading-8 text-slate-200">
             {description}
           </p>
 
           {kicker ? (
-            <p className="mt-5 text-base font-medium text-ocean-light">{kicker}</p>
+            <p className="mt-5 text-base text-slate-400">{kicker}</p>
           ) : null}
 
           {actions ? (
-            <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
+            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">{actions}</div>
           ) : null}
         </div>
       </section>
@@ -75,32 +75,32 @@ export function PageHero({
   }
 
   return (
-    <section className="border-ocean-800 bg-ocean-950">
+    <section className="bg-ocean-950">
       <div
         className={`mx-auto px-6 lg:px-8 ${
-          narrow ? "max-w-3xl pb-6 pt-12 lg:pb-8 lg:pt-14" : "max-w-6xl py-16 lg:py-20"
+          narrow ? "max-w-3xl pb-6 pt-14 lg:pb-8 lg:pt-20" : "max-w-6xl pb-12 pt-20 lg:pb-16 lg:pt-28"
         }`}
       >
         {eyebrow ? (
-          <p className="text-base font-semibold uppercase tracking-[0.24em] text-ocean">
+          <p className="text-base font-medium text-ocean-light">
             {eyebrow}
           </p>
         ) : null}
 
-        <h1 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-5xl">
+        <h1 className="mt-3 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
           {title}
         </h1>
 
-        <p className="mt-5 max-w-2xl text-lg leading-7 text-slate-300">
+        <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
           {description}
         </p>
 
         {kicker ? (
-          <p className="mt-5 text-base font-medium text-ocean-light">{kicker}</p>
+          <p className="mt-5 text-base text-slate-400">{kicker}</p>
         ) : null}
 
         {actions ? (
-          <div className="mt-8 flex flex-wrap gap-3">{actions}</div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">{actions}</div>
         ) : null}
       </div>
     </section>

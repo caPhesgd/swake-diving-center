@@ -21,7 +21,6 @@ export default function CoursesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Courses"
         title="Molchanovs Certification Courses"
         description="Structured training for divers building a safer foundation, better technique, and more depth comfort."
         kicker="Wave 1 - 3"
@@ -34,18 +33,18 @@ export default function CoursesPage() {
 
       {courseGallery.length > 0 && <Gallery images={withAlts(courseGallery)} />}
 
-      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
+      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-2">
           {courseCards.map((course) => (
             <div
               key={course.title}
-              className="rounded-3xl border border-ocean-800 bg-ocean-900 p-8"
+              className="rounded-3xl bg-ocean-900/60 p-8"
             >
-              <h2 className="text-3xl font-bold uppercase tracking-[0.24em] text-white">
+              <h2 className="text-2xl font-semibold text-white">
                 {course.title}
               </h2>
 
-              <p className="mt-sm text-base font-semibold text-white">
+              <p className="mt-2 text-base text-slate-300">
                 {course.duration}
               </p>
 

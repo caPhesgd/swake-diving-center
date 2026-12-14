@@ -15,13 +15,12 @@ export default function ServicesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Services"
         title="Freediving sessions in Siquijor"
         description="Explore intro to freediving, line training, certification courses, and guided fundives with local, safety-first instruction in Siquijor."
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
+      <section className="mx-auto max-w-6xl px-6 py-16 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-2">
           {services.map((service) => (
             <ServiceCard key={service.slug} service={service} />
           ))}

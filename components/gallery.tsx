@@ -29,7 +29,7 @@ export function Gallery({ images }: GalleryProps) {
               onClick={() => setOpenAt(index)}
               aria-haspopup="dialog"
               aria-label={`View larger: ${image.alt}`}
-              className={`relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-ocean-800 bg-ocean-900 ${focusRing}`}
+              className={`relative aspect-[4/5] w-full overflow-hidden rounded-3xl bg-ocean-900 ${focusRing}`}
             >
               <Image
                 src={image.src}

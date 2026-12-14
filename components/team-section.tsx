@@ -36,12 +36,12 @@ export function TeamSection({ members }: TeamSectionProps) {
           key={member.name}
           className="
             mt-6 flex flex-col items-center gap-6
-            rounded-3xl border border-ocean/40
-            bg-ocean-900 p-6 text-center
+            rounded-3xl
+            bg-ocean-900/60 p-6 text-center
             sm:flex-row sm:items-center sm:gap-10 sm:p-10 sm:text-left
           "
         >
-          <div className="relative h-48 w-48 shrink-0 overflow-hidden rounded-full border border-ocean/40 bg-ocean-950/70 sm:h-60 sm:w-60">
+          <div className="relative h-48 w-48 shrink-0 overflow-hidden rounded-full bg-ocean-900 sm:h-60 sm:w-60">
             {member.image ? (
               <Image
                 src={member.image}
@@ -67,7 +67,7 @@ export function TeamSection({ members }: TeamSectionProps) {
             </p>
 
             {member.certification ? (
-              <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
+              <p className="mt-1 text-sm text-slate-400">
                 {member.certification}
               </p>
             ) : null}
@@ -82,7 +82,7 @@ export function TeamSection({ members }: TeamSectionProps) {
 
             <Link
               href={`/team/${teamSlug(member)}`}
-              className={`mt-4 inline-block rounded text-xs font-semibold uppercase tracking-[0.12em] text-ocean transition hover:text-ocean-light ${focusRing}`}
+              className={`mt-4 inline-block rounded text-sm font-semibold text-ocean-light transition hover:text-white ${focusRing}`}
             >
               View profile
             </Link>
@@ -115,12 +115,11 @@ export function TeamSection({ members }: TeamSectionProps) {
             className="
               flex w-[82%] min-w-[82%] shrink-0 snap-center
               flex-col rounded-3xl
-              border border-ocean-800
-              bg-ocean-900 p-6 text-center
+              bg-ocean-900/60 p-6 text-center
               sm:w-auto sm:min-w-0
             "
           >
-            <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-full border border-ocean/40 bg-ocean-950/70">
+            <div className="relative mx-auto h-24 w-24 shrink-0 overflow-hidden rounded-full bg-ocean-900">
               {member.image ? (
                 <Image
                   src={member.image}
@@ -145,7 +144,7 @@ export function TeamSection({ members }: TeamSectionProps) {
             </p>
 
             {member.certification ? (
-              <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">
+              <p className="mt-1 text-sm text-slate-400">
                 {member.certification}
               </p>
             ) : null}
@@ -162,7 +161,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               <Link
                 href={`/team/${teamSlug(member)}`}
                 aria-label={`Read more about ${member.name}`}
-                className={`mt-2 inline-block rounded text-xs font-semibold uppercase tracking-[0.12em] text-ocean transition hover:text-ocean-light ${focusRing}`}
+                className={`mt-2 inline-block rounded text-sm font-semibold text-ocean-light transition hover:text-white ${focusRing}`}
               >
                 Read more
               </Link>

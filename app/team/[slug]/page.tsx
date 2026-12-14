@@ -58,7 +58,7 @@ function Portrait({
   priority?: boolean;
 }) {
   return (
-    <div className={`relative overflow-hidden border border-ocean/40 bg-ocean-950/70 ${className}`}>
+    <div className={`relative overflow-hidden bg-ocean-900 ${className}`}>
       {member.image ? (
         <Image src={member.image} alt={member.name} fill sizes={sizes} className="object-cover" priority={priority} />
       ) : (
@@ -83,7 +83,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
       <section className="mx-auto max-w-5xl px-6 pb-12 pt-10 lg:px-8 lg:pt-16">
         <Link
           href="/about#team"
-          className="text-sm font-semibold uppercase tracking-[0.15em] text-ocean transition hover:text-ocean-light"
+          className="text-base text-slate-300 transition hover:text-white"
         >
           ← Meet the team
         </Link>
@@ -97,7 +97,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
           />
 
           <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-ocean">
+            <p className="text-base font-medium text-ocean-light">
               {site.name}
             </p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -108,7 +108,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
             ) : null}
             <p className="mt-2 text-xl text-ocean-light">{member.role}</p>
             {certification ? (
-              <p className="mt-1 text-sm uppercase tracking-[0.15em] text-slate-400">{certification}</p>
+              <p className="mt-1 text-base text-slate-400">{certification}</p>
             ) : null}
             {member.instagram ? <InstagramLink handle={member.instagram} className="mt-3 text-base" /> : null}
             {member.links?.length ? (
@@ -156,7 +156,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
               <Link href={`/team/${teamSlug(m)}`} className="group flex flex-col items-center text-center">
                 <Portrait
                   member={m}
-                  className="h-20 w-20 rounded-full transition group-hover:border-ocean-light"
+                  className="h-20 w-20 rounded-full ring-2 ring-transparent transition group-hover:ring-ocean-light"
                   sizes="80px"
                 />
                 <span className="mt-2 text-sm font-semibold text-white group-hover:text-ocean-light">

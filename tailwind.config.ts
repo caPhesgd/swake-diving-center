@@ -8,6 +8,10 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['var(--font-body)', 'Arial', 'Helvetica', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-body)', 'Arial', 'sans-serif'],
+      },
       colors: {
         // "Deep ocean" palette. Contrast (WCAG) is measured against ocean-950.
         ocean: {
