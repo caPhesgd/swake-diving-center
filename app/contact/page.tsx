@@ -27,6 +27,7 @@ export default function ContactPage() {
               <Link
                 href="/book"
                 className="rounded-2xl bg-action/10 p-4 transition hover:bg-action/20"
+                data-book-button=""
               >
                 <span className="font-semibold text-action">Book online:</span>{" "}
                 send a booking request form
