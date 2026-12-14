@@ -35,9 +35,13 @@ type Props = {
   invalid?: boolean;
   describedBy?: string;
   onChange?: (dates: string[]) => void; // sorted
+  // Spots left that day for the services the guest chose (null: no service
+  // chosen yet), and how many people they're booking, to flag tight days.
+  spotsFor?: (date: string) => number | null;
+  people?: number;
 };
 
-export function DatePicker({ id, name, min, blocked, invalid, describedBy, onChange }: Props) {
+export function DatePicker({ id, name, min, blocked, invalid, describedBy, onChange, spotsFor, people = 1 }: Props) {
   const minDay = toDay(min);
   const firstMonth = monthKey(minDay);
   const lastMonth = addMonths(firstMonth, MONTHS_AHEAD);
@@ -140,8 +144,12 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
           const shut = !past && isBlocked(day);
           const selected = values.includes(fromDay(day));
           const some = !past && !shut ? partly(day) : undefined;
+          const left = !past && !shut && spotsFor ? spotsFor(fromDay(day)) : null;
+          const tight = left !== null && (left < people || left <= 3);
           const label = `${fmt(day, { weekday: "long", month: "long", day: "numeric" })}${
-            shut ? ", unavailable" : some ? `, no ${some.map((g) => BLOCK_GROUP_LABEL[g]).join(" or ")}` : ""
+            shut ? ", unavailable"
+            : left !== null ? `, ${left === 0 ? "full" : `${left} spot${left === 1 ? "" : "s"} left`}`
+            : some ? `, no ${some.map((g) => BLOCK_GROUP_LABEL[g]).join(" or ")}` : ""
           }`;
           return (
             <button
@@ -166,11 +174,23 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
               } ${day === minDay && !selected ? "ring-1 ring-inset ring-ocean/50" : ""}`}
             >
               <span className="leading-none">{new Date(day * DAY_MS).getUTCDate()}</span>
-              {/* Dot row on every day, so the numbers stay aligned. */}
-              <span
-                aria-hidden
-                className={`mt-1 h-1.5 w-1.5 rounded-full ${some ? (selected ? "bg-ocean-950" : "bg-amber-400") : "invisible"}`}
-              />
+              {left !== null ? (
+                // Spots left for the chosen service(s).
+                <span
+                  aria-hidden
+                  className={`mt-1 whitespace-nowrap text-[0.7rem] font-semibold leading-none ${
+                    selected ? "text-ocean-950" : left === 0 ? "text-rose-300" : tight ? "text-amber-300" : "text-slate-400"
+                  }`}
+                >
+                  {left === 0 ? "full" : left}
+                </span>
+              ) : (
+                // Dot row on every day, so the numbers stay aligned.
+                <span
+                  aria-hidden
+                  className={`mt-1 h-1.5 w-1.5 rounded-full ${some ? (selected ? "bg-ocean-950" : "bg-amber-400") : "invisible"}`}
+                />
+              )}
             </button>
           );
         })}
@@ -183,7 +203,10 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
             Crossed-out days are fully booked or closed.
           </p>
           <p>Diving more than one day? Tap each date.</p>
-          {Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
+          {spotsFor ? (
+            <p>Number under each date: spots left for your session that day.</p>
+          ) : null}
+          {!spotsFor && Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
             <p>
               <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
               Dot: some sessions are full that day.
