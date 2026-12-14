@@ -51,6 +51,21 @@ export type BlockedDays = Record<string, readonly BlockGroup[]>;
 export const isFullyBlocked = (groups: readonly BlockGroup[] | undefined) =>
   !!groups && BLOCK_GROUPS.every((g) => groups.includes(g));
 
+// Spots left per day and service, for days with bookings or a custom limit
+// (date → group → people who can still book). Full services also appear in
+// the blocked days.
+export type SpotsLeft = Record<string, Partial<Record<BlockGroup, number>>>;
+// limits: the usual people per day for each service (days not in spotsLeft).
+export type DailyLimits = Partial<Record<BlockGroup, number>>;
+export type Availability = { blocked: BlockedDays; spotsLeft: SpotsLeft; limits: DailyLimits };
+
+// " (2 left)" for a service that's nearly full that day, else "".
+export function spotsLeftLabel(service: string, date: string, spots: SpotsLeft): string {
+  const group = blockGroupFor(service);
+  const left = group ? spots[date]?.[group] : undefined;
+  return left !== undefined && left > 0 && left <= 3 ? ` (${left} left)` : "";
+}
+
 // The reason a participant's service can't be booked on a date, if any.
 export function serviceBlockedMessage(service: string, date: string, blocked: BlockedDays): string | null {
   const group = blockGroupFor(service);
@@ -266,7 +281,12 @@ export function shortDate(date: string) {
 // The form: participants with their main service, then one or more dates,
 // each listing everyone's service that date (starting from the main one).
 // blocked: days (and services) the shop has blocked in its calendar.
-export async function parseBooking(form: FormData, blocked: BlockedDays = {}): Promise<{
+export async function parseBooking(
+  form: FormData,
+  blocked: BlockedDays = {},
+  spots: SpotsLeft = {},
+  limits: DailyLimits = {},
+): Promise<{
   data: Booking;
   errors: FieldErrors;
 }> {
@@ -335,6 +355,18 @@ export async function parseBooking(form: FormData, blocked: BlockedDays = {}): P
     });
     if (people.length > 1 && d.services.every((s) => s === NOT_JOINING))
       errors[`d${j}_p0_service`] = "Please choose a service for at least one person on this date.";
+
+    // Daily limits: more people on a service than spots left that day.
+    for (const g of BLOCK_GROUPS) {
+      const left = spots[d.date]?.[g] ?? limits[g];
+      if (left === undefined || left <= 0) continue; // none left: already shown as full
+      const joining = d.services.flatMap((s, i) => (s !== NOT_JOINING && blockGroupFor(s) === g ? [i] : []));
+      if (joining.length <= left) continue;
+      const i = joining[joining.length - 1];
+      const key = dates.length === 1 ? `p${i}_service` : `d${j}_p${i}_service`;
+      const name = g === "courses" ? "Molchanovs courses" : BLOCK_GROUP_LABEL[g];
+      errors[key] ??= `Only ${left} spot${left === 1 ? "" : "s"} left for ${name} on ${shortDate(d.date)}. Please choose another date or fewer people, or message us on WhatsApp.`;
+    }
   });
 
   const data: Booking = {

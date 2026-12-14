@@ -1,7 +1,7 @@
 "use server";
 
 import { bookingDownpayment, type FieldErrors, parseBooking } from "@/lib/booking-request";
-import { getBlockedDays } from "@/lib/blocked-dates";
+import { getAvailability } from "@/lib/blocked-dates";
 import { notifyBooking } from "@/lib/notify";
 
 export type BookingState =
@@ -23,7 +23,8 @@ export async function submitBooking(
     return { status: "sent", name: "", downpayment: 0, receiptSent: false };
   }
 
-  const { data, errors } = await parseBooking(form, await getBlockedDays());
+  const { blocked, spotsLeft, limits } = await getAvailability();
+  const { data, errors } = await parseBooking(form, blocked, spotsLeft, limits);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors };
 
   const { ok } = await notifyBooking(data);

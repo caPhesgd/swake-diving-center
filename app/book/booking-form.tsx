@@ -23,6 +23,9 @@ import {
   parseBooking,
   type Service,
   serviceBlockedMessage,
+  type DailyLimits,
+  type SpotsLeft,
+  spotsLeftLabel,
   servicesFor,
   firstBookableDate,
 } from "@/lib/booking-request";
@@ -60,10 +63,14 @@ export function BookingForm({
   defaultService,
   defaultNotes = "",
   blockedDays = {},
+  spotsLeft = {},
+  limits = {},
 }: {
   defaultService: string;
   defaultNotes?: string;
   blockedDays?: BlockedDays;
+  spotsLeft?: SpotsLeft;
+  limits?: DailyLimits;
 }) {
   const [state, setState] = useState<BookingState>({ status: "idle" });
   const [submitting, setSubmitting] = useState(false);
@@ -246,7 +253,7 @@ export function BookingForm({
           data.delete("receipt");
         }
 
-        const { errors: found } = await parseBooking(data, blockedDays);
+        const { errors: found } = await parseBooking(data, blockedDays, spotsLeft, limits);
         if (Object.keys(found).length > 0) {
           setState({ status: "invalid", errors: found });
           return;
@@ -433,7 +440,7 @@ export function BookingForm({
                     {options.map((s) => (
                       <option key={s} value={s}>
                         {s}
-                        {blockedReason(s) ? " (not available that day)" : ""}
+                        {blockedReason(s) ? " (not available that day)" : dates.length === 1 ? spotsLeftLabel(s, dates[0], spotsLeft) : ""}
                       </option>
                     ))}
                   </select>
@@ -643,7 +650,7 @@ export function BookingForm({
                                     {options.map((svc) => (
                                       <option key={svc} value={svc}>
                                         {svc.replace(" to Freediving", "").replace(" with Guide", "").replace("Molchanovs ", "")}
-                                        {serviceBlockedMessage(svc, d.date, blockedDays) ? " (full)" : ""}
+                                        {serviceBlockedMessage(svc, d.date, blockedDays) ? " (full)" : spotsLeftLabel(svc, d.date, spotsLeft)}
                                       </option>
                                     ))}
                                     {rows.length > 1 ? <option value={NOT_JOINING}>Not joining</option> : null}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
-import { getBlockedDays } from "@/lib/blocked-dates";
+import { getAvailability } from "@/lib/blocked-dates";
 import { whatsappLink } from "@/lib/booking";
 import { serviceForParam } from "@/lib/booking-request";
 import { findTeamMember } from "@/lib/site-data";
@@ -25,7 +25,7 @@ export default async function BookPage({
   const guide = findTeamMember(
     Array.isArray(searchParams.guide) ? searchParams.guide[0] : searchParams.guide,
   );
-  const blockedDays = await getBlockedDays();
+  const { blocked: blockedDays, spotsLeft, limits } = await getAvailability();
 
   return (
     <>
@@ -41,6 +41,8 @@ export default async function BookPage({
             defaultService={serviceForParam(param)}
             defaultNotes={guide && guide.takesBookings !== false ? `Requested guide: ${guide.nickname}\n` : ""}
             blockedDays={blockedDays}
+            spotsLeft={spotsLeft}
+            limits={limits}
           />
         </div>
 
