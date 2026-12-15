@@ -20,9 +20,8 @@ export function Gallery({ images }: GalleryProps) {
 
   return (
     <>
-      {/* Photos run edge to edge (up to 1920px); the "View all" link stays in the text column. */}
-      <div className="space-y-4">
-        <div className="mx-auto grid max-w-[120rem] gap-2 px-2 md:grid-cols-3">
+            <div className="space-y-4">
+        <div className="mx-auto grid max-w-[120rem] gap-4 px-6 md:grid-cols-3 lg:px-12 xl:px-16">
           {previewImages.map((image, index) => (
             <button
               key={`${image.src}-${index}`}
@@ -44,7 +43,7 @@ export function Gallery({ images }: GalleryProps) {
         </div>
 
         {images.length > PREVIEW_COUNT && (
-          <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <div className="mx-auto max-w-[120rem] px-6 lg:px-12 xl:px-16">
           <button
             type="button"
             onClick={() => setOpenAt(0)}

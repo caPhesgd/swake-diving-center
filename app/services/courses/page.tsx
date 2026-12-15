@@ -29,8 +29,8 @@ export default function CoursesPage() {
         }
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
-        <div className="grid gap-8 md:grid-cols-2">
+      <section className="mx-auto max-w-[120rem] px-6 py-20 lg:px-12 xl:px-16">
+        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-3">
           {courseCards.map((course) => (
             <div
               key={course.title}

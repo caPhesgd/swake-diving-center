@@ -34,7 +34,7 @@ export default function FundiveWithGuidePage() {
         <Gallery images={withAlts(fundiveDetails.gallery)} />
       )}
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 py-20 lg:px-12 xl:px-16">
         <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="grid gap-12">
             <DetailList title="What’s included" items={fundiveDetails.inclusions} />

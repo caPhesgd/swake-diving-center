@@ -56,21 +56,21 @@ export default function HomePage() {
         }
       />
 
-      <section className="mx-auto max-w-6xl px-6 pb-8 pt-20 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 pb-8 pt-20 lg:px-12 xl:px-16">
         <div className="flex items-end justify-between gap-6">
           <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Sessions</h2>
           <Link href="/services" className="hidden text-base text-slate-300 transition hover:text-white md:block">
             All sessions →
           </Link>
         </div>
-        <div className="mt-10 grid gap-8 md:grid-cols-2">
+        <div className="mt-10 grid gap-8 md:grid-cols-2 xl:grid-cols-4">
           {services.map((service) => (
             <ServiceCard key={service.slug} service={service} />
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pt-20 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 pt-20 lg:px-12 xl:px-16">
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Why Swake</h2>
         <div className="mt-10 grid gap-10 md:grid-cols-3">
           {whySwake.map((point) => (

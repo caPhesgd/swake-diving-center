@@ -16,7 +16,7 @@ export default function FaqPage() {
         title="Common questions before people book"
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-12 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 py-12 lg:px-12 xl:px-16">
         <div className="space-y-5">
           {faqs.map((item) => (
             <article key={item.question} className="border-b border-white/5 pb-8">

@@ -24,7 +24,7 @@ export default function DiveSitesPage() {
       />
 
       {OVERVIEW_MAP_EMBED ? (
-        <section className="mx-auto max-w-6xl px-6 pt-12 lg:px-8">
+        <section className="mx-auto max-w-[120rem] px-6 pt-12 lg:px-12 xl:px-16">
           <div className="overflow-hidden rounded-3xl bg-ocean-900/60">
             <iframe
               src={OVERVIEW_MAP_EMBED}
@@ -42,13 +42,13 @@ export default function DiveSitesPage() {
         if (!sites.length) return null;
         const info = seasons[season];
         return (
-          <section key={season} aria-labelledby={`${season}-heading`} className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
+          <section key={season} aria-labelledby={`${season}-heading`} className="mx-auto max-w-[120rem] px-6 py-14 lg:px-12 xl:px-16">
             <p className="text-base font-medium text-ocean-light">{info.months}</p>
             <h2 id={`${season}-heading`} className="mt-2 text-3xl font-bold tracking-tight text-white">
               {info.title}
             </h2>
             <p className="mt-3 max-w-2xl text-base leading-7 text-slate-300">{info.intro}</p>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <div className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {sites.map((s) => (
                 <DiveSiteCard key={s.slug} site={s} />
               ))}

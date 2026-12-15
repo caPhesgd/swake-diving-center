@@ -47,7 +47,7 @@ export function PageHero({
           <div className="absolute inset-0 bg-gradient-to-r from-ocean-950/70 via-ocean-950/20 to-transparent" />
         </div>
 
-        <div className="relative mx-auto max-w-6xl px-6 py-28 lg:px-8 lg:py-44">
+        <div className="relative mx-auto max-w-[120rem] px-6 py-28 lg:px-12 xl:px-16 lg:py-44">
           {eyebrow ? (
             <p className="text-base font-medium text-ocean-light">
               {eyebrow}
@@ -77,8 +77,8 @@ export function PageHero({
   return (
     <section className="bg-ocean-950">
       <div
-        className={`mx-auto px-6 lg:px-8 ${
-          narrow ? "max-w-3xl pb-6 pt-14 lg:pb-8 lg:pt-20" : "max-w-6xl pb-12 pt-20 lg:pb-16 lg:pt-28"
+        className={`mx-auto max-w-[120rem] px-6 lg:px-12 xl:px-16 ${
+          narrow ? "pb-6 pt-14 lg:pb-8 lg:pt-20" : "pb-12 pt-20 lg:pb-16 lg:pt-28"
         }`}
       >
         {eyebrow ? (

@@ -26,7 +26,7 @@ export function TeamSection({ members }: TeamSectionProps) {
   const others = members.filter((member) => !member.featured);
 
   return (
-    <section id="team" className="mx-auto max-w-6xl scroll-mt-24 px-6 pb-14 lg:px-8">
+    <section id="team" className="mx-auto max-w-[120rem] scroll-mt-24 px-6 pb-14 lg:px-12 xl:px-16">
       <h2 className="text-xl font-semibold text-white">
         Meet the team
       </h2>
@@ -76,7 +76,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               <InstagramLink handle={member.instagram} className="mt-2 text-sm" />
             ) : null}
 
-            <p className="mt-4 text-base leading-7 text-slate-300">
+            <p className="mt-4 max-w-3xl text-base leading-7 text-slate-300">
               {member.bio}
             </p>
 

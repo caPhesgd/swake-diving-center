@@ -34,7 +34,7 @@ export default function LineTrainingPage() {
         <Gallery images={withAlts(lineTrainingDetails.gallery)} />
       )}
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 py-20 lg:px-12 xl:px-16">
         <div className="grid gap-12 lg:grid-cols-[0.88fr_1.12fr]">
           <div className="">
             <p className="text-xl font-semibold text-white">

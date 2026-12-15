@@ -116,8 +116,8 @@ export default function AboutPage() {
       />
 
       {/* Main photo */}
-      <section className="mx-auto max-w-6xl px-6 pt-12 lg:px-8">
-        <figure className="overflow-hidden rounded-3xl bg-ocean-900">
+      <section className="mx-auto max-w-[120rem] px-6 pt-12 lg:px-12 xl:px-16">
+        <figure className="max-w-5xl overflow-hidden rounded-3xl bg-ocean-900">
           <ZoomableImage
             src="/images/about/01.webp"
             alt="The Swake Freedivers community gathered under the Swake banner in an open-air bamboo hall"
@@ -134,7 +134,7 @@ export default function AboutPage() {
       </section>
 
       {/* Story */}
-      <section aria-labelledby="story-heading" className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
+      <section aria-labelledby="story-heading" className="mx-auto max-w-[120rem] px-6 py-14 lg:px-12 xl:px-16">
         <h2 id="story-heading" className="sr-only">
           Our story
         </h2>
