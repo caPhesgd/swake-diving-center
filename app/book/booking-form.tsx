@@ -817,7 +817,7 @@ export function BookingForm({
           <label htmlFor="notes" className={label}>
             Additional notes for us <span className={optional}>(optional)</span>
           </label>
-          <textarea id="notes" name="notes" rows={4} defaultValue={defaultNotes} placeholder="e.g. health concerns, special requests, local or foreign diver (for course rates)" className={input} />
+          <textarea id="notes" name="notes" rows={4} defaultValue={defaultNotes} placeholder="e.g. health concerns, special requests" className={input} />
         </div>
 
         <label className="mt-6 flex items-start gap-3 text-base leading-7 text-slate-300">

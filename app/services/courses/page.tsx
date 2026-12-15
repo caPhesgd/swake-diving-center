@@ -3,11 +3,10 @@ import type { Metadata } from "next";
 import { BookButton } from "@/components/book-button";
 import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
-import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
 import { ZoomableImage } from "@/components/zoomable-image";
 import { bookingPageFor, bookingPageForCourse } from "@/lib/booking";
-import { courseCards, coursePhotos, imageAlts, profiles, withAlts } from "@/lib/site-data";
+import { courseCards, imageAlts, profiles } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Molchanovs Courses",
@@ -17,8 +16,6 @@ export const metadata: Metadata = {
 };
 
 export default function CoursesPage() {
-  const courseGallery = coursePhotos;
-
   return (
     <>
       <PageHero
@@ -31,8 +28,6 @@ export default function CoursesPage() {
           </BookButton>
         }
       />
-
-      {courseGallery.length > 0 && <Gallery images={withAlts(courseGallery)} />}
 
       <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
         <div className="grid gap-8 md:grid-cols-2">
@@ -115,7 +110,7 @@ export default function CoursesPage() {
       <CtaStrip
         topic="courses"
         title="Ready to start your Molchanovs course?"
-        description="Send us a booking request with the course you’re interested in and your preferred dates. Rates differ for local and foreign divers, so mention which applies in the notes and we’ll send you the current rate and schedule."
+        description="Send us a booking request with the course you’re interested in and your preferred dates. We’ll send you the current rate and schedule."
       />
     </>
   );
