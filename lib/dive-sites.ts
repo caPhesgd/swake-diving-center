@@ -99,7 +99,7 @@ export const diveSites: DiveSite[] = [
     name: "Sandugan Sanctuary",
     season: "amihan",
     maps: "https://maps.app.goo.gl/jgE2D6dyBanayFyG8",
-    land: [],
+    land: ["land-1.webp", "land-2.webp", "land-3.webp", "land-4.webp"],
     underwater: [],
   },
   {
@@ -107,7 +107,7 @@ export const diveSites: DiveSite[] = [
     name: "Olang Marine Sanctuary",
     season: "amihan",
     maps: "https://maps.app.goo.gl/sXNNYtN3Nr5Jg2mn8",
-    land: [],
+    land: ["land-1.webp", "land-2.webp", "land-3.webp", "land-4.webp", "land-5.webp", "land-6.webp"],
     underwater: [],
   },
 
