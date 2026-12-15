@@ -219,8 +219,8 @@ export const services: ServiceSummary[] = [
     priceLabel: "₱1,500–₱2,500",
     ctaLabel: "View Training",
     href: "/services/line-training",
-    image: "/images/line-training/01.webp",
-    imageAlt: "Freediving line training session",
+    image: "/images/line-training/10.webp",
+    imageAlt: "Two freedivers training on the dive line in deep blue water",
     gallery: [
       "/images/line-training/01.webp",
       "/images/line-training/03.webp",
@@ -244,18 +244,11 @@ export const services: ServiceSummary[] = [
   },
 ];
 
-// Training photos shown in the Courses page gallery.
-export const coursePhotos: string[] = [
-  "/images/courses/05.webp",
-  "/images/courses/06.webp",
-  "/images/courses/07.webp",
-];
-
 export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 1",
     duration: "2–3 days",
-    price: "Rates on request. Local and foreign diver rates differ.",
+    price: "Rates on request.",
     summary:
       "Entry-level certification focused on safety, equalization, open-water technique, and a stable foundation.",
     prerequisites: [
@@ -283,7 +276,7 @@ export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 2",
     duration: "3-4 days",
-    price: "Rates on request. Local and foreign diver rates differ.",
+    price: "Rates on request.",
     summary:
       "Intermediate freediving course for divers ready to refine technique, improve efficiency, and build deeper confidence.",
     prerequisites: [
@@ -314,7 +307,7 @@ export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 3",
     duration: "4-5 days",
-    price: "Rates on request. Local and foreign diver rates differ.",
+    price: "Rates on request.",
     summary:
       "Advanced/Master freediving certification course covering advanced equalization, open-water techniques, and a resilient mental foundation.",
     prerequisites: [
@@ -458,6 +451,9 @@ export const lineTrainingDetails: LineTrainingDetails = {
     "Final setup depends on conditions and diver level.",
   ],
   gallery: [
+    "/images/line-training/10.webp",
+    "/images/line-training/11.webp",
+    "/images/line-training/12.webp",
     "/images/line-training/07.webp",
     "/images/line-training/08.webp",
     "/images/line-training/09.webp",
@@ -669,11 +665,11 @@ export const imageAlts: Record<string, string> = {
     "Molchanovs Wave 2 Course poster: 3–4 day course",
   "/images/courses/04.webp":
     "Molchanovs Wave 3 Course poster: 4–5 day course, training to freedive comfortably to 34–40 m in open water",
-  "/images/courses/05.webp":
+  "/images/line-training/10.webp":
     "Two freedivers on the dive line in deep blue water, one ascending with arms raised",
-  "/images/courses/06.webp":
+  "/images/line-training/11.webp":
     "Freediver in a black wetsuit descending head-first along the line, giving a hand sign",
-  "/images/courses/07.webp":
+  "/images/line-training/12.webp":
     "Freediver heading down the line head-first while a buddy watches from the surface",
 };
 
