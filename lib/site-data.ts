@@ -38,7 +38,8 @@ export type CourseCard = {
   courseRequirements: string[];
   highlights: string[];
   note?: string;
-  gallery: string[];
+  // This course's poster, shown on its card on the Courses page.
+  poster: string;
 };
 
 export type IntroDetails = {
@@ -170,8 +171,8 @@ export const services: ServiceSummary[] = [
     priceLabel: "₱2,500",
     ctaLabel: "View Intro",
     href: "/services/intro-to-freediving",
-    image: "/images/intro/01.webp",
-    imageAlt: "Intro to freediving session in Siquijor",
+    image: "/images/intro/07.webp",
+    imageAlt: "Intro class group listening to a theory briefing in a bamboo beach hut",
     gallery: [
       "/images/intro/02.webp",
       "/images/intro/03.webp",
@@ -243,7 +244,7 @@ export const services: ServiceSummary[] = [
   },
 ];
 
-// Training photos shown first in the Courses page gallery (before the posters).
+// Training photos shown in the Courses page gallery.
 export const coursePhotos: string[] = [
   "/images/courses/05.webp",
   "/images/courses/06.webp",
@@ -277,9 +278,7 @@ export const courseCards: CourseCard[] = [
     ],
     note:
       "Exact structure depends on conditions, student pace, and certification standards.",
-    gallery: [
-      "/images/courses/02.webp",
-    ],
+    poster: "/images/courses/02.webp",
   },
   {
     title: "Molchanovs Wave 2",
@@ -310,9 +309,7 @@ export const courseCards: CourseCard[] = [
     ],
     note:
       "Best suited to divers who already have a solid foundation and want guided progression.",
-    gallery: [
-       "/images/courses/03.webp", 
-    ],
+    poster: "/images/courses/03.webp",
   },
   {
     title: "Molchanovs Wave 3",
@@ -341,9 +338,7 @@ export const courseCards: CourseCard[] = [
     ],
     note:
       "Best suited to divers who are eager to master recreational freediving training.",
-    gallery: [
-      "/images/courses/04.webp",
-    ],
+    poster: "/images/courses/04.webp",
   },
 ];
 
