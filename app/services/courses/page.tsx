@@ -6,7 +6,7 @@ import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
 import { bookingPageFor, bookingPageForCourse } from "@/lib/booking";
-import { courseCards, profiles, withAlts } from "@/lib/site-data";
+import { courseCards, coursePhotos, profiles, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Molchanovs Courses",
@@ -16,7 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default function CoursesPage() {
-  const courseGallery = courseCards.flatMap((course) => course.gallery);
+  const courseGallery = [
+    ...coursePhotos,
+    ...courseCards.flatMap((course) => course.gallery),
+  ];
 
   return (
     <>
