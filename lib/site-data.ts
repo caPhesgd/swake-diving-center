@@ -243,6 +243,13 @@ export const services: ServiceSummary[] = [
   },
 ];
 
+// Training photos shown first in the Courses page gallery (before the posters).
+export const coursePhotos: string[] = [
+  "/images/courses/05.webp",
+  "/images/courses/06.webp",
+  "/images/courses/07.webp",
+];
+
 export const courseCards: CourseCard[] = [
   {
     title: "Molchanovs Wave 1",
@@ -667,6 +674,12 @@ export const imageAlts: Record<string, string> = {
     "Molchanovs Wave 2 Course poster: 3–4 day course",
   "/images/courses/04.webp":
     "Molchanovs Wave 3 Course poster: 4–5 day course, training to freedive comfortably to 34–40 m in open water",
+  "/images/courses/05.webp":
+    "Two freedivers on the dive line in deep blue water, one ascending with arms raised",
+  "/images/courses/06.webp":
+    "Freediver in a black wetsuit descending head-first along the line, giving a hand sign",
+  "/images/courses/07.webp":
+    "Freediver heading down the line head-first while a buddy watches from the surface",
 };
 
 export function withAlts(images: string[]): GalleryImage[] {
