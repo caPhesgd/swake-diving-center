@@ -369,11 +369,15 @@ export const introDetails: IntroDetails = {
   ],
   gallery: [
     "/images/intro/02.webp",
+    "/images/intro/07.webp",
+    "/images/intro/10.webp",
     "/images/intro/03.webp",
     "/images/intro/04.webp",
     "/images/intro/05.webp",
     "/images/intro/01.webp",
     "/images/intro/06.webp",
+    "/images/intro/08.webp",
+    "/images/intro/09.webp",
   ],
 };
 
@@ -602,6 +606,14 @@ export const imageAlts: Record<string, string> = {
     "Student on a sandy beach holding a 13 m personal best sign",
   "/images/intro/06.webp":
     "Student holding a Swake Freedivers sign showing a 15 m free immersion personal best",
+  "/images/intro/07.webp":
+    "Intro class group listening to a theory briefing in a bamboo beach hut",
+  "/images/intro/08.webp":
+    "Instructor teaching a large intro class seated in a bamboo hut before the water session",
+  "/images/intro/09.webp":
+    "Students in wetsuits following a dry breathing lesson in the bamboo hut",
+  "/images/intro/10.webp":
+    "Intro class group standing waist-deep in clear water by outrigger boats after their session",
 
   "/images/fundive/01.webp": "Freediver gliding over a large table coral",
   "/images/fundive/02.webp":
