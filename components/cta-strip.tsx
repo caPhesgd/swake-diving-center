@@ -16,7 +16,7 @@ export function CtaStrip({
   description = "Send us a booking request online with your preferred date and group size. We’ll confirm availability and help you choose the right session for your level, goals, and the day’s conditions in Siquijor.",
 }: CtaStripProps) {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+    <section className="mx-auto max-w-[120rem] px-6 py-20 lg:px-12 xl:px-16">
       <div className="rounded-[2rem] bg-gradient-to-br from-ocean-900 to-ocean-900/40 px-8 py-12 sm:px-12">
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
           {title}

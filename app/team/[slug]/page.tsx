@@ -80,7 +80,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
 
   return (
     <>
-      <section className="mx-auto max-w-5xl px-6 pb-12 pt-10 lg:px-8 lg:pt-16">
+      <section className="mx-auto max-w-[120rem] px-6 pb-12 pt-10 lg:px-12 xl:px-16 lg:pt-16">
         <Link
           href="/about#team"
           className="text-base text-slate-300 transition hover:text-white"
@@ -128,7 +128,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
               </ul>
             ) : null}
 
-            <p className="mt-6 text-left text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{member.bio}</p>
+            <p className="mt-6 max-w-3xl text-left text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">{member.bio}</p>
 
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row">
               {member.takesBookings === false ? (
@@ -148,7 +148,7 @@ export default function TeamMemberPage({ params }: { params: { slug: string } })
         </div>
       </section>
 
-      <section className="mx-auto max-w-5xl px-6 pb-16 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 pb-16 lg:px-12 xl:px-16">
         <h2 className="text-lg font-semibold text-white">More of the team</h2>
         <ul className="mt-5 grid grid-cols-3 gap-4 sm:grid-cols-5">
           {others.map((m) => (

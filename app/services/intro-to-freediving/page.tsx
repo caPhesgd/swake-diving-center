@@ -33,7 +33,7 @@ export default function IntroToFreedivingPage() {
         <Gallery images={withAlts(introDetails.gallery)} />
       )}
 
-      <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 py-20 lg:px-12 xl:px-16">
         <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr]">
           <div className="">
             <p className="text-xl font-semibold text-white">

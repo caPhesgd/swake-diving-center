@@ -18,7 +18,7 @@ export default function ContactPage() {
         description="Message us on WhatsApp, Instagram or Facebook to book a session or ask about availability."
       />
 
-      <section className="mx-auto max-w-6xl px-6 py-14 lg:px-8">
+      <section className="mx-auto max-w-[120rem] px-6 py-14 lg:px-12 xl:px-16">
         <div className="grid gap-6 md:grid-cols-2 md:items-start">
           <div>
             <h2 className="text-2xl font-semibold text-white">Direct channels</h2>

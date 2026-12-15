@@ -31,7 +31,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-ocean-950 pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-white md:pb-0">
       <header className="sticky top-0 z-30 border-b border-white/5 bg-ocean-950/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-4 lg:px-8">
+        <div className="mx-auto flex max-w-[120rem] items-center justify-between gap-6 px-6 py-4 lg:px-12 xl:px-16">
           <Link href="/" className="flex min-w-0 items-center gap-3">
             <Image
               src="/Swake-05.png"
@@ -70,7 +70,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
       <main>{children}</main>
 
       <footer className="mt-10 border-t border-white/5">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] lg:px-8">
+        <div className="mx-auto grid max-w-[120rem] gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr] lg:px-12 xl:px-16">
           <div>
             <Link href="/" className="flex items-center gap-3">
               <Image src="/Swake-05.png" alt="" width={36} height={36} className="h-9 w-9 object-contain" />
