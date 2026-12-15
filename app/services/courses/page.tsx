@@ -5,8 +5,9 @@ import { CtaStrip } from "@/components/cta-strip";
 import { DetailList } from "@/components/detail-list";
 import { Gallery } from "@/components/gallery";
 import { PageHero } from "@/components/page-hero";
+import { ZoomableImage } from "@/components/zoomable-image";
 import { bookingPageFor, bookingPageForCourse } from "@/lib/booking";
-import { courseCards, coursePhotos, profiles, withAlts } from "@/lib/site-data";
+import { courseCards, coursePhotos, imageAlts, profiles, withAlts } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "Molchanovs Courses",
@@ -16,10 +17,7 @@ export const metadata: Metadata = {
 };
 
 export default function CoursesPage() {
-  const courseGallery = [
-    ...coursePhotos,
-    ...courseCards.flatMap((course) => course.gallery),
-  ];
+  const courseGallery = coursePhotos;
 
   return (
     <>
@@ -43,6 +41,16 @@ export default function CoursesPage() {
               key={course.title}
               className="rounded-3xl bg-ocean-900/60 p-8"
             >
+              <ZoomableImage
+                src={course.poster}
+                alt={imageAlts[course.poster] ?? `${course.title} poster`}
+                width={1080}
+                height={1350}
+                sizes="(min-width: 768px) 32rem, 100vw"
+                buttonClassName="mb-6 rounded-2xl"
+                className="h-auto w-full"
+              />
+
               <h2 className="text-2xl font-semibold text-white">
                 {course.title}
               </h2>
