@@ -7,7 +7,7 @@
 //   🟠🔵🟢 1pax INTRO + 2pax FUNDIVE + 1pax LINE TRAINING – Ana Cruz
 // Multi-day bookings get one event per day, titled "… (day 2/3)".
 // Description follows the shop's own format:
-//   DP: 300 (paid) / Booking date: … / Booked thru: website / Name: … (WhatsApp template fields)
+//   DP: 300 (paid) / Booking date: … / Name: … (WhatsApp template fields)
 // The guest's email and the staff list (BOOKING_CALENDAR_GUESTS) are pre-added,
 // so invites go out when the event is saved.
 
@@ -174,7 +174,6 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   const details = [
     dpLine,
     `Booking date: ${shortDate(bookedAt)}`,
-    "Booked thru: website",
     "",
     `Name: ${b.contactName}`,
     `No. of Participants: ${b.participants.length}`,

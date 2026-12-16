@@ -197,27 +197,28 @@ export function DatePicker({ id, name, min, blocked, invalid, describedBy, onCha
       </div>
 
       <div className="mt-3 flex flex-col-reverse gap-2 text-sm">
-        <div className="space-y-1 text-slate-400">
-          <p>
-            <span aria-hidden className="mr-1.5 text-slate-500 line-through decoration-rose-400/70">12</span>
-            Crossed-out days are fully booked or closed.
-          </p>
-          <p>Diving more than one day? Tap each date.</p>
+        {/* Key: one short line explaining the numbers, crossed-out days and dots */}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-slate-400">
           {spotsFor ? (
-            <p>Number under each date: spots left for your session that day.</p>
+            <span>
+              <span aria-hidden className="mr-1 text-xs font-semibold text-slate-300">10</span> spots left
+            </span>
           ) : (
-            <p>Pick a service above to see spots left on each date.</p>
+            <span>Pick a service above to see spots left.</span>
           )}
+          <span>
+            <span aria-hidden className="mr-1 text-slate-500 line-through decoration-rose-400/70">12</span> full or closed
+          </span>
           {!spotsFor && Object.values(blocked).some((g) => !isFullyBlocked(g)) ? (
-            <p>
-              <span aria-hidden className="mr-2 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
-              Dot: some sessions are full that day.
-            </p>
+            <span>
+              <span aria-hidden className="mr-1.5 inline-block h-2 w-2 -translate-y-px rounded-full bg-amber-400" />
+              some sessions full
+            </span>
           ) : null}
-        </div>
+        </p>
         <div aria-live="polite">
           {values.length ? (
-            <p className="font-semibold text-ocean-light">
+            <p className="sr-only">
               {values.length > 1 ? `${values.length} days: ` : ""}
               {values.map((v) => fmt(toDay(v), { weekday: "short", month: "short", day: "numeric" })).join(" · ")}
               {values.length === 1 ? `, ${value.slice(0, 4)}` : ""}

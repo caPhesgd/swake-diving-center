@@ -202,6 +202,8 @@ export function BookingForm({
           ) : null}
         </div>
 
+        {state.chat ? <StartChat {...state.chat} /> : null}
+
         {owesPayment ? (
           <div className={card}>
             <h3 className={legend}>Downpayment: {formatPeso(state.downpayment)}</h3>
@@ -342,6 +344,12 @@ export function BookingForm({
               ))}
             </div>
           </fieldset>
+          {contactMethod !== "WhatsApp" ? (
+            <p className="text-base leading-7 text-slate-400 sm:col-span-2">
+              {contactMethod === "Instagram" ? "Instagram" : "Facebook"} only lets us reply after you&rsquo;ve
+              messaged us, so after you send this form we&rsquo;ll ask you to send us a quick message there.
+            </p>
+          ) : null}
           {contactMethod !== "WhatsApp" ? (
             <div className="sm:col-span-2">
               <label htmlFor="contactHandle" className={label}>
@@ -572,7 +580,9 @@ export function BookingForm({
         <legend className={`${legend} float-left w-full`}>{dates.length > 1 ? `Dates (${dates.length})` : "Date"}</legend>
         <div className="clear-both grid gap-6 pt-4 lg:grid-cols-2">
           <div>
-            <p className={label} aria-hidden>Preferred date(s)</p>
+            <p className={label} aria-hidden>
+              Preferred date(s) <span className="font-normal text-slate-400">· tap each day you&rsquo;re diving</span>
+            </p>
             <DatePicker
               id="date"
               name="date"
@@ -589,14 +599,14 @@ export function BookingForm({
             />
             <ErrorText id="date-error" message={errors.date} />
             <p className="mt-2 text-sm text-slate-400">
-              Book by 11 PM the night before. Hoping to dive today or tomorrow morning?{" "}
+              Book by 11 PM the night before. For today or tomorrow morning,{" "}
               <a
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-ocean-light underline underline-offset-4"
               >
-                Message us on WhatsApp
+                WhatsApp us
               </a>
               .
             </p>
@@ -607,7 +617,7 @@ export function BookingForm({
               <p className={label}>Your dates</p>
               {!dates.length ? (
                 <p className="mt-2 text-base text-slate-400">
-                  Tap a date in the calendar. Diving more than one day? Tap each date, then choose what everyone
+                  Tap a date in the calendar. For more than one day, tap each date, then choose what everyone
                   does each day.
                 </p>
               ) : (
@@ -859,5 +869,45 @@ export function BookingForm({
         This is a request, not a confirmed booking. We&rsquo;ll confirm availability with you first.
       </p>
     </form>
+  );
+}
+
+// Messenger and Instagram don't let businesses message someone first, so the
+// guest starts the chat: the button copies a short booking message and opens
+// the chat for them to paste and send.
+function StartChat({ method, url, message }: { method: "Messenger" | "Instagram"; url: string; message: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message);
+      setCopied(true);
+    } catch {
+      // Clipboard blocked: the message is shown below to copy by hand.
+    }
+  };
+  return (
+    <div className={`${card} border-action/60`}>
+      <h3 className="text-xl font-bold text-white">One more step: message us on {method}</h3>
+      <p className="mt-3 text-lg leading-7 text-slate-300">
+        {method === "Instagram" ? "Instagram" : "Facebook"} only lets us reply once you&rsquo;ve messaged us.
+        Tap the button (it copies the message below), then paste it in the chat and send, so we can
+        confirm your booking there.
+      </p>
+      <p className="mt-4 rounded-2xl bg-ocean-950 p-4 text-base leading-7 text-slate-200">{message}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={copy}
+          className="inline-block rounded-full bg-action px-6 py-3 text-lg font-semibold text-black transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ocean-light"
+        >
+          Open {method} and send
+        </a>
+        <button type="button" onClick={copy} className="text-base font-semibold text-ocean-light underline underline-offset-4">
+          {copied ? "Message copied ✓" : "Copy message"}
+        </button>
+      </div>
+    </div>
   );
 }
