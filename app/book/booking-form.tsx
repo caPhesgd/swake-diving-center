@@ -580,7 +580,9 @@ export function BookingForm({
         <legend className={`${legend} float-left w-full`}>{dates.length > 1 ? `Dates (${dates.length})` : "Date"}</legend>
         <div className="clear-both grid gap-6 pt-4 lg:grid-cols-2">
           <div>
-            <p className={label} aria-hidden>Preferred date(s)</p>
+            <p className={label} aria-hidden>
+              Preferred date(s) <span className="font-normal text-slate-400">· tap each day you&rsquo;re diving</span>
+            </p>
             <DatePicker
               id="date"
               name="date"
@@ -597,14 +599,14 @@ export function BookingForm({
             />
             <ErrorText id="date-error" message={errors.date} />
             <p className="mt-2 text-sm text-slate-400">
-              Book by 11 PM the night before. Hoping to dive today or tomorrow morning?{" "}
+              Book by 11 PM the night before. For today or tomorrow morning,{" "}
               <a
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-ocean-light underline underline-offset-4"
               >
-                Message us on WhatsApp
+                WhatsApp us
               </a>
               .
             </p>
@@ -615,7 +617,7 @@ export function BookingForm({
               <p className={label}>Your dates</p>
               {!dates.length ? (
                 <p className="mt-2 text-base text-slate-400">
-                  Tap a date in the calendar. Diving more than one day? Tap each date, then choose what everyone
+                  Tap a date in the calendar. For more than one day, tap each date, then choose what everyone
                   does each day.
                 </p>
               ) : (
