@@ -344,10 +344,10 @@ export function BookingForm({
               ))}
             </div>
           </fieldset>
-          {contactMethod !== "WhatsApp" ? (
+          {contactMethod !== "Instagram" ? (
             <p className="text-base leading-7 text-slate-400 sm:col-span-2">
-              {contactMethod === "Instagram" ? "Instagram" : "Facebook"} only lets us reply after you&rsquo;ve
-              messaged us, so after you send this form we&rsquo;ll ask you to send us a quick message there.
+              We can only reply on {contactMethod} once you&rsquo;ve messaged us, so after you send this form
+              we&rsquo;ll ask you to send us a quick message there.
             </p>
           ) : null}
           {contactMethod !== "WhatsApp" ? (
@@ -872,10 +872,10 @@ export function BookingForm({
   );
 }
 
-// Messenger and Instagram don't let businesses message someone first, so the
-// guest starts the chat: the button copies a short booking message and opens
-// the chat for them to paste and send.
-function StartChat({ method, url, message }: { method: "Messenger" | "Instagram"; url: string; message: string }) {
+// WhatsApp and Messenger don't let us message someone first, so the guest
+// starts the chat. WhatsApp opens with the message typed in; for Messenger the
+// button copies it and opens the chat to paste and send.
+function StartChat({ method, url, message }: { method: "WhatsApp" | "Messenger"; url: string; message: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -889,9 +889,11 @@ function StartChat({ method, url, message }: { method: "Messenger" | "Instagram"
     <div className={`${card} border-action/60`}>
       <h3 className="text-xl font-bold text-white">One more step: message us on {method}</h3>
       <p className="mt-3 text-lg leading-7 text-slate-300">
-        {method === "Instagram" ? "Instagram" : "Facebook"} only lets us reply once you&rsquo;ve messaged us.
-        Tap the button (it copies the message below), then paste it in the chat and send, so we can
-        confirm your booking there.
+        We can only reply on {method} once you&rsquo;ve messaged us.{" "}
+        {method === "WhatsApp"
+          ? "Tap the button: WhatsApp opens with the message below ready, just press send."
+          : "Tap the button (it copies the message below), then paste it in the chat and send."}{" "}
+        We&rsquo;ll confirm your booking there.
       </p>
       <p className="mt-4 rounded-2xl bg-ocean-950 p-4 text-base leading-7 text-slate-200">{message}</p>
       <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
