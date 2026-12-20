@@ -164,6 +164,7 @@ export type Booking = {
   days: Day[];
   notes: string;
   receipt?: Receipt;
+  ref?: string; // booking reference, e.g. SWK-1220-K7Q (set when the request is sent)
 };
 
 // One day of a booking, with only the people diving that day
@@ -468,6 +469,7 @@ export function formatBooking(b: Booking): string {
   const days = bookingDays(b);
   const dp = (s: Service) => (DOWNPAYMENT[s] ? `DP ${formatPeso(DOWNPAYMENT[s])}` : "no DP");
   const head = [
+    ...(b.ref ? [`Booking ref: ${b.ref}`] : []),
     `Contact: ${b.contactName}`,
     `Contact Number: ${b.phone}`,
     `Email Address: ${b.email}`,
@@ -510,6 +512,18 @@ export function formatBooking(b: Booking): string {
     .join("\n");
 }
 
+// Booking reference: "SWK-" + first dive date (MMDD) + 3 random characters,
+// e.g. SWK-1220-K7Q. Easy to read out; no 0/O, 1/I/L to mix up. There's no
+// database, so it isn't guaranteed unique, but two bookings for the same
+// date sharing one is about 1 in 30,000.
+const REF_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+export function bookingRef(b: Pick<Booking, "days">): string {
+  const first = b.days.map((d) => d.date).filter(Boolean).sort()[0] ?? "";
+  const random = crypto.getRandomValues(new Uint32Array(3));
+  const code = Array.from(random, (n) => REF_CHARS[n % REF_CHARS.length]).join("");
+  return `SWK-${first.slice(5, 7)}${first.slice(8, 10)}-${code}`;
+}
+
 export function bookingSubject(b: Booking) {
   const total = bookingDownpayment(b);
   const days = bookingDays(b);
@@ -518,5 +532,5 @@ export function bookingSubject(b: Booking) {
     ? ` · DP ${formatPeso(total)}${b.receipt ? " · receipt attached" : " · no receipt yet"}`
     : "";
   const when = days.length === 1 ? `on ${days[0].date}` : `· ${days.length} days from ${days[0].date}`;
-  return `New booking: ${pax} pax ${when}${dp}`;
+  return `New booking${b.ref ? ` ${b.ref}` : ""}: ${pax} pax ${when}${dp}`;
 }

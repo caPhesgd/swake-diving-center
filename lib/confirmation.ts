@@ -78,6 +78,7 @@ export function confirmationMessage(b: Booking, channel: "chat" | "email" = "cha
     "",
     help,
     "",
+    ...(b.ref ? [`Booking ref: ${b.ref}`, ""] : []),
     "Thank you, and see you soon! 🌊🐠",
   ].join("\n");
 }
@@ -122,7 +123,7 @@ export function chatConfirmation(b: Booking): { label: string; url: string | nul
 export function emailConfirmationLink(b: Booking): string {
   const days = bookingDays(b);
   const when = days.length === 1 ? upperDate(days[0].date) : `${upperDate(days[0].date)} to ${upperDate(days[days.length - 1].date)}`;
-  const subject = `You're all set! Swake Freedivers – ${when}`;
+  const subject = `You're all set! Swake Freedivers – ${when}${b.ref ? ` (${b.ref})` : ""}`;
   const enc = (s: string) => encodeURIComponent(s).replace(/%0A/g, "%0D%0A");
   return `mailto:${encodeURIComponent(b.email)}?subject=${enc(subject)}&body=${enc(confirmationMessage(b, "email"))}`;
 }

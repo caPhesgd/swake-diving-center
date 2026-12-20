@@ -195,6 +195,15 @@ export function BookingForm({
             We received your booking request. We&rsquo;ll check availability and sea conditions
             and get back to you to confirm.
           </p>
+          {state.ref ? (
+            <p className="mt-4 text-lg text-slate-300">
+              Your booking reference:{" "}
+              <strong className="font-mono text-xl tracking-wider text-white">{state.ref}</strong>
+              <span className="block text-base text-slate-400">
+                Mention it when you message us or pay the downpayment.
+              </span>
+            </p>
+          ) : null}
           {state.receiptSent ? (
             <p className="mt-3 text-lg text-slate-300">
               We also received your downpayment receipt ({formatPeso(state.downpayment)}).
@@ -208,7 +217,7 @@ export function BookingForm({
           <div className={card}>
             <h3 className={legend}>Downpayment: {formatPeso(state.downpayment)}</h3>
             <div className="mt-4">
-              <PaymentDetails total={state.downpayment} />
+              <PaymentDetails total={state.downpayment} bookingRef={state.ref} />
             </div>
             <p className="mt-4 text-base text-slate-400">
               Already paid or paying later? Send the receipt by replying to our confirmation
