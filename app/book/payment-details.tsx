@@ -26,7 +26,7 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function PaymentDetails({ total }: { total: number }) {
+export function PaymentDetails({ total, bookingRef }: { total: number; bookingRef?: string }) {
   return (
     <div className="grid gap-6 sm:grid-cols-[13rem_1fr] sm:items-start">
       <figure className="mx-auto w-52 overflow-hidden rounded-2xl bg-white p-2 sm:mx-0 sm:w-full">
@@ -79,6 +79,18 @@ export function PaymentDetails({ total }: { total: number }) {
             </dd>
           </div>
         </dl>
+
+        {bookingRef ? (
+          <div className="rounded-xl border border-ocean-800 bg-ocean-950/50 px-4 py-3">
+            <p className="text-sm font-semibold uppercase tracking-[0.15em] text-ocean">
+              Add to transfer note
+            </p>
+            <p className="mt-1 flex flex-wrap items-center justify-between gap-2 text-white">
+              <span className="font-mono">{bookingRef}</span>
+              <CopyButton value={bookingRef} label="booking reference" />
+            </p>
+          </div>
+        ) : null}
 
         <p>
           💰 Kindly send us the receipt or a screenshot of your payment. The downpayment is

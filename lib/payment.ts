@@ -29,11 +29,12 @@ export function formatPeso(amount: number) {
 }
 
 // Plain-text payment instructions for emails.
-export function paymentInstructionsText(total: number) {
+export function paymentInstructionsText(total: number, ref?: string) {
   return [
     `To secure your reservation, kindly send a ${DOWNPAYMENT_PERCENT}% non-refundable downpayment of ${formatPeso(total)} to:`,
     `• ${payment.seabank.bank}: ${payment.seabank.accountName} – ${payment.seabank.accountNumber}`,
     `• GCash: ${payment.gcash.accountName} – ${payment.gcash.number}`,
+    ...(ref ? [`Please put your booking reference ${ref} in the transfer note.`] : []),
     "",
     "Kindly send us the receipt or a screenshot of your payment (reply to this email or message us on WhatsApp).",
     "The downpayment is non-refundable upon cancellation but can be applied to a new booking of your choice.",

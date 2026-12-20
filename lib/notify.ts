@@ -179,11 +179,12 @@ function guestConfirmationText(b: Booking, summary: string) {
     ? "No downpayment is needed for certification courses. We'll send you the rate and schedule."
     : b.receipt
     ? `We received your downpayment receipt (${formatPeso(total)}). Thank you!`
-    : paymentInstructionsText(total);
+    : paymentInstructionsText(total, b.ref);
 
   return [
     `Hi ${b.contactName},`,
     "",
+    ...(b.ref ? [`Your booking reference: ${b.ref}`, ""] : []),
     `Thanks for your booking request! We'll check availability and sea conditions and get back to you by ${b.contactMethod ?? "WhatsApp"} or email to confirm.`,
     "",
     payment,

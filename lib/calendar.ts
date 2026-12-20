@@ -153,7 +153,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
   const fundiveTimeUnclear =
     kinds.includes("Fundive with Guide") && !wantsAfternoon(b.time) && !wantsMorning(b.time);
   const dayTag = b.dayCount > 1 ? ` (day ${b.dayNumber}/${b.dayCount})` : "";
-  const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}${dayTag}`;
+  const title = `${dots} ${names} – ${b.contactName}${fundiveTimeUnclear ? " (time TBC)" : ""}${dayTag}${b.ref ? ` · ${b.ref}` : ""}`;
 
   // Timed event spanning everyone's sessions, or all-day when only courses were booked.
   const slot = sessionSlot(b);
@@ -172,6 +172,7 @@ export function calendarEvent(b: BookingRequest, bookedAt: Date = new Date()) {
       : dp ? `DP: ${dp} (${b.receipt ? "paid" : "unpaid"})` : "DP: 0";
 
   const details = [
+    ...(b.ref ? [`Booking ref: ${b.ref}`] : []),
     dpLine,
     `Booking date: ${shortDate(bookedAt)}`,
     "",
